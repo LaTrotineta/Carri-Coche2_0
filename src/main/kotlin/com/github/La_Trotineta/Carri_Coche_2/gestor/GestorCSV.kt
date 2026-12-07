@@ -2,8 +2,12 @@ package com.github.La_Trotineta.Carri_Coche_2.gestor
 
 import com.github.La_Trotineta.Carri_Coche_2.model.Circuito
 import com.github.La_Trotineta.Carri_Coche_2.model.Coche
+import com.github.La_Trotineta.Carri_Coche_2.model.Escuderia
 import com.github.La_Trotineta.Carri_Coche_2.model.Mecanico
 import com.github.La_Trotineta.Carri_Coche_2.model.Pieza
+import com.github.La_Trotineta.Carri_Coche_2.model.Piloto
+import com.github.La_Trotineta.Carri_Coche_2.model.Reparacion
+import com.github.La_Trotineta.Carri_Coche_2.model.Taller
 import com.github.doyaaaaaken.kotlincsv.dsl.csvReader
 import com.github.doyaaaaaken.kotlincsv.dsl.csvWriter
 import java.nio.file.Files
@@ -50,6 +54,25 @@ class GestorCSV(val path: Path, val delimiterCSV: Char = ';') {
                     }
                 }
 
+                Escuderia::class -> {
+                    filas.mapNotNull { columnas ->
+                        if (columnas.size >= 5) {
+                            try {
+                                val var1 = columnas[0].toInt()
+                                val var2 = columnas[1].uppercase()
+                                val var3 = columnas[2].uppercase()
+                                val var4 = columnas[3].toInt()
+                                val var5 = columnas[4].toDouble()
+                                Escuderia()
+                            } catch (ex: Exception) {
+                                null
+                            }
+                        } else {
+                            null
+                        }
+                    }
+                }
+
                 Pieza::class -> {
                     filas.mapNotNull { columnas ->
                         if (columnas.size >= 5) {
@@ -61,6 +84,25 @@ class GestorCSV(val path: Path, val delimiterCSV: Char = ';') {
                                 val precio = columnas[4].toDouble()
                                 val rutaImagen = "" //columnas[5]
                                 Pieza(id_pieza, nombre, fabricante, stock, precio, rutaImagen)
+                            } catch (ex: Exception) {
+                                null
+                            }
+                        } else {
+                            null
+                        }
+                    }
+                }
+
+                Taller::class -> {
+                    filas.mapNotNull { columnas ->
+                        if (columnas.size >= 5) {
+                            try {
+                                val var1 = columnas[0].toInt()
+                                val var2 = columnas[1].uppercase()
+                                val var3 = columnas[2].uppercase()
+                                val var4 = columnas[3].toInt()
+                                val var5 = columnas[4].toDouble()
+                                Taller()
                             } catch (ex: Exception) {
                                 null
                             }
@@ -90,6 +132,25 @@ class GestorCSV(val path: Path, val delimiterCSV: Char = ';') {
                     }
                 }
 
+                Piloto::class -> {
+                    filas.mapNotNull { columnas ->
+                        if (columnas.size >= 5) {
+                            try {
+                                val var1 = columnas[0].toInt()
+                                val var2 = columnas[1].uppercase()
+                                val var3 = columnas[2].uppercase()
+                                val var4 = columnas[3].toInt()
+                                val var5 = columnas[4].toDouble()
+                                Piloto()
+                            } catch (ex: Exception) {
+                                null
+                            }
+                        } else {
+                            null
+                        }
+                    }
+                }
+
                 Mecanico::class -> {
                     filas.mapNotNull { columnas ->
                         if (columnas.size >= 5) {
@@ -101,6 +162,25 @@ class GestorCSV(val path: Path, val delimiterCSV: Char = ';') {
                                 val tarifaHora = columnas[4].toDouble()
                                 val rutaImagen = "" //columnas[5]
                                 Mecanico(id_mecanico, nombre, especialidad, experiencia, tarifaHora, rutaImagen)
+                            } catch (ex: Exception) {
+                                null
+                            }
+                        } else {
+                            null
+                        }
+                    }
+                }
+
+                Reparacion::class -> {
+                    filas.mapNotNull { columnas ->
+                        if (columnas.size >= 5) {
+                            try {
+                                val var1 = columnas[0].toInt()
+                                val var2 = columnas[1].uppercase()
+                                val var3 = columnas[2].uppercase()
+                                val var4 = columnas[3].toInt()
+                                val var5 = columnas[4].toDouble()
+                                Reparacion()
                             } catch (ex: Exception) {
                                 null
                             }
