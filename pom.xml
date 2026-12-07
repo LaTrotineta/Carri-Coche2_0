@@ -8,7 +8,7 @@
 		<version>4.2.0</version>
 		<relativePath/> <!-- lookup parent from repository -->
 	</parent>
-	<groupId>com.github.la_trotineta</groupId>
+	<groupId>com.github.La_Trotineta</groupId>
 	<artifactId>Carri-Coche2_0</artifactId>
 	<version>1.0.0</version>
 	<name/>
@@ -86,6 +86,11 @@
 			<groupId>org.jetbrains.kotlin</groupId>
 			<artifactId>kotlin-test-junit5</artifactId>
 			<scope>test</scope>
+		</dependency>
+		<dependency>
+			<groupId>com.github.doyaaaaaken</groupId>
+			<artifactId>kotlin-csv-jvm</artifactId>
+			<version>1.9.1</version>
 		</dependency>
 	</dependencies>
 

@@ -1,0 +1,43 @@
+package com.github.La_Trotineta.Carri_Coche.repository
+
+import com.github.La_Trotineta.Carri_Coche.model.Mecanico
+import com.github.la_trotineta.Carri_Coche2_0.gestor.GestorCSV
+import org.springframework.beans.factory.annotation.Value
+import org.springframework.core.io.Resource
+import org.springframework.stereotype.Repository
+import java.nio.file.Path
+
+/**
+ *
+ * @author Antonio de la torre Gimenez
+ * Entidad: Mecanicos
+ *
+ * */
+
+@Repository
+class MecanicoRepository(
+    @Value("classpath:data/mecanicos.csv") archivo: Resource
+) {
+    private val gestor: GestorCSV = GestorCSV(Path.of(archivo.uri))
+    private val mecanicos = gestor.leerCSV<Mecanico>() as MutableList<Mecanico>
+
+    fun leerTodasMecanicos(): MutableList<Mecanico> = mecanicos
+
+    fun buscarPorID(id: Int): Mecanico? = mecanicos.find { it.id_mecanico == id }
+
+    fun guardarMecanico(mecanico: Mecanico) {
+        val index = mecanicos.indexOfFirst { it.id_mecanico == mecanico.id_mecanico }
+        if (index != -1) {
+            mecanicos[index] = mecanico
+        } else {
+            mecanicos.add(mecanico.copy(id_mecanico = mecanico.id_mecanico))
+        }
+        gestor.escribirCSV<Mecanico>(mecanicos)
+    }
+
+    fun borrarPorId(id_mecanico: Int) {
+        mecanicos.removeAll { it.id_mecanico == id_mecanico }
+        gestor.escribirCSV<Mecanico>(mecanicos)
+    }
+
+}

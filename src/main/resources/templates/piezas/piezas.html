@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>La Tritoneta - Catálogo de Piezas</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="/style/piezas.css" rel="stylesheet">
+</head>
+<body>
+
+<div class="header-nav">
+    <div class="logo">LA <span>TRITONETA</span></div>
+    <a href="/" style="color: #9ca3af; text-decoration: none; font-size: 0.85rem;"><i class="fas fa-home"></i>
+        Inicio</a>
+</div>
+
+<div class="layout">
+    <form class="filter-box" method="get">
+        <div class="filter-title">
+            <i class="fas fa-filter"> </i> Filtros
+        </div>
+        <div class="filter-group">
+            <label>Pieza</label>
+            <label>
+                <select name="fabricante" onchange="this.form.submit()">
+                    <option value="" th:selected="${fabricante == null || fabricante == ''}">Todos</option>
+                    <option th:each="pieza : ${listaPiezas}" th:value="${pieza.fabricante}" th:text="${pieza.fabricante}" th:selected="${fabricante != null && fabricante == pieza.fabricante}"></option>
+                </select>
+            </label>
+        </div>
+    </form>
+
+    <main class="grid-container">
+
+        <a class="card new" th:href="@{/pieza/nuevo}">
+            <i class="fas fa-plus fa-3x"></i>
+        </a>
+
+        <a class="card" th:each="pieza : ${piezas}" th:href="'/pieza/' + ${pieza.id_pieza}">
+            <div class="img">
+                <img alt="imagenCircuito" th:src="${pieza.rutaImagen != ''} ? @{${pieza.rutaImagen}} : @{img/motor.jpg}">
+                <span class="badge-tag" th:text="${pieza.fabricante}"></span>
+            </div>
+            <div class="details">
+                <div class="main-text" th:text="'#' + ${pieza.id_pieza}"></div>
+                <div class="secundary-text" th:text="${pieza.nombre}"></div>
+                <div class="info">
+                    <span th:text="'Stock: ' + ${pieza.stock}"><i
+                            class="fas fa-tachometer-alt"></i> </span>
+                    <span th:text="'Precio: ' + ${pieza.precio}"><i class="fas fa-cog"></i> </span>
+                </div>
+            </div>
+        </a>
+    </main>
+</div>
+
+</body>
+</html>
