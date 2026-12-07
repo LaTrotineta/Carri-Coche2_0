@@ -1,7 +1,7 @@
 package com.github.La_Trotineta.Carri_Coche2_0.controller
 
-import com.github.La_Trotineta.Carri_Coche.model.Mecanico
-import com.github.La_Trotineta.Carri_Coche.service.MecanicoServicio
+import com.github.La_Trotineta.Carri_Coche2_0.model.Mecanico
+import com.github.La_Trotineta.Carri_Coche2_0.service.MecanicoServicio
 import org.springframework.core.io.ResourceLoader
 import org.springframework.stereotype.Controller
 import org.springframework.ui.Model

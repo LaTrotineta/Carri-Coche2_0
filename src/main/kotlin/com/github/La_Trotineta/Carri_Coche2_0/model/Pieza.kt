@@ -1,4 +1,4 @@
-package com.github.La_Trotineta.Carri_Coche.model
+package com.github.La_Trotineta.Carri_Coche2_0.model
 
 /**
  * @author Santiago Gonzalez Quijada

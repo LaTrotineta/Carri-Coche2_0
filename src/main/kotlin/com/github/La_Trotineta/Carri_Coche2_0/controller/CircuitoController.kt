@@ -1,7 +1,7 @@
 package com.github.La_Trotineta.Carri_Coche2_0.controller
 
 import com.github.La_Trotineta.Carri_Coche2_0.model.Circuito
-import com.github.La_Trotineta.Carri_Coche.service.CircuitoService
+import com.github.La_Trotineta.Carri_Coche2_0.service.CircuitoService
 import org.springframework.core.io.ResourceLoader
 import org.springframework.stereotype.Controller
 import org.springframework.ui.Model
