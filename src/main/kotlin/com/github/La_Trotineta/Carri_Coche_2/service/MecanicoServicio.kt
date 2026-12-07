@@ -1,8 +1,8 @@
-package com.github.La_Trotineta.Carri_Coche2_0.service
+package com.github.La_Trotineta.Carri_Coche_2.service
 
 
-import com.github.La_Trotineta.Carri_Coche2_0.model.Mecanico
-import com.github.La_Trotineta.Carri_Coche2_0.repository.MecanicoRepository
+import com.github.La_Trotineta.Carri_Coche_2.model.Mecanico
+import com.github.La_Trotineta.Carri_Coche_2.repository.MecanicoRepository
 import org.springframework.stereotype.Service
 
 /**

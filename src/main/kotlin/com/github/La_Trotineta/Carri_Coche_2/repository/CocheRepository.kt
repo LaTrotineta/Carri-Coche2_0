@@ -1,7 +1,7 @@
-package com.github.La_Trotineta.Carri_Coche2_0.repository
+package com.github.La_Trotineta.Carri_Coche_2.repository
 
-import com.github.La_Trotineta.Carri_Coche2_0.model.Coche
-import com.github.La_Trotineta.Carri_Coche2_0.gestor.GestorCSV
+import com.github.La_Trotineta.Carri_Coche_2.model.Coche
+import com.github.La_Trotineta.Carri_Coche_2.gestor.GestorCSV
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.core.io.Resource
 import org.springframework.stereotype.Repository

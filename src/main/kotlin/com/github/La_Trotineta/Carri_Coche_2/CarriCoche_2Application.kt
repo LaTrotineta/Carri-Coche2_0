@@ -1,4 +1,4 @@
-package com.github.La_Trotineta.Carri_Coche2_0
+package com.github.La_Trotineta.Carri_Coche_2
 
 import org.springframework.boot.autoconfigure.SpringBootApplication
 import org.springframework.boot.runApplication
@@ -7,5 +7,5 @@ import org.springframework.boot.runApplication
 class CarriCoche_2Application
 
 fun main(args: Array<String>) {
-	runApplication<com.github.La_Trotineta.Carri_Coche2_0.CarriCoche_2Application>(*args)
+	runApplication<com.github.La_Trotineta.Carri_Coche_2.CarriCoche_2Application>(*args)
 }

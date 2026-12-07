@@ -1,4 +1,4 @@
-package com.github.La_Trotineta.Carri_Coche2_0.model
+package com.github.La_Trotineta.Carri_Coche_2.model
 
 /**
  * @author Junfeng
