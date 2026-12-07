@@ -15,10 +15,8 @@ import java.nio.file.StandardCopyOption
 
 
 /**
- *
  * @author Antonio de la torre Gimenez
  * Entidad: Mecanicos
- *
  * */
 
 
