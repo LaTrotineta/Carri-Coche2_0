@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>La Tritoneta - Catálogo de Pilotos</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="/style/circuitos.css" rel="stylesheet">
+</head>
+<body>
+
+<div class="header-nav">
+    <div class="logo">LA <span>TRITONETA</span></div>
+    <a href="/" style="color: #9ca3af; text-decoration: none; font-size: 0.85rem;"><i class="fas fa-home"></i>
+        Inicio</a>
+</div>
+
+<div class="layout">
+    <form class="filter-box" method="get">
+        <div class="filter-title">
+            <i class="fas fa-filter"> </i> Filtros
+        </div>
+        <div class="filter-group">
+            <label>Nacionalidad</label>
+            <select name="nacionalidad" onchange="this.form.submit()">
+                <option value="" th:selected="${nacionalidad == null || nacionalidad == ''}">Todas</option>
+                <option th:each="piloto : ${listaPilotos}" th:value="${piloto.nacionalidad}" th:text="${piloto.nacionalidad}" th:selected="${nacionalidad != null && nacionalidad == piloto.nacionalidad}"></option>
+            </select>
+        </div>
+        <div class="filter-group">
+            <label>Escudería</label>
+            <select name="escuderia" onchange="this.form.submit()">
+                <option value="" th:selected="${escuderia == null || escuderia == ''}">Todas</option>
+                <option th:each="piloto : ${listaPilotos}" th:value="${piloto.escuderia}" th:text="${piloto.escuderia}" th:selected="${escuderia != null && escuderia == piloto.escuderia}"></option>
+            </select>
+        </div>
+    </form>
+
+    <main class="grid-container">
+
+        <a class="card new" th:href="@{/piloto/nuevo}">
+            <i class="fas fa-plus fa-3x"></i>
+        </a>
+
+        <a class="card" th:each="piloto : ${pilotos}" th:href="'/piloto/' + ${piloto.id_piloto}">
+            <div class="img">
+                <img alt="imagenPiloto" th:src="${piloto.rutaImagen != ''} ? @{${piloto.rutaImagen}} : @{img/piloto.jpeg}">
+                <span class="badge-tag" th:text="${piloto.nacionalidad}"></span>
+            </div>
+            <div class="details">
+                <div class="main-text" th:text="'#' + ${piloto.id_piloto}"></div>
+                <div class="secundary-text" th:text="${piloto.nombre}"></div>
+                <div class="info">
+                    <span th:text="'Escudería: ' + ${piloto.escuderia}"><i class="fas fa-flag-checkered"></i> </span>
+                    <span th:text="'Puntos: ' + ${piloto.puntos}"><i class="fas fa-trophy"></i> </span>
+                </div>
+            </div>
+        </a>
+    </main>
+</div>
+
+</body>
+</html>
