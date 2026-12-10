@@ -19,10 +19,10 @@ class MecanicoServicio(private val repository: MecanicoRepository) {
 
     fun buscar(id: Int): Mecanico? = repository.buscarPorID(id)
 
-    fun guardar(planta: Mecanico) = repository.guardarMecanico(planta)
+    fun guardar(mecanico: Mecanico) = repository.guardarMecanico(mecanico)
 
-    fun borrar(id_planta: Int) {
-        repository.borrarPorId(id_planta)
+    fun borrar(id_mecanico: Int) {
+        repository.borrarPorId(id_mecanico)
     }
 
 }
