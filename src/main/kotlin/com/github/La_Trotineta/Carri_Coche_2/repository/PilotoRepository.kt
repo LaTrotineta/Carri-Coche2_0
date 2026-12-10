@@ -2,6 +2,7 @@ package com.github.La_Trotineta.Carri_Coche_2.repository
 
 import com.github.La_Trotineta.Carri_Coche_2.gestor.GestorCSV
 import com.github.La_Trotineta.Carri_Coche_2.model.Piloto
+import gestor.GestorPilotoDAO
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.core.io.Resource
 import org.springframework.stereotype.Repository
@@ -31,11 +32,11 @@ class PilotoRepository(
             val nuevoId = piloto.id_piloto ?: ((pilotos.maxOfOrNull { it.id_piloto ?: 0 } ?: 0) + 1)
             pilotos.add(piloto.copy(id_piloto = nuevoId))
         }
-        gestor.escribirCSV<Piloto>(pilotos)
+        GestorPilotoDAO.insertarPiloto(piloto)
     }
 
     fun borrarPorId(id_piloto: Int) {
         pilotos.removeAll { it.id_piloto == id_piloto }
-        gestor.escribirCSV<Piloto>(pilotos)
+        GestorPilotoDAO.eliminarPiloto(id_piloto)
     }
 }

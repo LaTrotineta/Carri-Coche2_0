@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta content="width=device-width, initial-scale=1.0" name="viewport">
+    <title>La Tritoneta - Formulario de Piloto</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="/style/detalles/detalleCoche.css" rel="stylesheet">
+</head>
+<body>
+
+<header class="header-nav">
+    <a class="logo" href="/">LA <span class="red-text">TRITONETA</span></a>
+</header>
+<form class="detail-card" enctype="multipart/form-data" method="post" th:action="@{/piloto/guardar}" th:object="${piloto}">
+    <h2 class="detail-title" th:text="${titulo}"></h2>
+    <p class="detail-subtitle">Especificaciones técnicas del sistema de La Tritoneta.</p>
+
+    <div class="info-group" style="margin-bottom: 20px;">
+        <label class="info-label" for="id_piloto"><i class="fas fa-id-card"></i> Id</label>
+        <input class="info-value" id="id_piloto" readonly th:field="*{id_piloto}" type="text"/>
+    </div>
+
+    <input th:field="*{rutaImagen}" type="hidden"/>
+
+    <div class="info-row">
+        <div class="info-group">
+            <label class="info-label" for="nombre"><i class="fas fa-user"></i> Nombre</label>
+            <input class="info-value" id="nombre" style="text-transform: uppercase;" required th:field="*{nombre}" type="text"/>
+        </div>
+        <div class="info-group">
+            <label class="info-label" for="nacionalidad"><i class="fas fa-globe"></i> Nacionalidad</label>
+            <input class="info-value" id="nacionalidad" style="text-transform: uppercase;" required th:field="*{nacionalidad}" type="text"/>
+        </div>
+    </div>
+
+    <div class="info-row">
+        <div class="info-group">
+            <label class="info-label" for="escuderia"><i class="fas fa-flag-checkered"></i> Escudería</label>
+            <input class="info-value" id="escuderia" style="text-transform: uppercase;" required th:field="*{escuderia}" type="text"/>
+        </div>
+        <div class="info-group">
+            <label class="info-label" for="puntos"><i class="fas fa-trophy"></i> Puntos</label>
+            <input class="info-value" id="puntos" min="0" oninput="if(this.value < 0) this.value = 0;"
+                   onkeydown="if(event.key==='-') event.preventDefault();" pattern="\d*" required step="1"
+                   th:field="*{puntos}" type="number"/>
+        </div>
+    </div>
+
+    <!--    <div class="info-group">-->
+    <!--        <label>Archivo adjunto:</label>-->
+    <!--        <input type="file" name="archivoAdjunto" />-->
+    <!--    </div>-->
+
+    <div class="card-actions">
+        <a class="btn btn-outline" href="/pilotos" th:if="${titulo == 'Nuevo Piloto'}"><i
+                class="fas fa-arrow-left"></i> Volver</a>
+        <a class="btn btn-outline" th:href="'/piloto/' + ${piloto.id_piloto}"
+           th:unless="${titulo == 'Nuevo Piloto'}"><i class="fas fa-arrow-left"></i> Volver</a>
+        <button class="btn btn-red" type="submit"><i class="fas fa-save"></i> Guardar</button>
+    </div>
+</form>
+</body>
+</html>
