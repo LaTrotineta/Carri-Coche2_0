@@ -1,6 +1,5 @@
 package com.github.La_Trotineta.Carri_Coche_2.controller
 
-import com.github.La_Trotineta.Carri_Coche_2.model.Coche
 import com.github.La_Trotineta.Carri_Coche_2.model.Escuderia
 import com.github.La_Trotineta.Carri_Coche_2.service.EscuderiaService
 import org.springframework.core.io.ResourceLoader
@@ -21,7 +20,7 @@ import java.nio.file.StandardCopyOption
 
 /**
  * @author Junfeng
- * Entidad: Coche
+ * Entidad: Escuderia
  */
 @Controller
 class EscuderiaController(
@@ -31,8 +30,8 @@ class EscuderiaController(
 
     private val rutaStatic = "img/circuito.jpg"
 
-    @GetMapping("/coches")
-    fun listarCoches(@RequestParam(name = "pais", required = false) pais: String? , model: Model): String {
+    @GetMapping("/escurerias")
+    fun listarEscuderias(@RequestParam(name = "pais", required = false) pais: String? , model: Model): String {
         val listaEscuderia = escuderiaService.listar()
         val valores = when {
             pais != null && pais != "" -> listaEscuderia.filter { it.pais == pais }
@@ -41,35 +40,35 @@ class EscuderiaController(
         model.addAttribute("listaEscuderia", listaEscuderia)
         model.addAttribute("escuderias", valores)
         model.addAttribute("pais", pais)
-        return "coches/coches"
+        return "escurerias/escurerias"
     }
 
-    @GetMapping("/coche/{matricula}")
+    @GetMapping("/escuderia/{id}")
     fun verCoche(@PathVariable id: Int, model: Model): String {
         val escuderia: Escuderia = escuderiaService.buscar(id) ?: return "error"
-        model.addAttribute("coche", escuderia)
+        model.addAttribute("escuderia", escuderia)
         return "coches/detalleCoche"
     }
 
-    @GetMapping("/coche/nuevo")
+    @GetMapping("/escuderia/nuevo")
     fun nueva(model: Model): String {
-        val cocheVacio = Coche("", "", "", 0, 0.0, rutaStatic)
-        model.addAttribute("coche", cocheVacio)
+        val escuderiaVacio = Escuderia(null, "", "", 0, 0.0)
+        model.addAttribute("escuderia", escuderiaVacio)
         model.addAttribute("titulo", "Nueva Coche")
 
         return "coches/formCoche"
     }
 
-    @GetMapping("/coche/editar/{matricula}")
+    @GetMapping("/escuderia/editar/{id}")
     fun editarCoche(@PathVariable id: Int, model: Model): String {
         val coche = escuderiaService.buscar(id) ?: return "redirect:/coches"
-        model.addAttribute("coche", coche)
+        model.addAttribute("escuderia", coche)
         model.addAttribute("titulo", "Editar Coche")
         return "coches/formCoche"
     }
 
     // 5. PROCESAR GUARDADO (Sirve tanto para crear como para editar)
-    @PostMapping("/coche/guardar")
+    @PostMapping("/escuderia/guardar")
     fun guardarCoche(@ModelAttribute escuderia: Escuderia, @RequestParam("archivoAdjunto") file: MultipartFile?): String {
         if (file != null) {
             try {
@@ -97,9 +96,9 @@ class EscuderiaController(
     }
 
     // 6. PROCESAR BORRADO
-    @GetMapping("/coche/borrar/{matricula}")
+    @GetMapping("/escuderia/borrar/{id}")
     fun borrarCoche(@PathVariable id: Int): String {
         escuderiaService.borrar(id)
-        return "redirect:/coches"
+        return "redirect:/escuderias"
     }
 }
