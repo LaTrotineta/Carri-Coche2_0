@@ -100,12 +100,12 @@ class GestorCSV(val path: Path, val delimiterCSV: Char = ';') {
                     filas.mapNotNull { columnas ->
                         if (columnas.size >= 5) {
                             try {
-                                val var1 = columnas[0].toInt()
-                                val var2 = columnas[1].uppercase()
-                                val var3 = columnas[2].uppercase()
-                                val var4 = columnas[3].toInt()
-                                val var5 = columnas[4].toDouble()
-                                Taller()
+                                val id_taller = columnas[0].toInt()
+                                val nombre = columnas[1].uppercase()
+                                val ciudad = columnas[2].uppercase()
+                                val propietario = columnas[3].uppercase()
+                                val precio_reparacion = columnas[4].toDouble()
+                                Taller(id_taller, nombre, ciudad, propietario, precio_reparacion)
                             } catch (ex: Exception) {
                                 null
                             }
