@@ -6,10 +6,10 @@ import com.github.La_Trotineta.Carri_Coche_2.model.Circuito
 import java.nio.file.Path
 import java.sql.SQLException
 import java.sql.Types
-/*
-@author Alexander Juan
-Entidad: Circuito, Piloto y Participacion
-*/
+/**
+ * @author Alexander Juan Drago
+ * Entidad:Circuitos,Piloto
+ */
 object GestorCircuitoDAO {
 
     fun importarDeCSV(rutaCSV: Path) {
