@@ -7,7 +7,7 @@ import org.springframework.stereotype.Service
 
 /**
  * @author Alexander Juan Drago
- * Entidad:Circuitos
+ * Entidad:Circuitos,Piloto
  */
 @Service
 class CircuitoService(private val repository: CircuitoRepository) {
