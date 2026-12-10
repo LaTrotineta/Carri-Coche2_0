@@ -9,8 +9,7 @@ import java.nio.file.Path
 
 /**
  * @author Alexander Juan Drago
- * Entidad:Circuitos
- *
+ * Entidad:Circuitos,Piloto
  */
 @Repository
 class CircuitoRepository(

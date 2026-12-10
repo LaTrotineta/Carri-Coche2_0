@@ -15,8 +15,8 @@ import java.nio.file.StandardCopyOption
 
 /**
  * @author Alexander Juan Drago
- * Entidad:Circuitos
-* */
+ * Entidad:Circuitos,Piloto
+ */
 @Controller
 class CircuitoController(
     private val circuitoService: CircuitoService,
