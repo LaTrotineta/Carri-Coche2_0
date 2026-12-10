@@ -176,14 +176,15 @@ class GestorCSV(val path: Path, val delimiterCSV: Char = ';') {
 
                 Reparacion::class -> {
                     filas.mapNotNull { columnas ->
-                        if (columnas.size >= 5) {
+                        if (columnas.size >= 6) {
                             try {
-                                val var1 = columnas[0].toInt()
-                                val var2 = columnas[1].uppercase()
-                                val var3 = columnas[2].uppercase()
-                                val var4 = columnas[3].toInt()
-                                val var5 = columnas[4].toDouble()
-                                Reparacion()
+                                val id_reparacion = columnas[0].toInt()
+                                val matricula = columnas[1].uppercase()
+                                val descripcion = columnas[2].uppercase()
+                                val fecha_entrada = columnas[3].uppercase()
+                                val estado = columnas[4].uppercase()
+                                val coste_inicial = columnas[5].toDouble()
+                                Reparacion(id_reparacion, matricula, descripcion, fecha_entrada, estado, coste_inicial)
                             } catch (ex: Exception) {
                                 null
                             }
