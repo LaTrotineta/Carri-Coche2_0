@@ -1,8 +1,6 @@
 package com.github.La_Trotineta.Carri_Coche_2.service
 
-import com.github.La_Trotineta.Carri_Coche_2.model.Circuito
 import com.github.La_Trotineta.Carri_Coche_2.model.Piloto
-import com.github.La_Trotineta.Carri_Coche_2.repository.CircuitoRepository
 import com.github.La_Trotineta.Carri_Coche_2.repository.PilotoRepository
 import org.springframework.stereotype.Service
 
