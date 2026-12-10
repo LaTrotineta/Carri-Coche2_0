@@ -3,6 +3,13 @@ package com.github.La_Trotineta.Carri_Coche_2.dao
 import com.github.La_Trotineta.Carri_Coche_2.conexion.conectarBD
 import com.github.La_Trotineta.Carri_Coche_2.model.Mecanico
 
+/**
+ *
+ * @author Antonio de la torre Gimenez
+ * Entidad: Mecanicos
+ *
+ * */
+
 object MecanicosDAO {
     fun listarMecanicos(): List<Mecanico> {
         val lista = mutableListOf<Mecanico>()
