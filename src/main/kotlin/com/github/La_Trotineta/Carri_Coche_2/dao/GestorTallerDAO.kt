@@ -9,7 +9,7 @@ import kotlin.use
 
 object GestorTallerDAO {
     fun importarCSV() {
-        val lista = GestorCSV(Path.of("datos/talleres.csv")).leerCSV<Taller>();
+        val lista = GestorCSV(Path.of("datos/taller.csv")).leerCSV<Taller>();
         conectarBD()?.use { conn ->
             lista.forEach { taller ->
                 conn.prepareStatement("INSERT INTO talleres (nombre, ciudad, propietario, precio_reparacion) VALUES (?,?,?,?)")
