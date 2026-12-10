@@ -15,6 +15,9 @@ import java.nio.file.Path
 
 /**
  * @author Junfeng
+ * @author Alexander
+ * @author Antonio
+ * @author Santiago
  *
  * Gestor de CSV Generico
  *
@@ -136,12 +139,12 @@ class GestorCSV(val path: Path, val delimiterCSV: Char = ';') {
                     filas.mapNotNull { columnas ->
                         if (columnas.size >= 5) {
                             try {
-                                val var1 = columnas[0].toInt()
-                                val var2 = columnas[1].uppercase()
-                                val var3 = columnas[2].uppercase()
-                                val var4 = columnas[3].toInt()
-                                val var5 = columnas[4].toDouble()
-                                Piloto()
+                                val id_piloto = columnas[0].toInt()
+                                val nombre = columnas[1].uppercase()
+                                val escuderia = columnas[2].uppercase()
+                                val nacionalidad = columnas[3].uppercase()
+                                val puntos = columnas[4].toInt()
+                                Piloto(id_piloto,nombre, escuderia, nacionalidad, puntos)
                             } catch (ex: Exception) {
                                 null
                             }

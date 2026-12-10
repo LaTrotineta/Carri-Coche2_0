@@ -2,7 +2,7 @@ package com.github.La_Trotineta.Carri_Coche_2.model
 
 /**
  * @author Alexander Juan Drago
- * Entidad:Circuitos
+ * Entidad:Circuitos,Piloto
  */
 
 data class Circuito(
