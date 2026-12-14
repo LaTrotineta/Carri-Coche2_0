@@ -23,13 +23,13 @@ class GestorCircuitoDAO(private val dataSource: DataSource) {
         }
 
         val sql = """
-            INSERT INTO circuitos(id_circuito, nombre_circuito, pais, curvas, longitud)
+            INSERT INTO circuito (id_circuito, nombre, pais, curvas, longitud)
             VALUES (?, ?, ?, ?, ?)
-            ON DUPLICATE KEY UPDATE 
-                nombre_circuito = VALUES(nombre_circuito),
-                pais = VALUES(pais),
-                curvas = VALUES(curvas),
-                longitud = VALUES(longitud)
+            ON CONFLICT(id_circuito) DO UPDATE SET
+                nombre         = excluded.nombre,
+                pais           = excluded.pais,
+                curvas = excluded.curvas,
+                longitud    = excluded.longitud
         """.trimIndent()
 
         dataSource.connection.use { conn ->
