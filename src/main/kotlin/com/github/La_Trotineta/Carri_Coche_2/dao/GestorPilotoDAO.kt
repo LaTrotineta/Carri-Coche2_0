@@ -18,14 +18,15 @@ class GestorPilotoDAO(private val dataSource: DataSource) {
             return
         }
 
+        // Sintaxis UPSERT compatible con SQLite y columna 'nombre'
         val sql = """
-            INSERT INTO piloto(id_piloto, nombre_piloto, escuderia, nacionalidad, puntos)
+            INSERT INTO piloto(id_piloto, nombre, escuderia, nacionalidad, puntos)
             VALUES (?, ?, ?, ?, ?)
-            ON DUPLICATE KEY UPDATE 
-                nombre_piloto = VALUES(nombre_piloto),
-                escuderia = VALUES(escuderia),
-                nacionalidad = VALUES(nacionalidad),
-                puntos = VALUES(puntos)
+            ON CONFLICT(id_piloto) DO UPDATE SET
+                nombre       = excluded.nombre,
+                escuderia    = excluded.escuderia,
+                nacionalidad = excluded.nacionalidad,
+                puntos       = excluded.puntos
         """.trimIndent()
 
         dataSource.connection.use { conn ->
@@ -57,7 +58,6 @@ class GestorPilotoDAO(private val dataSource: DataSource) {
         }
     }
 
-    //funcion que te devuelve todos los pilotos
     fun listarPilotos(): List<Piloto> {
         val lista = mutableListOf<Piloto>()
         dataSource.connection.use { conn ->
@@ -67,7 +67,7 @@ class GestorPilotoDAO(private val dataSource: DataSource) {
                         lista.add(
                             Piloto(
                                 id_piloto = rs.getInt("id_piloto"),
-                                nombre = rs.getString("nombre_piloto"),
+                                nombre = rs.getString("nombre"),
                                 escuderia = rs.getString("escuderia"),
                                 nacionalidad = rs.getString("nacionalidad"),
                                 puntos = rs.getInt("puntos")
@@ -80,7 +80,6 @@ class GestorPilotoDAO(private val dataSource: DataSource) {
         return lista
     }
 
-    //Funcion que te devuelve el piloto filtrado por id
     fun consultarPilotoPorId(id: Int): Piloto? {
         var piloto: Piloto? = null
         dataSource.connection.use { conn ->
@@ -90,7 +89,7 @@ class GestorPilotoDAO(private val dataSource: DataSource) {
                     if (rs.next()) {
                         piloto = Piloto(
                             id_piloto = rs.getInt("id_piloto"),
-                            nombre = rs.getString("nombre_piloto"),
+                            nombre = rs.getString("nombre"),
                             escuderia = rs.getString("escuderia"),
                             nacionalidad = rs.getString("nacionalidad"),
                             puntos = rs.getInt("puntos")
@@ -102,11 +101,10 @@ class GestorPilotoDAO(private val dataSource: DataSource) {
         return piloto
     }
 
-    //Funcion del insert que añade un nuevo piloto
     fun insertarPiloto(piloto: Piloto) {
         dataSource.connection.use { conn ->
             conn.prepareStatement(
-                "INSERT INTO piloto(nombre_piloto, escuderia, nacionalidad, puntos) VALUES (?, ?, ?, ?)"
+                "INSERT INTO piloto(nombre, escuderia, nacionalidad, puntos) VALUES (?, ?, ?, ?)"
             ).use { pstmt ->
                 pstmt.setString(1, piloto.nombre)
                 pstmt.setString(2, piloto.escuderia)
@@ -118,7 +116,6 @@ class GestorPilotoDAO(private val dataSource: DataSource) {
         }
     }
 
-    //Funcion que actualiza un piloto existente
     fun actualizarPiloto(piloto: Piloto) {
         if (piloto.id_piloto == null) {
             println("No se puede actualizar un piloto sin id.")
@@ -126,7 +123,7 @@ class GestorPilotoDAO(private val dataSource: DataSource) {
         }
         dataSource.connection.use { conn ->
             conn.prepareStatement(
-                "UPDATE piloto SET nombre_piloto = ?, escuderia = ?, nacionalidad = ?, puntos = ? WHERE id_piloto = ?"
+                "UPDATE piloto SET nombre = ?, escuderia = ?, nacionalidad = ?, puntos = ? WHERE id_piloto = ?"
             ).use { pstmt ->
                 pstmt.setString(1, piloto.nombre)
                 pstmt.setString(2, piloto.escuderia)
@@ -143,7 +140,6 @@ class GestorPilotoDAO(private val dataSource: DataSource) {
         }
     }
 
-    //funcion que comprueba si el piloto tiene participaciones
     fun contarParticipacionesPiloto(idPiloto: Int): Int {
         var total = 0
         dataSource.connection.use { conn ->
@@ -159,12 +155,10 @@ class GestorPilotoDAO(private val dataSource: DataSource) {
         return total
     }
 
-    //funcion que elimina el piloto
     fun eliminarPiloto(id: Int) {
         dataSource.connection.use { conn ->
             conn.autoCommit = false
             try {
-                //Borrar registros de la tabla de participaciones
                 conn.prepareStatement("DELETE FROM participacion WHERE id_piloto = ?").use { pstmtPart ->
                     pstmtPart.setInt(1, id)
                     val participacionesBorradas = pstmtPart.executeUpdate()
@@ -173,7 +167,6 @@ class GestorPilotoDAO(private val dataSource: DataSource) {
                     }
                 }
 
-                //Borrar el registro de la tabla Piloto
                 conn.prepareStatement("DELETE FROM piloto WHERE id_piloto = ?").use { pstmtPiloto ->
                     pstmtPiloto.setInt(1, id)
                     val filas = pstmtPiloto.executeUpdate()
@@ -183,7 +176,6 @@ class GestorPilotoDAO(private val dataSource: DataSource) {
                         println("Piloto eliminado con éxito.")
                     }
                 }
-
                 conn.commit()
             } catch (e: SQLException) {
                 conn.rollback()
@@ -194,55 +186,53 @@ class GestorPilotoDAO(private val dataSource: DataSource) {
         }
     }
 
-    //Consulta de la funcion que devuelve la media de puntos
-    fun llamar_fn_calcular_media_puntos(): Double {
+    // Reemplazo SQL estándar para SQLite (en lugar de función almacenada de MySQL)
+    fun calcularMediaPuntos(): Double {
         var media = 0.0
         dataSource.connection.use { conn ->
-            val sql = "{? = CALL fn_calcular_media_puntos()}"
-            conn.prepareCall(sql).use { call ->
-                call.registerOutParameter(1, Types.DECIMAL)
-                call.execute()
-                media = call.getDouble(1)
+            conn.createStatement().use { stmt ->
+                stmt.executeQuery("SELECT COALESCE(AVG(puntos), 0.0) FROM piloto").use { rs ->
+                    if (rs.next()) {
+                        media = rs.getDouble(1)
+                    }
+                }
             }
         }
         return media
     }
 
-    //Consulta de la funcion de los pilotos en la escuderia
-    fun llamar_sp_consultar_pilotos_escuderia(escuderia: String) {
+    // Reemplazo SQL estándar para SQLite (en lugar de procedimiento almacenado)
+    fun consultarPilotosEscuderia(escuderia: String): List<Piloto> {
+        val lista = mutableListOf<Piloto>()
         dataSource.connection.use { conn ->
-            val sql = "{CALL sp_consultar_pilotos_escuderia(?)}"
-            conn.prepareCall(sql).use { call ->
-                call.setString(1, escuderia)
-                call.executeQuery().use { rs ->
-                    var encontrado = false
+            conn.prepareStatement("SELECT * FROM piloto WHERE escuderia = ?").use { pstmt ->
+                pstmt.setString(1, escuderia)
+                pstmt.executeQuery().use { rs ->
                     while (rs.next()) {
-                        encontrado = true
-                        println(
-                            "ID: ${rs.getInt("id_piloto")} | " +
-                                    "Nombre: ${rs.getString("nombre_piloto")} | " +
-                                    "Escudería: ${rs.getString("escuderia")} | " +
-                                    "Nacionalidad: ${rs.getString("nacionalidad")} | " +
-                                    "Puntos: ${rs.getInt("puntos")}"
+                        lista.add(
+                            Piloto(
+                                id_piloto = rs.getInt("id_piloto"),
+                                nombre = rs.getString("nombre"),
+                                escuderia = rs.getString("escuderia"),
+                                nacionalidad = rs.getString("nacionalidad"),
+                                puntos = rs.getInt("puntos")
+                            )
                         )
-                    }
-                    if (!encontrado) {
-                        println("No se encontraron pilotos para la escudería '$escuderia'.")
                     }
                 }
             }
         }
+        return lista
     }
 
-    //Modifica la información de los puntos con un update
-    fun llamar_sp_cambiar_puntos_piloto(id: Int, nuevosPuntos: Int) {
+    // Reemplazo SQL estándar para SQLite
+    fun cambiarPuntosPiloto(id: Int, nuevosPuntos: Int) {
         dataSource.connection.use { conn ->
-            val sql = "{CALL sp_cambiar_puntos_piloto(?, ?)}"
-            conn.prepareCall(sql).use { call ->
-                call.setInt(1, id)
-                call.setInt(2, nuevosPuntos)
-                val filasAfectadas = call.executeUpdate()
-                println("Procedimiento ejecutado. Filas actualizadas: $filasAfectadas")
+            conn.prepareStatement("UPDATE piloto SET puntos = ? WHERE id_piloto = ?").use { pstmt ->
+                pstmt.setInt(1, nuevosPuntos)
+                pstmt.setInt(2, id)
+                val filasAfectadas = pstmt.executeUpdate()
+                println("Puntos actualizados. Filas afectadas: $filasAfectadas")
             }
         }
     }

@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta content="width=device-width, initial-scale=1.0" name="viewport">
-    <title>La Tritoneta - Formulario de Piloto</title>
+    <title>La Tritoneta - Detalle del Piloto</title>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <link href="/style/detalles/detalleCoche.css" rel="stylesheet">
 </head>
@@ -12,17 +12,16 @@
 <header class="header-nav">
     <a class="logo" href="/">LA <span class="red-text">TRITONETA</span></a>
 </header>
+
 <form class="detail-card" enctype="multipart/form-data" method="post" th:action="@{/piloto/guardar}"
       th:object="${piloto}">
     <h2 class="detail-title" th:text="${titulo}"></h2>
     <p class="detail-subtitle">Especificaciones técnicas del sistema de La Tritoneta.</p>
 
-    <div class="info-group" style="margin-bottom: 20px;">
-        <label class="info-label" for="id_piloto"><i class="fas fa-id-card"></i> Id</label>
-        <input class="info-value" id="id_piloto" readonly th:field="*{id_piloto}" type="text"/>
+    <div class="info-group">
+        <label class="info-label" for="id"><i class="fas fa-id-card"></i> Id</label>
+        <input class="info-value" id="id" readonly th:field="*{id_piloto}" type="text"/>
     </div>
-
-    <input th:field="*{rutaImagen}" type="hidden"/>
 
     <div class="info-row">
         <div class="info-group">
@@ -51,10 +50,12 @@
         </div>
     </div>
 
-    <!--    <div class="info-group">-->
-    <!--        <label>Archivo adjunto:</label>-->
-    <!--        <input type="file" name="archivoAdjunto" />-->
-    <!--    </div>-->
+    <input th:field="*{rutaImagen}" type="hidden"/>
+
+    <div class="info-group">
+        <label class="info-label" for="archivoAdjunto"><i class="fas fa-image"></i> Archivo adjunto</label>
+        <input accept="image/*" id="archivoAdjunto" name="archivoAdjunto" type="file"/>
+    </div>
 
     <div class="card-actions">
         <a class="btn btn-outline" href="/pilotos" th:if="${titulo == 'Nuevo Piloto'}"><i

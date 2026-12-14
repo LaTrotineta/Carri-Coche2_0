@@ -10,7 +10,7 @@ import javax.sql.DataSource
 
 /**
  * @author Alexander Juan Drago
- * Entidad:Circuitos,Piloto
+ * Entidad: Circuitos, Piloto
  */
 @Repository
 class GestorCircuitoDAO(private val dataSource: DataSource) {
@@ -26,10 +26,10 @@ class GestorCircuitoDAO(private val dataSource: DataSource) {
             INSERT INTO circuito (id_circuito, nombre, pais, curvas, longitud)
             VALUES (?, ?, ?, ?, ?)
             ON CONFLICT(id_circuito) DO UPDATE SET
-                nombre         = excluded.nombre,
-                pais           = excluded.pais,
-                curvas = excluded.curvas,
-                longitud    = excluded.longitud
+                nombre   = excluded.nombre,
+                pais     = excluded.pais,
+                curvas   = excluded.curvas,
+                longitud = excluded.longitud
         """.trimIndent()
 
         dataSource.connection.use { conn ->
@@ -37,11 +37,7 @@ class GestorCircuitoDAO(private val dataSource: DataSource) {
             try {
                 conn.prepareStatement(sql).use { pstmt ->
                     for (c in circuitos) {
-                        if (c.id_circuito != null) {
-                            pstmt.setInt(1, c.id_circuito)
-                        } else {
-                            pstmt.setNull(1, Types.INTEGER)
-                        }
+                        pstmt.setInt(1, c.id_circuito)
                         pstmt.setString(2, c.nombre)
                         pstmt.setString(3, c.pais)
                         pstmt.setInt(4, c.curvas)
@@ -61,7 +57,7 @@ class GestorCircuitoDAO(private val dataSource: DataSource) {
         }
     }
 
-    //funcion que te devuelve todos los circuitos
+    // Función que devuelve todos los circuitos
     fun listarCircuitos(): List<Circuito> {
         val lista = mutableListOf<Circuito>()
         dataSource.connection.use { conn ->
@@ -71,10 +67,11 @@ class GestorCircuitoDAO(private val dataSource: DataSource) {
                         lista.add(
                             Circuito(
                                 id_circuito = rs.getInt("id_circuito"),
-                                nombre = rs.getString("nombre_circuito"),
+                                nombre = rs.getString("nombre"),
                                 pais = rs.getString("pais"),
                                 curvas = rs.getInt("curvas"),
-                                longitud = rs.getDouble("longitud")
+                                longitud = rs.getDouble("longitud"),
+                                rutaImagen = rs.getBytes("imagen")
                             )
                         )
                     }
@@ -84,7 +81,7 @@ class GestorCircuitoDAO(private val dataSource: DataSource) {
         return lista
     }
 
-    //Funcion que te devuelve el circuito filtrado por id
+    // Función que devuelve el circuito filtrado por id
     fun consultarCircuitoPorId(id: Int): Circuito? {
         var circuito: Circuito? = null
         dataSource.connection.use { conn ->
@@ -94,10 +91,11 @@ class GestorCircuitoDAO(private val dataSource: DataSource) {
                     if (rs.next()) {
                         circuito = Circuito(
                             id_circuito = rs.getInt("id_circuito"),
-                            nombre = rs.getString("nombre_circuito"),
+                            nombre = rs.getString("nombre"),
                             pais = rs.getString("pais"),
                             curvas = rs.getInt("curvas"),
-                            longitud = rs.getDouble("longitud")
+                            longitud = rs.getDouble("longitud"),
+                            rutaImagen = rs.getBytes("imagen")
                         )
                     }
                 }
@@ -106,37 +104,43 @@ class GestorCircuitoDAO(private val dataSource: DataSource) {
         return circuito
     }
 
-    //Funcion del insert que añade un nuevo circuito
+    // Función del insert que añade un nuevo circuito
     fun insertarCircuito(circuito: Circuito) {
         dataSource.connection.use { conn ->
             conn.prepareStatement(
-                "INSERT INTO circuito(nombre, pais, curvas, longitud) VALUES (?, ?, ?, ?)"
+                "INSERT INTO circuito(nombre, pais, curvas, longitud, imagen) VALUES (?, ?, ?, ?, ?)"
             ).use { pstmt ->
                 pstmt.setString(1, circuito.nombre)
                 pstmt.setString(2, circuito.pais)
                 pstmt.setInt(3, circuito.curvas)
                 pstmt.setDouble(4, circuito.longitud)
+                if (circuito.rutaImagen != null) {
+                    pstmt.setBytes(5, circuito.rutaImagen)
+                } else {
+                    pstmt.setNull(5, Types.BLOB)
+                }
                 pstmt.executeUpdate()
                 println("Circuito '${circuito.nombre}' insertado con éxito.")
             }
         }
     }
 
-    //Funcion que actualiza un circuito existente
+    // Función que actualiza un circuito existente
     fun actualizarCircuito(circuito: Circuito) {
-        if (circuito.id_circuito == null) {
-            println("No se puede actualizar un circuito sin id.")
-            return
-        }
         dataSource.connection.use { conn ->
             conn.prepareStatement(
-                "UPDATE circuito SET nombre = ?, pais = ?, curvas = ?, longitud = ? WHERE id_circuito = ?"
+                "UPDATE circuito SET nombre = ?, pais = ?, curvas = ?, longitud = ?, imagen = ? WHERE id_circuito = ?"
             ).use { pstmt ->
                 pstmt.setString(1, circuito.nombre)
                 pstmt.setString(2, circuito.pais)
                 pstmt.setInt(3, circuito.curvas)
                 pstmt.setDouble(4, circuito.longitud)
-                pstmt.setInt(5, circuito.id_circuito)
+                if (circuito.rutaImagen != null) {
+                    pstmt.setBytes(5, circuito.rutaImagen)
+                } else {
+                    pstmt.setNull(5, Types.BLOB)
+                }
+                pstmt.setInt(6, circuito.id_circuito)
                 val filas = pstmt.executeUpdate()
                 if (filas > 0) {
                     println("Circuito con id=${circuito.id_circuito} actualizado con éxito.")
@@ -147,7 +151,7 @@ class GestorCircuitoDAO(private val dataSource: DataSource) {
         }
     }
 
-    //funcion que comprueba si el circuito tiene participaciones
+    // Función que comprueba si el circuito tiene participaciones
     fun contarParticipacionesCircuito(idCircuito: Int): Int {
         var total = 0
         dataSource.connection.use { conn ->
@@ -163,12 +167,12 @@ class GestorCircuitoDAO(private val dataSource: DataSource) {
         return total
     }
 
-    //funcion que elimina el circuito
+    // Función que elimina el circuito
     fun eliminarCircuito(id: Int) {
         dataSource.connection.use { conn ->
             conn.autoCommit = false
             try {
-                //Borrar registros de la tabla de participaciones
+                // Borrar registros de la tabla de participaciones
                 conn.prepareStatement("DELETE FROM participacion WHERE id_circuito = ?").use { pstmtPart ->
                     pstmtPart.setInt(1, id)
                     val participacionesBorradas = pstmtPart.executeUpdate()
@@ -177,7 +181,7 @@ class GestorCircuitoDAO(private val dataSource: DataSource) {
                     }
                 }
 
-                //Borrar el registro de la tabla Circuitos
+                // Borrar el registro de la tabla circuito
                 conn.prepareStatement("DELETE FROM circuito WHERE id_circuito = ?").use { pstmtCirc ->
                     pstmtCirc.setInt(1, id)
                     val filas = pstmtCirc.executeUpdate()
