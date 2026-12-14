@@ -3,15 +3,13 @@ package com.github.La_Trotineta.Carri_Coche_2.controller
 import com.github.La_Trotineta.Carri_Coche_2.model.Escuderia
 import com.github.La_Trotineta.Carri_Coche_2.service.EscuderiaService
 import org.springframework.core.io.ResourceLoader
+import org.springframework.http.MediaType
+import org.springframework.http.ResponseEntity
 import org.springframework.stereotype.Controller
 import org.springframework.ui.Model
 import org.springframework.web.bind.annotation.*
 import org.springframework.web.multipart.MultipartFile
-import java.io.File
-import java.io.IOException
-import java.nio.file.Files
-import java.nio.file.Paths
-import java.nio.file.StandardCopyOption
+import kotlin.collections.isNotEmpty
 
 
 /**
@@ -24,7 +22,7 @@ class EscuderiaController(
     private val resourceLoader: ResourceLoader
 ) {
 
-    @GetMapping("/escurerias")
+    @GetMapping("/escuderias")
     fun listarEscuderias(@RequestParam(name = "pais", required = false) pais: String?, model: Model): String {
         val listaEscuderia = escuderiaService.listar()
         val valores = when {
@@ -34,67 +32,59 @@ class EscuderiaController(
         model.addAttribute("listaEscuderia", listaEscuderia)
         model.addAttribute("escuderias", valores)
         model.addAttribute("pais", pais)
-        return "escurerias/escurerias"
+        return "escuderias/escuderias"
     }
 
     @GetMapping("/escuderia/{id}")
     fun verCoche(@PathVariable id: Int, model: Model): String {
         val escuderia: Escuderia = escuderiaService.buscar(id) ?: return "error"
         model.addAttribute("escuderia", escuderia)
-        return "coches/detalleCoche"
+        return "escuderias/detalleEscuderia"
     }
 
     @GetMapping("/escuderia/nuevo")
-    fun nueva(model: Model): String {
-        val escuderiaVacio = Escuderia(null, "", "", 0, 0.0)
+    fun nuevaEscuderia(model: Model): String {
+        val escuderiaVacio = Escuderia((escuderiaService.listar().maxOfOrNull { it.idEscuderia }?:0 ) + 1, "", "", 0, 0.0)
         model.addAttribute("escuderia", escuderiaVacio)
-        model.addAttribute("titulo", "Nueva Coche")
+        model.addAttribute("titulo", "Nueva Escuderia")
 
-        return "coches/formCoche"
+        return "escuderias/formEscuderia"
     }
 
     @GetMapping("/escuderia/editar/{id}")
-    fun editarCoche(@PathVariable id: Int, model: Model): String {
-        val coche = escuderiaService.buscar(id) ?: return "redirect:/coches"
+    fun editarEscuderia(@PathVariable id: Int, model: Model): String {
+        val coche = escuderiaService.buscar(id) ?: return "redirect:/escuderias"
         model.addAttribute("escuderia", coche)
         model.addAttribute("titulo", "Editar Coche")
-        return "coches/formCoche"
+        return "escuderias/formEscuderia"
     }
 
-    // 5. PROCESAR GUARDADO (Sirve tanto para crear como para editar)
+    @GetMapping("/escuderia/imagen/{id}")
+    @ResponseBody
+    fun verImagenCoche(@PathVariable id: Int): ResponseEntity<ByteArray> {
+        val imagen = escuderiaService.buscar(id)?.rutaImagen
+        return if (imagen != null && imagen.isNotEmpty()) {
+            ResponseEntity.ok()
+                .contentType(MediaType.IMAGE_JPEG)
+                .body(imagen)
+        } else {
+            ResponseEntity.notFound().build()
+        }
+    }
+
     @PostMapping("/escuderia/guardar")
-    fun guardarCoche(
+    fun guardarEscuderia(
         @ModelAttribute escuderia: Escuderia,
         @RequestParam("archivoAdjunto") file: MultipartFile?
     ): String {
-        if (file != null) {
-            try {
-                val uploadDir = resourceLoader.getResource("classpath:static/uploads/coches/").file.absolutePath
-
-                val directory = File(uploadDir)
-                if (!directory.exists()) {
-                    directory.mkdirs()
-                }
-
-                val fileName = file.originalFilename
-
-                val destinationPath = Paths.get(uploadDir, fileName)
-                Files.copy(file.inputStream, destinationPath, StandardCopyOption.REPLACE_EXISTING)
-
-//                escuderia.rutaImagen = "/uploads/$fileName"
-            } catch (e: IOException) {
-//                escuderia.rutaImagen = ""
-            }
-        } else {
-//            escuderia.rutaImagen = ""
-        }
+        escuderia.rutaImagen = file?.bytes
         escuderiaService.guardar(escuderia)
         return "redirect:/escuderias"
     }
 
     // 6. PROCESAR BORRADO
     @GetMapping("/escuderia/borrar/{id}")
-    fun borrarCoche(@PathVariable id: Int): String {
+    fun borrarEscuderia(@PathVariable id: Int): String {
         escuderiaService.borrar(id)
         return "redirect:/escuderias"
     }

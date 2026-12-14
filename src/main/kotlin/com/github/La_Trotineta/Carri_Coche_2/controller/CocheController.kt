@@ -18,7 +18,6 @@ import org.springframework.web.multipart.MultipartFile
 @Controller
 class CocheController(
     private val cocheService: CocheService,
-    private val resourceLoader: ResourceLoader
 ) {
 
     private val rutaStatic = "img/circuito.jpg"
