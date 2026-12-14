@@ -2,60 +2,68 @@
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>La Tritoneta - Detalle del Vehículo</title>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport">
+    <title>La Tritoneta - Detalle de la Reparación</title>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="/style/detalles/detalleCoche.css">
+    <link href="/style/detalles/detalleCoche.css" rel="stylesheet">
 </head>
 <body>
 
 <header class="header-nav">
-    <a href="/" class="logo">LA <span class="red-text">TRITONETA</span></a>
-    <a href="/reparaciones" class="btn-link"><i class="fas fa-arrow-left"></i> Volver</a>
+    <a class="logo" href="/">LA <span class="red-text">TRITONETA</span></a>
 </header>
+
 <main class="detail-card" th:object="${reparacion}">
-    <h2 class="detail-title">DETALLE DEL MECANICO</h2>
+    <h2 class="detail-title">DETALLE DE LA REPARACIÓN</h2>
     <p class="detail-subtitle">Especificaciones técnicas del sistema de La Tritoneta.</p>
+
+    <div class="info-group" style="text-align: center; margin-bottom: 20px;">
+        <img alt="Imagen de la Reparación"
+             style="max-width: 100%; max-height: 250px; border-radius: 8px; object-fit: cover;"
+             th:src="*{rutaImagen != null and #arrays.length(rutaImagen) > 0} ? @{/reparacion/imagen/{id}(id=*{id_reparacion})} : @{/img/mecanico.jpg}"/>
+    </div>
 
     <div class="info-group">
         <span class="info-label"><i class="fas fa-id-card"></i> ID</span>
-        <div class="info-value" th:text="${id_reparacion}"/>
+        <div class="info-value" th:text="*{id_reparacion}"></div>
     </div>
 
     <div class="info-row">
         <div class="info-group">
-            <span class="info-label"><i class="fas fa-industry"></i> Nombre</span>
-            <div class="info-value" th:text="*{matricula}"/>
+            <span class="info-label"><i class="fas fa-car-side"></i> Matrícula</span>
+            <div class="info-value" th:text="*{matricula}"></div>
         </div>
         <div class="info-group">
-            <span class="info-label"><i class="fas fa-car-side"></i> Descripción</span>
-            <div class="info-value" th:text="*{descripcion}"/>
-        </div>
-    </div>
-
-    <div class="info-row">
-        <div class="info-group">
-            <span class="info-label"><i class="fas fa-bolt"></i> Fecha de entrada</span>
-            <div class="info-value" th:text="*{fecha_entrada}"/>
-        </div>
-        <div class="info-group">
-            <span class="info-label"><i class="fas fa-gas-pump"></i> Estado</span>
-            <div class="info-value" th:text="*{estado}"/>
+            <span class="info-label"><i class="fas fa-wrench"></i> Descripción</span>
+            <div class="info-value" th:text="*{descripcion}"></div>
         </div>
     </div>
 
     <div class="info-row">
         <div class="info-group">
-            <span class="info-label"><i class="fas fa-bolt"></i> Coste total </span>
-            <div class="info-value" th:text="*{coste_total}"/>
+            <span class="info-label"><i class="fas fa-calendar-alt"></i> Fecha de entrada</span>
+            <div class="info-value" th:text="*{fecha_entrada}"></div>
+        </div>
+        <div class="info-group">
+            <span class="info-label"><i class="fas fa-info-circle"></i> Estado</span>
+            <div class="info-value" th:text="*{estado}"></div>
+        </div>
+    </div>
+
+    <div class="info-row">
+        <div class="info-group">
+            <span class="info-label"><i class="fas fa-euro-sign"></i> Coste total</span>
+            <div class="info-value" th:text="*{coste_total} + ' €'"></div>
         </div>
     </div>
 
     <div class="card-actions">
         <a class="btn btn-outline" href="/reparaciones"><i class="fas fa-arrow-left"></i> Volver</a>
 
-        <a class="btn btn-red" onclick="return confirm('¿Estás seguro de que deseas borrar esta reparacion?\nEsta acción no se puede deshacer.');" th:href="'/reparacion/borrar/' + ${reparacion.id_reparacion}"><i class="fas fa-trash"></i> Borrar</a>
-        <a class="btn btn-red" th:href="'/mecanico/editar/' + ${reparacion.id_reparacion}"><i class="fas fa-save"></i>Editar</a>
+        <a class="btn btn-red"
+           onclick="return confirm('¿Estás seguro de que deseas borrar esta reparación?\nEsta acción no se puede deshacer.');"
+           th:href="@{/reparacion/borrar/{id}(id=*{id_reparacion})}"><i class="fas fa-trash"></i> Borrar</a>
+        <a class="btn btn-red" th:href="@{/reparacion/editar/{id}(id=*{id_reparacion})}"><i class="fas fa-edit"></i> Editar</a>
     </div>
 </main>
 </body>
