@@ -97,7 +97,8 @@ class GestorCSV(val path: Path, val delimiterCSV: Char = ';') {
                                 val ciudad = columnas[2].uppercase()
                                 val propietario = columnas[3].uppercase()
                                 val precio_reparacion = columnas[4].toDouble()
-                                Taller(id_taller, nombre, ciudad, propietario, precio_reparacion)
+                                val rutaImagen = "" //columna[5]
+                                Taller(id_taller, nombre, ciudad, propietario, precio_reparacion, rutaImagen)
                             } catch (ex: Exception) {
                                 null
                             }
