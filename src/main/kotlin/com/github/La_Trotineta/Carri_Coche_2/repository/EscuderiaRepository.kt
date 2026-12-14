@@ -1,5 +1,6 @@
 package com.github.La_Trotineta.Carri_Coche_2.repository
 
+import com.github.La_Trotineta.Carri_Coche_2.dao.GestorEscuderiaDAO
 import com.github.La_Trotineta.Carri_Coche_2.gestor.GestorCSV
 import com.github.La_Trotineta.Carri_Coche_2.model.Escuderia
 import org.springframework.beans.factory.annotation.Value
@@ -13,23 +14,25 @@ import java.nio.file.Path
  */
 @Repository
 class EscuderiaRepository(
-    @Value("classpath:data/coches.csv") archivo: Resource
+    @Value("classpath:data/coches.csv") archivo: Resource,
+    private val gestorEscuderiaDAO: GestorEscuderiaDAO
 ) {
-    private val gestor: GestorCSV = GestorCSV(Path.of(archivo.uri))
-    private val escuderias: MutableMap<Int?, Escuderia> =
-        gestor.leerCSV<Escuderia>().associateBy { it.idEscuderia } as MutableMap<Int?, Escuderia>
+//    private val gestor: GestorCSV = GestorCSV(Path.of(archivo.uri))
+//    private val escuderias: MutableMap<Int?, Escuderia> = gestor.leerCSV<Escuderia>().associateBy { it.idEscuderia } as MutableMap<Int?, Escuderia>
 
-    fun leerTodosEscuderia(): List<Escuderia> = escuderias.values.toList()
+    fun leerTodosEscuderia(): List<Escuderia> = gestorEscuderiaDAO.listarEscuderias()
 
-    fun buscarPorId(id: Int): Escuderia? = escuderias[id]
+    fun buscarPorId(id: Int): Escuderia? = gestorEscuderiaDAO.consultarEscuderiaPorId(id)
 
     fun guardarEscuderia(escuderia: Escuderia) {
-        escuderias[escuderia.idEscuderia] = escuderia
-        gestor.escribirCSV<Escuderia>(escuderias.values.toList())
+        if (gestorEscuderiaDAO.consultarEscuderiaPorId(escuderia.idEscuderia) != null) {
+            gestorEscuderiaDAO.actualizarEscuderia(escuderia)
+        } else {
+            gestorEscuderiaDAO.insertarEscuderia(escuderia)
+        }
     }
 
-    fun borrarPorId(id: Int) {
-        escuderias.remove(id)
-        gestor.escribirCSV(escuderias.values.toList())
+    fun borrarPorId(escuderia: Escuderia) {
+        gestorEscuderiaDAO.eliminarEscuderia(escuderia)
     }
 }

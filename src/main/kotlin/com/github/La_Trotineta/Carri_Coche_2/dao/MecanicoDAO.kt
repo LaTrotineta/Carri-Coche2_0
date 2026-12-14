@@ -1,5 +1,6 @@
 package com.github.La_Trotineta.Carri_Coche_2.dao
 
+import com.github.La_Trotineta.Carri_Coche_2.model.Coche
 import com.github.La_Trotineta.Carri_Coche_2.model.Mecanico
 import org.springframework.stereotype.Repository
 import javax.sql.DataSource
@@ -22,10 +23,11 @@ class MecanicoDAO(private val dataSource: DataSource) {
                         lista.add(
                             Mecanico(
                                 id_mecanico = rs.getInt("id_mecanico"),
-                                nombre = rs.getString("nombre_mecanico"),
+                                nombre = rs.getString("nombre"),
                                 especialidad = rs.getString("especialidad"),
                                 experiencia = rs.getInt("experiencia"),
-                                tarifaHora = rs.getDouble("tarifa")
+                                tarifaHora = rs.getDouble("tarifa_hora"),
+                                rutaImagen = rs.getBytes("imagen")
                             )
                         )
                     }
@@ -112,5 +114,27 @@ class MecanicoDAO(private val dataSource: DataSource) {
                 conn.autoCommit = true
             }
         }
+    }
+
+    fun consultarMecanicoPorId(id: Int): Mecanico? {
+        var mecanico: Mecanico? = null
+        dataSource.connection.use { conn ->
+            conn.prepareStatement("SELECT * FROM mecanico WHERE id_mecanico = ?").use { pstmt ->
+                pstmt.setInt(1, id)
+                pstmt.executeQuery().use { rs ->
+                    if (rs.next()) {
+                        mecanico = Mecanico(
+                            id_mecanico = rs.getInt("id_mecanico"),
+                            nombre = rs.getString("nombre"),
+                            especialidad = rs.getString("especialidad"),
+                            experiencia = rs.getInt("experiencia"),
+                            tarifaHora = rs.getDouble("tarifaHora"),
+                            rutaImagen = rs.getBytes("rutaImagen")
+                        )
+                    }
+                }
+            }
+        }
+        return mecanico
     }
 }

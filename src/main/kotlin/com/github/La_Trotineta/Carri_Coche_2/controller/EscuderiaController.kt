@@ -21,7 +21,6 @@ class EscuderiaController(
     private val escuderiaService: EscuderiaService,
     private val resourceLoader: ResourceLoader
 ) {
-
     @GetMapping("/escuderias")
     fun listarEscuderias(@RequestParam(name = "pais", required = false) pais: String?, model: Model): String {
         val listaEscuderia = escuderiaService.listar()
@@ -85,7 +84,7 @@ class EscuderiaController(
     // 6. PROCESAR BORRADO
     @GetMapping("/escuderia/borrar/{id}")
     fun borrarEscuderia(@PathVariable id: Int): String {
-        escuderiaService.borrar(id)
+        escuderiaService.borrar(escuderiaService.buscar(id) as Escuderia)
         return "redirect:/escuderias"
     }
 }
