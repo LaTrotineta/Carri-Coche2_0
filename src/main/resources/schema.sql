@@ -7,7 +7,7 @@ CREATE TABLE IF NOT EXISTS escuderia (
                                          anio_fundacion  INTEGER NOT NULL CHECK (anio_fundacion > 1800),
     presupuesto     REAL    NOT NULL DEFAULT 0 CHECK (presupuesto >= 0),
     imagen BLOB
-);
+    );
 
 CREATE TABLE IF NOT EXISTS piloto (
                                       id_piloto     INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -80,6 +80,111 @@ CREATE TABLE IF NOT EXISTS reparacion (
     ON UPDATE CASCADE ON DELETE RESTRICT
     );
 
+-- ======================================================================
+-- TABLAS DE RELACIÓN (N:M)
+-- ======================================================================
+
+-- Alex: Circuito <-> Piloto  (GestorParticipacionDAO)
+CREATE TABLE IF NOT EXISTS participacion (
+                                             id_circuito       INTEGER NOT NULL,
+                                             id_piloto         INTEGER NOT NULL,
+                                             puntos_obtenidos  INTEGER NOT NULL DEFAULT 0 CHECK (puntos_obtenidos >= 0),
+    PRIMARY KEY (id_circuito, id_piloto),
+    FOREIGN KEY (id_circuito) REFERENCES circuito (id_circuito)
+    ON UPDATE CASCADE ON DELETE CASCADE,
+    FOREIGN KEY (id_piloto) REFERENCES piloto (id_piloto)
+    ON UPDATE CASCADE ON DELETE CASCADE
+    );
+
+-- Alex: Circuito <-> Mecánico
+CREATE TABLE IF NOT EXISTS mecanico_circuito (
+                                                 id_circuito       INTEGER NOT NULL,
+                                                 id_mecanico       INTEGER NOT NULL,
+                                                 horas_trabajadas  INTEGER NOT NULL DEFAULT 0 CHECK (horas_trabajadas >= 0),
+    PRIMARY KEY (id_circuito, id_mecanico),
+    FOREIGN KEY (id_circuito) REFERENCES circuito (id_circuito)
+    ON UPDATE CASCADE ON DELETE CASCADE,
+    FOREIGN KEY (id_mecanico) REFERENCES mecanico (id_mecanico)
+    ON UPDATE CASCADE ON DELETE CASCADE
+    );
+
+-- Antonio: Reparación <-> Mecánico
+CREATE TABLE IF NOT EXISTS reparar (
+                                       id_reparacion  INTEGER NOT NULL,
+                                       id_mecanico    INTEGER NOT NULL,
+                                       cantidad       INTEGER NOT NULL,
+                                       PRIMARY KEY (id_reparacion, id_mecanico),
+    FOREIGN KEY (id_reparacion) REFERENCES reparacion (id_reparacion)
+    ON UPDATE CASCADE ON DELETE CASCADE,
+    FOREIGN KEY (id_mecanico) REFERENCES mecanico (id_mecanico)
+    ON UPDATE CASCADE ON DELETE CASCADE
+    );
+
+-- Antonio: Reparación <-> Taller
+CREATE TABLE IF NOT EXISTS reparacion_taller (
+                                                 id_reparacion  INTEGER NOT NULL,
+                                                 id_taller      INTEGER NOT NULL,
+                                                 cantidad       INTEGER NOT NULL,
+                                                 PRIMARY KEY (id_reparacion, id_taller),
+    FOREIGN KEY (id_reparacion) REFERENCES reparacion (id_reparacion)
+    ON UPDATE CASCADE ON DELETE CASCADE,
+    FOREIGN KEY (id_taller) REFERENCES taller (id_taller)
+    ON UPDATE CASCADE ON DELETE CASCADE
+    );
+
+
+-- Santiago: Taller <-> Pieza  (GestorTallerDAO, GestorPiezaDAO)
+CREATE TABLE IF NOT EXISTS taller_pieza (
+                                            id_taller  INTEGER NOT NULL,
+                                            id_pieza   INTEGER NOT NULL,
+                                            cantidad       INTEGER NOT NULL,
+                                            PRIMARY KEY (id_taller, id_pieza),
+    FOREIGN KEY (id_taller) REFERENCES taller (id_taller)
+    ON UPDATE CASCADE ON DELETE CASCADE,
+    FOREIGN KEY (id_pieza) REFERENCES pieza (id_pieza)
+    ON UPDATE CASCADE ON DELETE CASCADE
+    );
+
+-- Santiago: Pieza <-> Coche
+CREATE TABLE IF NOT EXISTS taller_pieza (
+                                            matricula  TEXT NOT NULL,
+                                            id_pieza   INTEGER NOT NULL,
+                                            PRIMARY KEY (matricula, id_pieza),
+                                            FOREIGN KEY (matricula) REFERENCES coche (matricula)
+                                                ON UPDATE CASCADE ON DELETE CASCADE,
+                                            FOREIGN KEY (id_pieza) REFERENCES pieza (id_pieza)
+                                                ON UPDATE CASCADE ON DELETE CASCADE
+);
+
+-- Junfeng: Coche <-> Escuderia
+CREATE TABLE IF NOT EXISTS taller_pieza (
+                                            matricula  TEXT NOT NULL,
+                                            id_escuderia   INTEGER NOT NULL,
+                                            duracion INTEGER NOT NULL
+                                            PRIMARY KEY (matricula, id_escuderia),
+                                            FOREIGN KEY (matricula) REFERENCES coche (matricula)
+                                                ON UPDATE CASCADE ON DELETE CASCADE,
+                                            FOREIGN KEY (id_escuderia) REFERENCES escuderia (id_escuderia)
+                                                ON UPDATE CASCADE ON DELETE CASCADE
+);
+
+-- Santiago: Coche <-> Pilotos
+CREATE TABLE IF NOT EXISTS taller_pieza (
+                                            matricula  TEXT NOT NULL,
+                                            id_pieza   INTEGER NOT NULL,
+                                            cantidad INTEGER NOT NULL,
+                                            PRIMARY KEY (matricula, id_pieza),
+                                            FOREIGN KEY (matricula) REFERENCES coche (matricula)
+                                                ON UPDATE CASCADE ON DELETE CASCADE,
+                                            FOREIGN KEY (id_pieza) REFERENCES pieza (id_pieza)
+                                                ON UPDATE CASCADE ON DELETE CASCADE
+);
+
 CREATE INDEX IF NOT EXISTS idx_reparacion_matricula ON reparacion (matricula);
 CREATE INDEX IF NOT EXISTS idx_reparacion_estado    ON reparacion (estado);
 CREATE INDEX IF NOT EXISTS idx_piloto_escuderia     ON piloto (escuderia);
+CREATE INDEX IF NOT EXISTS idx_participacion_piloto  ON participacion (id_piloto);
+CREATE INDEX IF NOT EXISTS idx_mecanico_circuito_mec ON mecanico_circuito (id_mecanico);
+CREATE INDEX IF NOT EXISTS idx_reparar_mecanico      ON reparar (id_mecanico);
+CREATE INDEX IF NOT EXISTS idx_reparacion_taller_tal ON reparacion_taller (id_taller);
+CREATE INDEX IF NOT EXISTS idx_taller_pieza_pieza    ON taller_pieza (id_pieza);

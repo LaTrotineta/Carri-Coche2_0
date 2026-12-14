@@ -6,6 +6,7 @@ import org.springframework.stereotype.Repository
 import java.nio.file.Path
 import java.sql.SQLException
 import javax.sql.DataSource
+import kotlin.use
 
 /**
  * @author Junfeng Wangli
@@ -140,6 +141,35 @@ class GestorCocheDAO(private val dataSource: DataSource) {
                 println("Error al eliminar el coche (rollback ejecutado): ${e.message}")
             } finally {
                 conn.autoCommit = true
+            }
+        }
+    }
+    fun asociarEscuriaCoche(idEscuderia: Int, matricula: String, duracion: Int) {
+        dataSource.connection.use { connection ->
+            try {
+                connection.autoCommit = false
+
+                connection.prepareStatement("INSERT INTO escuderia_coches(id_escuderia, matricula, duracion) VALUES (?, ?, ?)").use { prepareStatement ->
+                    prepareStatement.setInt(1, idEscuderia)
+                    prepareStatement.setString(2, matricula)
+                    prepareStatement.setInt(3, duracion)
+                    prepareStatement.executeUpdate()
+                }
+
+                connection.commit()
+                println("Transferencia realizada con éxito.")
+            } catch (e: SQLException) {
+                try {
+                    connection.rollback()
+                    println("Transacción revertida debido a un error.")
+                } catch (rollbackEx: SQLException) {
+                    rollbackEx.printStackTrace()
+                }
+                if (e.message?.contains("UNIQUE constraint failed") == true) {
+                    println("Intento de insertar clave duplicada.")
+                } else {
+                    throw e
+                }
             }
         }
     }
