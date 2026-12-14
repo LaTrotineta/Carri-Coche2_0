@@ -9,25 +9,25 @@ import javax.sql.DataSource
 
 @Repository
 class GestorTallerDAO(private val dataSource: DataSource) {
-    fun importarCSV() {
-        val lista = GestorCSV(Path.of("datos/taller.csv")).leerCSV<Taller>()
-        dataSource.connection.use { conn ->
-            lista.forEach { taller ->
-                conn.prepareStatement("INSERT INTO taller (nombre, ciudad, propietario, precio_reparacion) VALUES (?,?,?,?)")
-                    .use { stmt ->
-                        stmt.setString(1, taller.nombre)
-                        stmt.setString(2, taller.ciudad)
-                        stmt.setString(3, taller.propietario)
-                        stmt.setDouble(4, taller.precioReparacion)
-                        stmt.executeUpdate()
-                    }
+    fun importarCSV(rutaCSV: Path) {
+        val lista = GestorCSV(rutaCSV).leerCSV<Taller>()
+        println(lista.toString())
+        lista.forEach { taller ->
+            if (consultarTallerPorId(taller.id_taller) != null) {
+                println("taller encontrado: ${taller.id_taller}")
+                actualizarTaller(taller)
+            } else {
+                println("taller nuevo: ${taller.id_taller}")
+                insertarTaller(taller)
             }
+
         }
-        println("CSV importado con exito")
+
     }
 
     fun listarTalleres(): List<Taller> {
         val lista = mutableListOf<Taller>()
+
         dataSource.connection.use { conn ->
             conn.createStatement().use { stmt ->
                 stmt.executeQuery("SELECT * FROM taller").use { rs ->
@@ -135,14 +135,14 @@ class GestorTallerDAO(private val dataSource: DataSource) {
                 }
             }
 
-            eliminarPiezaTallerPorTaller(conn, id)
+            eliminarPiezaTallerPorTaller(id)
         }
     }
 
-    fun eliminarPiezaTallerPorTaller(conn: Connection, idTaller: Int) {
+    fun eliminarPiezaTallerPorTaller(idTaller: Int) {
         var idTallerRS: Int? = null
 
-        conn.prepareStatement("SELECT id_taller FROM taller_pieza WHERE id_taller = ?").use { stmt ->
+        dataSource.connection.prepareStatement("SELECT id_taller FROM taller_pieza WHERE id_taller = ?").use { stmt ->
             stmt.setInt(1, idTaller)
             stmt.executeQuery().use { rs ->
                 if (rs.next()) {
@@ -152,7 +152,7 @@ class GestorTallerDAO(private val dataSource: DataSource) {
         }
 
         if (idTallerRS != null) {
-            conn.prepareStatement("DELETE FROM taller_pieza WHERE id_taller = ?").use { stmt ->
+            dataSource.connection.prepareStatement("DELETE FROM taller_pieza WHERE id_taller = ?").use { stmt ->
                 stmt.setInt(1, idTaller)
                 stmt.executeUpdate()
             }

@@ -3,33 +3,28 @@ package com.github.La_Trotineta.Carri_Coche_2.controller
 import com.github.La_Trotineta.Carri_Coche_2.model.Circuito
 import com.github.La_Trotineta.Carri_Coche_2.service.CircuitoService
 import org.springframework.core.io.ResourceLoader
+import org.springframework.http.MediaType
+import org.springframework.http.ResponseEntity
 import org.springframework.stereotype.Controller
 import org.springframework.ui.Model
 import org.springframework.web.bind.annotation.*
 import org.springframework.web.multipart.MultipartFile
-import java.io.File
-import java.io.IOException
-import java.nio.file.Files
-import java.nio.file.Paths
-import java.nio.file.StandardCopyOption
 
 /**
  * @author Alexander Juan Drago
- * Entidad:Circuitos,Piloto
+ * Entidad: Circuitos, Piloto
  */
 @Controller
 class CircuitoController(
     private val circuitoService: CircuitoService,
     private val resourceLoader: ResourceLoader
 ) {
-    private val rutaStatic = "img/circuito.jpeg"
-
     // 1. LISTAR
     @GetMapping("/circuitos")
-    fun listarCircuitos(@RequestParam(name = "pais") pais: String?, model: Model): String {
+    fun listarCircuitos(@RequestParam(name = "pais", required = false) pais: String?, model: Model): String {
         val listaCircuitos = circuitoService.listar()
         val valores = when {
-            pais != null && pais != "" -> listaCircuitos.filter { it.pais == pais }
+            !pais.isNullOrBlank() -> listaCircuitos.filter { it.pais == pais }
             else -> listaCircuitos
         }
         model.addAttribute("listaCircuitos", listaCircuitos)
@@ -46,16 +41,37 @@ class CircuitoController(
         return "circuitos/detalleCircuito"
     }
 
-    // 3. FORMULARIO NUEVA PLANTA (pasa un objeto vacío con ID 0)
+    // ENDPOINT PARA SERVIR LA IMAGEN DESDE BD
+    @GetMapping("/circuito/imagen/{id_circuito}")
+    @ResponseBody
+    fun verImagenCircuito(@PathVariable id_circuito: Int): ResponseEntity<ByteArray> {
+        val imagen = circuitoService.buscar(id_circuito)?.rutaImagen
+        return if (imagen != null && imagen.isNotEmpty()) {
+            ResponseEntity.ok()
+                .contentType(MediaType.IMAGE_JPEG)
+                .body(imagen)
+        } else {
+            ResponseEntity.notFound().build()
+        }
+    }
+
+    // 3. FORMULARIO NUEVO CIRCUITO
     @GetMapping("/circuito/nuevo")
     fun nuevoCircuito(model: Model): String {
-        val circuitoVacia = Circuito(circuitoService.listar().last().id_circuito + 1, "", "", 0, 0.0, rutaStatic)
-        model.addAttribute("circuito", circuitoVacia)
+        val siguienteId = (circuitoService.listar().maxOfOrNull { it.id_circuito } ?: 0) + 1
+        val circuitoVacio = Circuito(
+            id_circuito = siguienteId,
+            nombre = "",
+            pais = "",
+            curvas = 0,
+            longitud = 0.0
+        )
+        model.addAttribute("circuito", circuitoVacio)
         model.addAttribute("titulo", "Nuevo Circuito")
         return "circuitos/formCircuito"
     }
 
-    // 4. FORMULARIO EDITAR PLANTA (pasa el objeto existente)
+    // 4. FORMULARIO EDITAR CIRCUITO
     @GetMapping("/circuito/editar/{id_circuito}")
     fun editarCircuito(@PathVariable id_circuito: Int, model: Model): String {
         val circuito = circuitoService.buscar(id_circuito) ?: return "redirect:/circuitos"
@@ -64,32 +80,17 @@ class CircuitoController(
         return "circuitos/formCircuito"
     }
 
-    // 5. PROCESAR GUARDADO (Sirve tanto para crear como para editar)
+    // 5. PROCESAR GUARDADO (Crear y editar)
     @PostMapping("/circuito/guardar")
     fun guardarCircuito(
         @ModelAttribute circuito: Circuito,
-        @RequestParam("archivoAdjunto") file: MultipartFile?
+        @RequestParam("archivoAdjunto", required = false) file: MultipartFile?
     ): String {
-        if (file != null) {
-            try {
-                val uploadDir = resourceLoader.getResource("classpath:static/uploads/circuitos/").file.absolutePath
-
-                val directory = File(uploadDir)
-                if (!directory.exists()) {
-                    directory.mkdirs()
-                }
-
-                val fileName = file.originalFilename
-
-                val destinationPath = Paths.get(uploadDir, fileName)
-                Files.copy(file.inputStream, destinationPath, StandardCopyOption.REPLACE_EXISTING)
-
-                circuito.rutaImagen = "/uploads/$fileName"
-            } catch (e: IOException) {
-                circuito.rutaImagen = ""
-            }
+        if (file != null && !file.isEmpty) {
+            circuito.rutaImagen = file.bytes
         } else {
-            circuito.rutaImagen = ""
+            // Si está editando y no sube foto nueva, mantiene la que ya tenía en BD
+            circuito.rutaImagen = circuitoService.buscar(circuito.id_circuito)?.rutaImagen
         }
         circuitoService.guardar(circuito)
         return "redirect:/circuitos"

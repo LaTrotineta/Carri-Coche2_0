@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta content="width=device-width, initial-scale=1.0" name="viewport">
-    <title>La Tritoneta - Formulario de Piloto</title>
+    <title>La Tritoneta - Detalle del Piloto</title>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <link href="/style/detalles/detalleCoche.css" rel="stylesheet">
 </head>
@@ -12,17 +12,16 @@
 <header class="header-nav">
     <a class="logo" href="/">LA <span class="red-text">TRITONETA</span></a>
 </header>
+
 <form class="detail-card" enctype="multipart/form-data" method="post" th:action="@{/piloto/guardar}"
       th:object="${piloto}">
     <h2 class="detail-title" th:text="${titulo}"></h2>
     <p class="detail-subtitle">Especificaciones técnicas del sistema de La Tritoneta.</p>
 
-    <div class="info-group" style="margin-bottom: 20px;">
-        <label class="info-label" for="id_piloto"><i class="fas fa-id-card"></i> Id</label>
-        <input class="info-value" id="id_piloto" readonly th:field="*{id_piloto}" type="text"/>
+    <div class="info-group">
+        <label class="info-label" for="id"><i class="fas fa-id-card"></i> Id</label>
+        <input class="info-value" id="id" readonly th:field="*{id_piloto}" type="text"/>
     </div>
-
-    <input th:field="*{rutaImagen}" type="hidden"/>
 
     <div class="info-row">
         <div class="info-group">
@@ -51,15 +50,23 @@
         </div>
     </div>
 
-    <!--    <div class="info-group">-->
-    <!--        <label>Archivo adjunto:</label>-->
-    <!--        <input type="file" name="archivoAdjunto" />-->
-    <!--    </div>-->
+    <div class="info-group">
+        <span class="info-label"><i class="fas fa-image"></i> Archivo adjunto</span>
+        <div style="display: flex; align-items: center; gap: 12px; margin-top: 6px;">
+            <label class="btn btn-red" for="archivoAdjunto" style="cursor: pointer; margin: 0;">
+                <i class="fas fa-upload"></i> Seleccionar imagen
+            </label>
+            <span id="nombreArchivo" style="color: #9ca3af; font-size: 0.9rem;">Ningún archivo seleccionado</span>
+        </div>
+        <input accept="image/*" hidden id="archivoAdjunto" name="archivoAdjunto"
+               onchange="document.getElementById('nombreArchivo').textContent = this.files.length > 0 ? this.files[0].name : 'Ningún archivo seleccionado';"
+               type="file"/>
+    </div>
 
     <div class="card-actions">
         <a class="btn btn-outline" href="/pilotos" th:if="${titulo == 'Nuevo Piloto'}"><i
                 class="fas fa-arrow-left"></i> Volver</a>
-        <a class="btn btn-outline" th:href="'/piloto/' + ${piloto.id_piloto}"
+        <a class="btn btn-outline" th:href="@{/piloto/{id}(id=*{id_piloto})}"
            th:unless="${titulo == 'Nuevo Piloto'}"><i class="fas fa-arrow-left"></i> Volver</a>
         <button class="btn btn-red" type="submit"><i class="fas fa-save"></i> Guardar</button>
     </div>

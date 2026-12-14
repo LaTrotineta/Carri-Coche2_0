@@ -2,7 +2,7 @@
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <title>La Tritoneta - Catálogo de Vehículos</title>
+    <title>La Tritoneta - Catálogo de Circuitos</title>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <link href="/style/circuitos.css" rel="stylesheet">
 </head>
@@ -20,10 +20,12 @@
             <i class="fas fa-filter"> </i> Filtros
         </div>
         <div class="filter-group">
-            <label>Pais</label>
+            <label>País</label>
             <select name="pais" onchange="this.form.submit()">
                 <option th:selected="${pais == null || pais == ''}" value="">Todos</option>
-                <option th:each="circuito : ${listaCircuitos}" th:selected="${pais != null && pais == circuito.pais}" th:text="${circuito.pais}"
+                <option th:each="circuito : ${listaCircuitos}"
+                        th:selected="${pais != null && pais == circuito.pais}"
+                        th:text="${circuito.pais}"
                         th:value="${circuito.pais}"></option>
             </select>
         </div>
@@ -35,19 +37,18 @@
             <i class="fas fa-plus fa-3x"></i>
         </a>
 
-        <a class="card" th:each="circuito : ${circuitos}" th:href="'/circuito/' + ${circuito.id_circuito}">
+        <a class="card" th:each="circuito : ${circuitos}" th:href="@{/circuito/{id}(id=${circuito.id_circuito})}">
             <div class="img">
                 <img alt="imagenCircuito"
-                     th:src="${circuito.rutaImagen != ''} ? @{${circuito.rutaImagen}} : @{img/circuito.jpeg}">
+                     th:src="${circuito.rutaImagen != null and #arrays.length(circuito.rutaImagen) > 0} ? @{/circuito/imagen/{id}(id=${circuito.id_circuito})} : @{/img/circuito.jpeg}">
                 <span class="badge-tag" th:text="${circuito.pais}"></span>
             </div>
             <div class="details">
                 <div class="main-text" th:text="'#' + ${circuito.id_circuito}"></div>
                 <div class="secundary-text" th:text="${circuito.nombre}"></div>
                 <div class="info">
-                    <span th:text="'Curvas: ' + ${circuito.curvas}"><i
-                            class="fas fa-tachometer-alt"></i> </span>
-                    <span th:text="'Longitud: ' + ${circuito.longitud}"><i class="fas fa-cog"></i> </span>
+                    <span><i class="fas fa-bezier-curve"></i> <th:block th:text="'Curvas: ' + ${circuito.curvas}"/></span>
+                    <span><i class="fas fa-ruler-horizontal"></i> <th:block th:text="'Longitud: ' + ${circuito.longitud}"/></span>
                 </div>
             </div>
         </a>

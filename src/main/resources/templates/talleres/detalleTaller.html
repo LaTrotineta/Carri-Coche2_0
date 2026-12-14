@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>La Tritoneta - Detalle del Taller</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="/style/detalles/detalleCoche.css">
+</head>
+<body>
+
+<header class="header-nav">
+    <a href="/" class="logo">LA <span class="red-text">TRITONETA</span></a>
+</header>
+<main class="detail-card" th:object="${taller}">
+    <h2 class="detail-title">DETALLE DEL PILOTO</h2>
+    <p class="detail-subtitle">Especificaciones técnicas del sistema de La Tritoneta.</p>
+
+    <div class="info-group">
+        <span class="info-label"><i class="fas fa-id-card"></i> ID</span>
+        <div class="info-value" th:text="*{id_taller}"/>
+    </div>
+
+    <div class="info-row">
+        <div class="info-group">
+            <span class="info-label"><i class="fas fa-user"></i> Nombre</span>
+            <div class="info-value" th:text="*{nombre}"/>
+        </div>
+        <div class="info-group">
+            <span class="info-label"><i class="fas fa-globe"></i> Ciudad</span>
+            <div class="info-value" th:text="*{ciudad}"/>
+        </div>
+    </div>
+
+    <div class="info-row">
+        <div class="info-group">
+            <span class="info-label"><i class="fas fa-flag-checkered"></i> Propietario</span>
+            <div class="info-value" th:text="*{propietario}"/>
+        </div>
+        <div class="info-group">
+            <span class="info-label"><i class="fas fa-trophy"></i> Precio Reparacion</span>
+            <div class="info-value" th:text="*{precioReparacion}"/>
+        </div>
+    </div>
+
+    <div class="card-actions">
+        <a class="btn btn-outline" href="/talleres"><i class="fas fa-arrow-left"></i> Volver</a>
+
+        <a class="btn btn-red" onclick="return confirm('¿Estás seguro de que deseas borrar este piloto?\nEsta acción no se puede deshacer.');" th:href="'/taller/borrar/' + ${taller.id_taller}"><i class="fas fa-trash"></i> Borrar</a>
+        <a class="btn btn-red" th:href="'/taller/editar/' + ${taller.id_taller}"><i class="fas fa-save"></i> Editar</a>
+    </div>
+</main>
+</body>
+</html>

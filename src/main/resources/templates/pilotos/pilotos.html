@@ -23,7 +23,8 @@
             <label>Nacionalidad</label>
             <select name="nacionalidad" onchange="this.form.submit()">
                 <option th:selected="${nacionalidad == null || nacionalidad == ''}" value="">Todas</option>
-                <option th:each="piloto : ${listaPilotos}" th:selected="${nacionalidad != null && nacionalidad == piloto.nacionalidad}"
+                <option th:each="piloto : ${listaPilotos}"
+                        th:selected="${nacionalidad != null && nacionalidad == piloto.nacionalidad}"
                         th:text="${piloto.nacionalidad}"
                         th:value="${piloto.nacionalidad}"></option>
             </select>
@@ -32,7 +33,9 @@
             <label>Escudería</label>
             <select name="escuderia" onchange="this.form.submit()">
                 <option th:selected="${escuderia == null || escuderia == ''}" value="">Todas</option>
-                <option th:each="piloto : ${listaPilotos}" th:selected="${escuderia != null && escuderia == piloto.escuderia}" th:text="${piloto.escuderia}"
+                <option th:each="piloto : ${listaPilotos}"
+                        th:selected="${escuderia != null && escuderia == piloto.escuderia}"
+                        th:text="${piloto.escuderia}"
                         th:value="${piloto.escuderia}"></option>
             </select>
         </div>
@@ -44,18 +47,18 @@
             <i class="fas fa-plus fa-3x"></i>
         </a>
 
-        <a class="card" th:each="piloto : ${pilotos}" th:href="'/piloto/' + ${piloto.id_piloto}">
+        <a class="card" th:each="piloto : ${pilotos}" th:href="@{/piloto/{id}(id=${piloto.id_piloto})}">
             <div class="img">
                 <img alt="imagenPiloto"
-                     th:src="${piloto.rutaImagen != ''} ? @{${piloto.rutaImagen}} : @{img/piloto.jpeg}">
+                     th:src="${piloto.rutaImagen != null and #arrays.length(piloto.rutaImagen) > 0} ? @{/piloto/imagen/{id}(id=${piloto.id_piloto})} : @{/img/piloto.jpeg}">
                 <span class="badge-tag" th:text="${piloto.nacionalidad}"></span>
             </div>
             <div class="details">
                 <div class="main-text" th:text="'#' + ${piloto.id_piloto}"></div>
                 <div class="secundary-text" th:text="${piloto.nombre}"></div>
                 <div class="info">
-                    <span th:text="'Escudería: ' + ${piloto.escuderia}"><i class="fas fa-flag-checkered"></i> </span>
-                    <span th:text="'Puntos: ' + ${piloto.puntos}"><i class="fas fa-trophy"></i> </span>
+                    <span><i class="fas fa-flag-checkered"></i> <th:block th:text="'Escudería: ' + ${piloto.escuderia}"/></span>
+                    <span><i class="fas fa-trophy"></i> <th:block th:text="'Puntos: ' + ${piloto.puntos}"/></span>
                 </div>
             </div>
         </a>
