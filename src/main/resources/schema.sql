@@ -75,9 +75,7 @@ CREATE TABLE IF NOT EXISTS reparacion (
                                           estado         TEXT NOT NULL DEFAULT 'PENDIENTE'
                                           CHECK (estado IN ('PENDIENTE', 'EN_CURSO', 'FINALIZADA', 'CANCELADA')),
     coste_total    REAL NOT NULL DEFAULT 0 CHECK (coste_total >= 0),
-    imagen BLOB,
-    FOREIGN KEY (matricula) REFERENCES coche (matricula)
-    ON UPDATE CASCADE ON DELETE RESTRICT
+    imagen BLOB
     );
 
 -- ======================================================================
