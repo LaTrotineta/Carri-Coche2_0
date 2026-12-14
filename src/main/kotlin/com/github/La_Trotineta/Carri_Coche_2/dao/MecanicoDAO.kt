@@ -17,7 +17,7 @@ class MecanicoDAO(private val dataSource: DataSource) {
         val lista = mutableListOf<Mecanico>()
         dataSource.connection.use { conn ->
             conn.createStatement().use { stmt ->
-                stmt.executeQuery("SELECT * FROM mecanicos").use { rs ->
+                stmt.executeQuery("SELECT * FROM mecanico").use { rs ->
                     while (rs.next()) {
                         lista.add(
                             Mecanico(
@@ -47,7 +47,7 @@ class MecanicoDAO(private val dataSource: DataSource) {
     fun insertarMecanico(mecanico: Mecanico) {
         dataSource.connection.use { conn ->
             conn.prepareStatement(
-                "INSERT INTO mecanicos(nombre_mecanico, especialidad, experiencia, tarifa) VALUES (?, ?, ?, ?)"
+                "INSERT INTO mecanico(nombre, especialidad, experiencia, tarifa_hora) VALUES (?, ?, ?, ?)"
             ).use { pstmt ->
                 pstmt.setString(1, mecanico.nombre)
                 pstmt.setString(2, mecanico.especialidad)
@@ -66,7 +66,7 @@ class MecanicoDAO(private val dataSource: DataSource) {
         }
         dataSource.connection.use { conn ->
             conn.prepareStatement(
-                "UPDATE mecanicos SET nombre_mecanico = ?, especialidad = ?, experiencia = ?, tarifa = ? WHERE id_mecanico = ?"
+                "UPDATE mecanico SET nombre = ?, especialidad = ?, experiencia = ?, tarifa_hora = ? WHERE id_mecanico = ?"
             ).use { pstmt ->
                 pstmt.setString(1, mecanico.nombre)
                 pstmt.setString(2, mecanico.especialidad)
@@ -91,7 +91,7 @@ class MecanicoDAO(private val dataSource: DataSource) {
                     it.setInt(1, idMecanico)
                     it.executeUpdate()
                 }
-                val filas = conn.prepareStatement("DELETE FROM mecanicos WHERE id_mecanico = ?").use {
+                val filas = conn.prepareStatement("DELETE FROM mecanico WHERE id_mecanico = ?").use {
                     it.setInt(1, idMecanico)
                     it.executeUpdate()
                 }

@@ -1,21 +1,17 @@
 package com.github.La_Trotineta.Carri_Coche_2.service
 
-
 import com.github.La_Trotineta.Carri_Coche_2.model.Reparacion
 import com.github.La_Trotineta.Carri_Coche_2.repository.ReparacionRepository
 import org.springframework.stereotype.Service
 
 /**
- *
  * @author Antonio de la torre Gimenez
- * Entidad: Reparacions
- *
- * */
-
+ * Entidad: Reparacion
+ */
 @Service
 class ReparacionServicio(private val repository: ReparacionRepository) {
 
-    fun listar(): List<Reparacion> = repository.leerTodasReparacions()
+    fun listar(): List<Reparacion> = repository.leerTodasReparaciones()
 
     fun buscar(id: Int): Reparacion? = repository.buscarPorID(id)
 
@@ -24,5 +20,4 @@ class ReparacionServicio(private val repository: ReparacionRepository) {
     fun borrar(id_reparacion: Int) {
         repository.borrarPorId(id_reparacion)
     }
-
 }
