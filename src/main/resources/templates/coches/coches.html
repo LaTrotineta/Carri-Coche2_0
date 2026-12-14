@@ -23,8 +23,9 @@
             <label>Marca</label>
             <label>
                 <select name="marca" onchange="this.form.submit()">
-                    <option value="" th:selected="${marca == null || marca == ''}">Todos</option>
-                    <option th:each="coche : ${listaCoches}" th:value="${coche.marca}" th:text="${coche.marca}" th:selected="${marca != null && marca == coche.marca}"></option>
+                    <option th:selected="${marca == null || marca == ''}" value="">Todos</option>
+                    <option th:each="coche : ${listaCoches}" th:selected="${marca != null && marca == coche.marca}" th:text="${coche.marca}"
+                            th:value="${coche.marca}"></option>
                 </select>
             </label>
         </div>
@@ -38,7 +39,8 @@
 
         <a class="card" th:each="coche : ${coches}" th:href="'/coche/' + ${coche.matricula}">
             <div class="img">
-                <img alt="imagenCoche" th:src="${coche.rutaImagen != ''} ? @{${coche.rutaImagen}} : @{img/coches.jpg}">
+                <img alt="imagenCoche"
+                     th:src="${coche.rutaImagen != null and coche.rutaImagen.length > 0} ? @{/coche/imagen/{m}(m=${coche.matricula})} : @{/img/coches.jpg}">
                 <span class="badge-tag" th:text="${coche.marca}"></span>
             </div>
             <div class="details">

@@ -9,12 +9,12 @@ import org.springframework.stereotype.Service
  * Entidad: PiezaService
  */
 @Service
-class PiezaService (private val repository: PiezaRepository){
+class PiezaService(private val repository: PiezaRepository) {
     fun listar(): List<Pieza> = repository.leerTodasLasPiezas()
-    
-    fun buscar(id: Int): Pieza? = repository.buscarPorID(id);
-    
-    fun guardar(pieza : Pieza) = repository.guardarPieza(pieza);
-    
+
+    fun buscar(id: Int): Pieza? = repository.buscarPorID(id)
+
+    fun guardar(pieza: Pieza) = repository.guardarPieza(pieza)
+
     fun borrar(id_pieza: Int) = repository.borrarPorId(id_pieza)
 }

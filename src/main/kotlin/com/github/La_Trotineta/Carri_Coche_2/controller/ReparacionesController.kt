@@ -30,7 +30,10 @@ class ReparacionesController(
 
 
     @GetMapping("/reparaciones")
-    fun listarReparacions(@RequestParam(name = "descripcion", required = false) descripcion:String?, model: Model): String {
+    fun listarReparacions(
+        @RequestParam(name = "descripcion", required = false) descripcion: String?,
+        model: Model
+    ): String {
         val listaReparacions = reparacionesServicio.listar()
         val valores = when {
             descripcion != null && descripcion != "" -> listaReparacions.filter { it.descripcion == descripcion }
@@ -52,7 +55,8 @@ class ReparacionesController(
 
     @GetMapping("/reparaciones/nuevo")
     fun nuevaReparacion(model: Model): String {
-        val reparacionesVacio = Reparacion(reparacionesServicio.listar().last().id_reparacion+1, "", "", "", "", 0.0, rutaStatic)
+        val reparacionesVacio =
+            Reparacion(reparacionesServicio.listar().last().id_reparacion + 1, "", "", "", "", 0.0, rutaStatic)
         model.addAttribute("reparaciones", reparacionesVacio)
         model.addAttribute("titulo", "Nueva Reparacion")
         return "reparaciones/formReparacion"
@@ -68,7 +72,10 @@ class ReparacionesController(
 
     // 5. PROCESAR GUARDADO (Sirve tanto para crear como para editar)
     @PostMapping("/reparaciones/guardar")
-    fun guardarReparacion(@ModelAttribute reparaciones: Reparacion, @RequestParam("archivoAdjunto") file: MultipartFile?): String {
+    fun guardarReparacion(
+        @ModelAttribute reparaciones: Reparacion,
+        @RequestParam("archivoAdjunto") file: MultipartFile?
+    ): String {
         if (file != null) {
             try {
                 val uploadDir = resourceLoader.getResource("classpath:static/uploads/reparaciones/").file.absolutePath
@@ -84,7 +91,7 @@ class ReparacionesController(
                 Files.copy(file.inputStream, destinationPath, StandardCopyOption.REPLACE_EXISTING)
 
                 reparaciones.rutaImagen = "/uploads/$fileName"
-            }catch (e: IOException) {
+            } catch (e: IOException) {
                 reparaciones.rutaImagen = ""
             }
         } else {

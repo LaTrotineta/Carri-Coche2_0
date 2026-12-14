@@ -12,7 +12,7 @@ import javax.sql.DataSource
 class GestorPilotoDAO(private val dataSource: DataSource) {
 
     fun importarDeCSV(rutaCSV: Path) {
-        val pilotos =  GestorCSV(rutaCSV).leerCSV<Piloto>()
+        val pilotos = GestorCSV(rutaCSV).leerCSV<Piloto>()
         if (pilotos.isEmpty()) {
             println("No se encontraron pilotos válidos para importar.")
             return

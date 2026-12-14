@@ -14,7 +14,7 @@ import org.springframework.stereotype.Service
 
 @Service
 class MecanicoServicio(private val repository: MecanicoRepository) {
-    
+
     fun listar(): List<Mecanico> = repository.leerTodasMecanicos()
 
     fun buscar(id: Int): Mecanico? = repository.buscarPorID(id)

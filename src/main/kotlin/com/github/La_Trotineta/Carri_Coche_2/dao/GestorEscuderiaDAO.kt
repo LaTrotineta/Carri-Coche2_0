@@ -25,7 +25,8 @@ class GestorEscuderiaDAO(private val dataSource: DataSource) {
         dataSource.connection.use { conn ->
             conn.autoCommit = false
             try {
-                conn.prepareStatement("""
+                conn.prepareStatement(
+                    """
             INSERT INTO escuderia (id_escuderia, nombre, pais, anio_fundacion, presupuesto)
             VALUES (?, ?, ?, ?, ?)
             ON CONFLICT(id_escuderia) DO UPDATE SET
@@ -33,7 +34,8 @@ class GestorEscuderiaDAO(private val dataSource: DataSource) {
                 pais           = excluded.pais,
                 anio_fundacion = excluded.anio_fundacion,
                 presupuesto    = excluded.presupuesto
-            """.trimIndent()).use { pstmt ->
+            """.trimIndent()
+                ).use { pstmt ->
                     for (escuderia in escuderias) {
                         if (escuderia.idEscuderia != null) {
                             pstmt.setInt(1, escuderia.idEscuderia)
@@ -104,15 +106,16 @@ class GestorEscuderiaDAO(private val dataSource: DataSource) {
 
     fun insertarEscuderia(escuderia: Escuderia) {
         dataSource.connection.use { conn ->
-            conn.prepareStatement( "INSERT INTO escuderia(id_escuderia, nombre, pais, anio_fundacion, presupuesto) VALUES (?, ?, ?, ?, ?)" ).use { pstmt ->
-                pstmt.setInt(1, escuderia.idEscuderia as Int)
-                pstmt.setString(2, escuderia.nombre.uppercase())
-                pstmt.setString(3, escuderia.pais.uppercase())
-                pstmt.setInt(4, escuderia.anioFundacion)
-                pstmt.setDouble(5, escuderia.presupuesto)
-                pstmt.executeUpdate()
-                println("Escuderia '${escuderia.idEscuderia}' insertado con éxito.")
-            }
+            conn.prepareStatement("INSERT INTO escuderia(id_escuderia, nombre, pais, anio_fundacion, presupuesto) VALUES (?, ?, ?, ?, ?)")
+                .use { pstmt ->
+                    pstmt.setInt(1, escuderia.idEscuderia as Int)
+                    pstmt.setString(2, escuderia.nombre.uppercase())
+                    pstmt.setString(3, escuderia.pais.uppercase())
+                    pstmt.setInt(4, escuderia.anioFundacion)
+                    pstmt.setDouble(5, escuderia.presupuesto)
+                    pstmt.executeUpdate()
+                    println("Escuderia '${escuderia.idEscuderia}' insertado con éxito.")
+                }
         }
     }
 

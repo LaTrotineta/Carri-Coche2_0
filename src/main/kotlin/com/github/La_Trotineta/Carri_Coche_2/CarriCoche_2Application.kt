@@ -7,5 +7,5 @@ import org.springframework.boot.runApplication
 class CarriCoche_2Application
 
 fun main(args: Array<String>) {
-	runApplication<CarriCoche_2Application>(*args)
+    runApplication<CarriCoche_2Application>(*args)
 }

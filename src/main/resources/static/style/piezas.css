@@ -111,10 +111,12 @@ body {
     align-items: center;
     justify-content: center;
 }
-.img img{
+
+.img img {
     height: 100%;
     width: 100%;
 }
+
 .badge-tag {
     position: absolute;
     top: 10px;
