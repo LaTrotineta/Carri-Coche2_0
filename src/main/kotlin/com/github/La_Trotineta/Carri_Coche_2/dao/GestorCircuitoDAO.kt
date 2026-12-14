@@ -66,7 +66,7 @@ class GestorCircuitoDAO(private val dataSource: DataSource) {
         val lista = mutableListOf<Circuito>()
         dataSource.connection.use { conn ->
             conn.createStatement().use { stmt ->
-                stmt.executeQuery("SELECT * FROM circuitos").use { rs ->
+                stmt.executeQuery("SELECT * FROM circuito").use { rs ->
                     while (rs.next()) {
                         lista.add(
                             Circuito(
@@ -88,7 +88,7 @@ class GestorCircuitoDAO(private val dataSource: DataSource) {
     fun consultarCircuitoPorId(id: Int): Circuito? {
         var circuito: Circuito? = null
         dataSource.connection.use { conn ->
-            conn.prepareStatement("SELECT * FROM circuitos WHERE id_circuito = ?").use { pstmt ->
+            conn.prepareStatement("SELECT * FROM circuito WHERE id_circuito = ?").use { pstmt ->
                 pstmt.setInt(1, id)
                 pstmt.executeQuery().use { rs ->
                     if (rs.next()) {
@@ -110,7 +110,7 @@ class GestorCircuitoDAO(private val dataSource: DataSource) {
     fun insertarCircuito(circuito: Circuito) {
         dataSource.connection.use { conn ->
             conn.prepareStatement(
-                "INSERT INTO circuitos(nombre_circuito, pais, curvas, longitud) VALUES (?, ?, ?, ?)"
+                "INSERT INTO circuito(nombre, pais, curvas, longitud) VALUES (?, ?, ?, ?)"
             ).use { pstmt ->
                 pstmt.setString(1, circuito.nombre)
                 pstmt.setString(2, circuito.pais)
@@ -130,7 +130,7 @@ class GestorCircuitoDAO(private val dataSource: DataSource) {
         }
         dataSource.connection.use { conn ->
             conn.prepareStatement(
-                "UPDATE circuitos SET nombre_circuito = ?, pais = ?, curvas = ?, longitud = ? WHERE id_circuito = ?"
+                "UPDATE circuito SET nombre = ?, pais = ?, curvas = ?, longitud = ? WHERE id_circuito = ?"
             ).use { pstmt ->
                 pstmt.setString(1, circuito.nombre)
                 pstmt.setString(2, circuito.pais)
@@ -178,7 +178,7 @@ class GestorCircuitoDAO(private val dataSource: DataSource) {
                 }
 
                 //Borrar el registro de la tabla Circuitos
-                conn.prepareStatement("DELETE FROM circuitos WHERE id_circuito = ?").use { pstmtCirc ->
+                conn.prepareStatement("DELETE FROM circuito WHERE id_circuito = ?").use { pstmtCirc ->
                     pstmtCirc.setInt(1, id)
                     val filas = pstmtCirc.executeUpdate()
                     if (filas == 0) {
