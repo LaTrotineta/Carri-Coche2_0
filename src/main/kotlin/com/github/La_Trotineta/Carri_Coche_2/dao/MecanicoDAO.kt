@@ -81,99 +81,33 @@ class MecanicoDAO(private val dataSource: DataSource) {
         }
     }
 
-    fun modificarMecanico(){
-        var idMecanico = 0
-        var idValido = false
-
-        do {
-            println("Introduce el ID del mecánico a modificar")
-            val bandera = readln().toIntOrNull()
-            if (bandera == null) {
-                println("Error, ID no valida")
-            } else {
-                dataSource.connection.use { conn ->
-                    conn.prepareStatement("SELECT nombre_mecanico FROM mecanicos WHERE id_mecanico = ?").use { stmt ->
-                        stmt.setInt(1, bandera)
-                        stmt.executeQuery().use { rs ->
-                            if (!rs.next()) {
-                                println("No se encontró al mecanico")
-                            } else {
-                                println("Mecanico: ${rs.getString("nombre_mecanico")}")
-                                idMecanico = bandera
-                                idValido = true
-                            }
-                        }
-                    }
-                }
-            }
-        } while (!idValido)
-
-
-
-        println("Nuevo nombre del mecanico")
-        val nombre = readLine()!!
-        println("Especialidad del Mecanico: ")
-        val especialidad = readLine()!!
-        println("Experiencia del mecanico [años]")
-        var experiencia = readln().toIntOrNull()
-        while (experiencia == null) {
-            println("Error, experiencia del Mecanico no valida")
-            experiencia = readLine()!!.toIntOrNull()
-        }
-        println("Tarfia del mecanico: ")
-        var tarifa = readln().toDoubleOrNull()
-        while (tarifa == null) {
-            println("Error, tarifa del Mecanico no valida")
-            tarifa = readLine()!!.toDoubleOrNull()
-        }
-        val mecanicoModificado = Mecanico(idMecanico, nombre, especialidad, experiencia, tarifa)
-        actualizarMecanico(mecanicoModificado)
-        println("Mecanico actualizado")
-    }
-
-    fun eliminarMecanico() {
-        var idMecanico: Int?
-        do {
-            println("Introduce el ID del mecánico a eliminar:")
-            idMecanico = readln().toIntOrNull()
-        } while (idMecanico == null)
-
+    fun eliminarMecanico(idMecanico: Int) {
         dataSource.connection.use { conn ->
-            conn.prepareStatement("SELECT nombre_mecanico FROM mecanicos WHERE id_mecanico = ?").use { stmt ->
-                stmt.setInt(1, idMecanico)
-                stmt.executeQuery().use { rs ->
-                    if (!rs.next()) {
-                        println("No se encontró el mecánico.")
-                        return
-                    }
-                    println("Mecánico encontrado: ${rs.getString("nombre_mecanico")}")
-                }
-            }
-
-            val tieneRelaciones = conn.prepareStatement("SELECT 1 FROM reparar WHERE id_mecanico = ?").use { stmt ->
-                stmt.setInt(1, idMecanico)
-                stmt.executeQuery().use { it.next() }
-            }
-
-            if (tieneRelaciones) {
-                println("AVISO: Este mecánico tiene registros en la tabla 'reparar' que también se borrarán.")
-            }
-
-            println("¿Seguro que quieres elimanarlo? (S/N):")
-            if (readln().trim().uppercase() == "S") {
-                if (tieneRelaciones) {
-                    conn.prepareStatement("DELETE FROM reparar WHERE id_mecanico = ?").use {
-                        it.setInt(1, idMecanico)
-                        it.executeUpdate()
-                    }
-                }
-                conn.prepareStatement("DELETE FROM mecanicos WHERE id_mecanico = ?").use {
+            conn.autoCommit = false
+            try {
+                val reparaciones = conn.prepareStatement("DELETE FROM reparar WHERE id_mecanico = ?").use {
                     it.setInt(1, idMecanico)
                     it.executeUpdate()
                 }
-                println("Mecánico eliminado correctamente.")
-            } else {
-                println("Operación cancelada.")
+                val filas = conn.prepareStatement("DELETE FROM mecanicos WHERE id_mecanico = ?").use {
+                    it.setInt(1, idMecanico)
+                    it.executeUpdate()
+                }
+                conn.commit()
+
+                if (filas > 0) {
+                    println("Mecanico con id=$idMecanico eliminado correctamente.")
+                    if (reparaciones > 0) {
+                        println("También se borraron $reparaciones registros de la tabla 'reparar'.")
+                    }
+                } else {
+                    println("No se encontró ningun mecanico con id=$idMecanico.")
+                }
+            } catch (e: Exception) {
+                conn.rollback()
+                throw e
+            } finally {
+                conn.autoCommit = true
             }
         }
     }
