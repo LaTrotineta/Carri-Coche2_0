@@ -6,7 +6,6 @@ import org.springframework.stereotype.Repository
 import java.nio.file.Path
 import java.sql.SQLException
 import javax.sql.DataSource
-import kotlin.use
 
 /**
  * @author Junfeng Wangli
@@ -26,14 +25,16 @@ class GestorCocheDAO(private val dataSource: DataSource) {
             conn.autoCommit = false
             try {
                 for (coche in coches) {
-                    conn.prepareStatement("INSERT INTO coche (matricula, modelo, marca, potencia, consumo) VALUES (?, ?, ?, ?, ?)").use { pstmt ->
-                        pstmt.setString(1, coche.matricula.uppercase())
-                        pstmt.setString(2, coche.modelo.uppercase())
-                        pstmt.setString(3, coche.marca.uppercase())
-                        pstmt.setInt(4, coche.potencia)
-                        pstmt.setDouble(5, coche.consumo)
-                        pstmt.executeUpdate()
-                    }
+                    conn.prepareStatement("INSERT INTO coche (matricula, modelo, marca, potencia, consumo, imagen) VALUES (?, ?, ?, ?, ?, ?)")
+                        .use { pstmt ->
+                            pstmt.setString(1, coche.matricula.uppercase())
+                            pstmt.setString(2, coche.modelo.uppercase())
+                            pstmt.setString(3, coche.marca.uppercase())
+                            pstmt.setInt(4, coche.potencia)
+                            pstmt.setDouble(5, coche.consumo)
+                            pstmt.setBytes(5, coche.rutaImagen)
+                            pstmt.executeUpdate()
+                        }
                 }
                 conn.commit()
                 println("Se han importado ${coches.size} coches correctamente desde el CSV.")
@@ -45,6 +46,7 @@ class GestorCocheDAO(private val dataSource: DataSource) {
             }
         }
     }
+
     fun listarCoches(): List<Coche> {
         val lista = mutableListOf<Coche>()
         dataSource.connection.use { conn ->
@@ -57,7 +59,8 @@ class GestorCocheDAO(private val dataSource: DataSource) {
                                 modelo = rs.getString("modelo"),
                                 marca = rs.getString("marca"),
                                 potencia = rs.getInt("potencia"),
-                                consumo = rs.getDouble("consumo")
+                                consumo = rs.getDouble("consumo"),
+                                rutaImagen = rs.getBytes("imagen")
                             )
                         )
                     }
@@ -78,8 +81,9 @@ class GestorCocheDAO(private val dataSource: DataSource) {
                             matricula = rs.getString("matricula").uppercase(),
                             modelo = rs.getString("modelo"),
                             marca = rs.getString("marca"),
-                            potencia = rs.getInt("potecina"),
-                            consumo = rs.getDouble("consumo")
+                            potencia = rs.getInt("potencia"),
+                            consumo = rs.getDouble("consumo"),
+                            rutaImagen = rs.getBytes("imagen")
                         )
                     }
                 }
@@ -90,28 +94,31 @@ class GestorCocheDAO(private val dataSource: DataSource) {
 
     fun insertarCoche(coche: Coche) {
         dataSource.connection.use { conn ->
-            conn.prepareStatement( "INSERT INTO coche (matricula, modelo, marca, potencia, consumo) VALUES (?, ?, ?, ?, ?)" ).use { pstmt ->
-                pstmt.setString(1, coche.matricula.uppercase())
-                pstmt.setString(2, coche.modelo.uppercase())
-                pstmt.setString(3, coche.marca.uppercase())
-                pstmt.setInt(4, coche.potencia)
-                pstmt.setDouble(5, coche.consumo)
-                pstmt.executeUpdate()
-                println("Coche '${coche.matricula}' insertado con éxito.")
-            }
+            conn.prepareStatement("INSERT INTO coche (matricula, modelo, marca, potencia, consumo, imagen) VALUES (?, ?, ?, ?, ?, ?)")
+                .use { pstmt ->
+                    pstmt.setString(1, coche.matricula.uppercase())
+                    pstmt.setString(2, coche.modelo.uppercase())
+                    pstmt.setString(3, coche.marca.uppercase())
+                    pstmt.setInt(4, coche.potencia)
+                    pstmt.setDouble(5, coche.consumo)
+                    pstmt.setBytes(6, coche.rutaImagen)
+                    pstmt.executeUpdate()
+                    println("Coche '${coche.matricula}' insertado con éxito.")
+                }
         }
     }
 
     fun actualizarCoche(coche: Coche) {
         dataSource.connection.use { conn ->
             conn.prepareStatement(
-                "UPDATE coche SET modelo = ?, marca = ?, potencia = ?, consumo = ? WHERE matricula = ?"
+                "UPDATE coche SET modelo = ?, marca = ?, potencia = ?, consumo = ?, imagen = ? WHERE matricula = ?"
             ).use { pstmt ->
                 pstmt.setString(1, coche.modelo)
                 pstmt.setString(2, coche.marca)
                 pstmt.setInt(3, coche.potencia)
                 pstmt.setDouble(4, coche.consumo)
-                pstmt.setString(5, coche.matricula)
+                pstmt.setBytes(5, coche.rutaImagen)
+                pstmt.setString(6, coche.matricula)
                 val filas = pstmt.executeUpdate()
                 if (filas > 0) {
                     println("Coche con id=${coche.matricula} actualizado con éxito.")
@@ -144,17 +151,19 @@ class GestorCocheDAO(private val dataSource: DataSource) {
             }
         }
     }
+
     fun asociarEscuriaCoche(idEscuderia: Int, matricula: String, duracion: Int) {
         dataSource.connection.use { connection ->
             try {
                 connection.autoCommit = false
 
-                connection.prepareStatement("INSERT INTO escuderia_coches(id_escuderia, matricula, duracion) VALUES (?, ?, ?)").use { prepareStatement ->
-                    prepareStatement.setInt(1, idEscuderia)
-                    prepareStatement.setString(2, matricula)
-                    prepareStatement.setInt(3, duracion)
-                    prepareStatement.executeUpdate()
-                }
+                connection.prepareStatement("INSERT INTO coche_escuderia(id_escuderia, matricula, duracion) VALUES (?, ?, ?)")
+                    .use { prepareStatement ->
+                        prepareStatement.setInt(1, idEscuderia)
+                        prepareStatement.setString(2, matricula)
+                        prepareStatement.setInt(3, duracion)
+                        prepareStatement.executeUpdate()
+                    }
 
                 connection.commit()
                 println("Transferencia realizada con éxito.")

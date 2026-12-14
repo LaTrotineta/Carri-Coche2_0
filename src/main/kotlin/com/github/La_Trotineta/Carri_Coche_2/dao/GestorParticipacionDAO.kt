@@ -15,10 +15,11 @@ class GestorParticipacionDAO(private val dataSource: DataSource) {
         dataSource.connection.use { conn ->
             conn.autoCommit = false
             try {
-                val existeCircuito = conn.prepareStatement("SELECT 1 FROM circuitos WHERE id_circuito = ?").use { pstmt ->
-                    pstmt.setInt(1, idCircuito)
-                    pstmt.executeQuery().use { rs -> rs.next() }
-                }
+                val existeCircuito =
+                    conn.prepareStatement("SELECT 1 FROM circuitos WHERE id_circuito = ?").use { pstmt ->
+                        pstmt.setInt(1, idCircuito)
+                        pstmt.executeQuery().use { rs -> rs.next() }
+                    }
                 if (!existeCircuito) {
                     println("Error operación cancelada: no existe ningún circuito con ID $idCircuito.")
                     conn.rollback()

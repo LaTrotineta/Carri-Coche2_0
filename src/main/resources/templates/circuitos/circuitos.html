@@ -22,8 +22,9 @@
         <div class="filter-group">
             <label>Pais</label>
             <select name="pais" onchange="this.form.submit()">
-                <option value="" th:selected="${pais == null || pais == ''}">Todos</option>
-                <option th:each="circuito : ${listaCircuitos}" th:value="${circuito.pais}" th:text="${circuito.pais}" th:selected="${pais != null && pais == circuito.pais}"></option>
+                <option th:selected="${pais == null || pais == ''}" value="">Todos</option>
+                <option th:each="circuito : ${listaCircuitos}" th:selected="${pais != null && pais == circuito.pais}" th:text="${circuito.pais}"
+                        th:value="${circuito.pais}"></option>
             </select>
         </div>
     </form>
@@ -36,7 +37,8 @@
 
         <a class="card" th:each="circuito : ${circuitos}" th:href="'/circuito/' + ${circuito.id_circuito}">
             <div class="img">
-                <img alt="imagenCircuito" th:src="${circuito.rutaImagen != ''} ? @{${circuito.rutaImagen}} : @{img/circuito.jpeg}">
+                <img alt="imagenCircuito"
+                     th:src="${circuito.rutaImagen != ''} ? @{${circuito.rutaImagen}} : @{img/circuito.jpeg}">
                 <span class="badge-tag" th:text="${circuito.pais}"></span>
             </div>
             <div class="details">

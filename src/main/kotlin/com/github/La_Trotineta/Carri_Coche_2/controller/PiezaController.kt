@@ -5,11 +5,7 @@ import com.github.La_Trotineta.Carri_Coche_2.service.PiezaService
 import org.springframework.core.io.ResourceLoader
 import org.springframework.stereotype.Controller
 import org.springframework.ui.Model
-import org.springframework.web.bind.annotation.GetMapping
-import org.springframework.web.bind.annotation.ModelAttribute
-import org.springframework.web.bind.annotation.PathVariable
-import org.springframework.web.bind.annotation.PostMapping
-import org.springframework.web.bind.annotation.RequestParam
+import org.springframework.web.bind.annotation.*
 import org.springframework.web.multipart.MultipartFile
 import java.io.File
 import java.io.IOException
@@ -23,8 +19,8 @@ import java.nio.file.StandardCopyOption
  */
 
 @Controller
-class PiezaController (
-    private val piezaService : PiezaService,
+class PiezaController(
+    private val piezaService: PiezaService,
     private val resourceLoader: ResourceLoader
 ) {
 
@@ -32,7 +28,7 @@ class PiezaController (
 
     @GetMapping("/piezas")
     fun listarPiezas(@RequestParam(name = "fabricante", required = false) fabricante: String?, model: Model): String {
-        val listaPiezas = piezaService.listar();
+        val listaPiezas = piezaService.listar()
 
         val valores = when {
             fabricante != null && fabricante != "" -> listaPiezas.filter { it.fabricante == fabricante }
@@ -53,7 +49,7 @@ class PiezaController (
 
     @GetMapping("/pieza/nuevo")
     fun nuevaPieza(model: Model): String {
-        val piezaVacia = Pieza(piezaService.listar().last().id_pieza+1, "", "", 0, 0.0, rutaStatic)
+        val piezaVacia = Pieza(piezaService.listar().last().id_pieza + 1, "", "", 0, 0.0, rutaStatic)
         model.addAttribute("pieza", piezaVacia)
         model.addAttribute("titulo", "Nueva Pieza")
         return "piezas/formPieza"
@@ -84,7 +80,7 @@ class PiezaController (
                 Files.copy(file.inputStream, destinationPath, StandardCopyOption.REPLACE_EXISTING)
 
                 pieza.rutaImagen = "/uploads/$fileName"
-            }catch (e: IOException) {
+            } catch (e: IOException) {
                 pieza.rutaImagen = ""
             }
         } else {

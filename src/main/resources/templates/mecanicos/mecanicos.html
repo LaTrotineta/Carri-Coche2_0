@@ -23,7 +23,9 @@
             <label>Especialidad</label>
             <select name="especialidad" onchange="this.form.submit()">
                 <option th:selected="${especialidad == null || especialidad == ''}" value="">Todos</option>
-                <option th:each="mecanico : ${listamecanicos}" th:selected="${especialidad != null && especialidad == mecanico.especialidad}" th:text="${mecanico.especialidad}"
+                <option th:each="mecanico : ${listamecanicos}"
+                        th:selected="${especialidad != null && especialidad == mecanico.especialidad}"
+                        th:text="${mecanico.especialidad}"
                         th:value="${mecanico.especialidad}"></option>
             </select>
         </div>
@@ -35,7 +37,8 @@
         </a>
         <a class="card" th:each="mecanico : ${mecanicos}" th:href="'/mecanico/' + ${mecanico.id_mecanico}">
             <div class="img">
-                <img alt="imagenCircuito" th:src="${mecanico.rutaImagen != ''} ? @{${mecanico.rutaImagen}} : @{img/mecanico.jpg}">
+                <img alt="imagenCircuito"
+                     th:src="${mecanico.rutaImagen != ''} ? @{${mecanico.rutaImagen}} : @{img/mecanico.jpg}">
                 <span class="badge-tag" th:text="${mecanico.especialidad}"></span>
             </div>
             <div class="details">

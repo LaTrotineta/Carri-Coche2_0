@@ -12,7 +12,8 @@
 <header class="header-nav">
     <a class="logo" href="/">LA <span class="red-text">TRITONETA</span></a>
 </header>
-<form class="detail-card" enctype="multipart/form-data" method="post" th:action="@{/piloto/guardar}" th:object="${piloto}">
+<form class="detail-card" enctype="multipart/form-data" method="post" th:action="@{/piloto/guardar}"
+      th:object="${piloto}">
     <h2 class="detail-title" th:text="${titulo}"></h2>
     <p class="detail-subtitle">Especificaciones técnicas del sistema de La Tritoneta.</p>
 
@@ -26,18 +27,21 @@
     <div class="info-row">
         <div class="info-group">
             <label class="info-label" for="nombre"><i class="fas fa-user"></i> Nombre</label>
-            <input class="info-value" id="nombre" style="text-transform: uppercase;" required th:field="*{nombre}" type="text"/>
+            <input class="info-value" id="nombre" required style="text-transform: uppercase;" th:field="*{nombre}"
+                   type="text"/>
         </div>
         <div class="info-group">
             <label class="info-label" for="nacionalidad"><i class="fas fa-globe"></i> Nacionalidad</label>
-            <input class="info-value" id="nacionalidad" style="text-transform: uppercase;" required th:field="*{nacionalidad}" type="text"/>
+            <input class="info-value" id="nacionalidad" required style="text-transform: uppercase;"
+                   th:field="*{nacionalidad}" type="text"/>
         </div>
     </div>
 
     <div class="info-row">
         <div class="info-group">
             <label class="info-label" for="escuderia"><i class="fas fa-flag-checkered"></i> Escudería</label>
-            <input class="info-value" id="escuderia" style="text-transform: uppercase;" required th:field="*{escuderia}" type="text"/>
+            <input class="info-value" id="escuderia" required style="text-transform: uppercase;" th:field="*{escuderia}"
+                   type="text"/>
         </div>
         <div class="info-group">
             <label class="info-label" for="puntos"><i class="fas fa-trophy"></i> Puntos</label>

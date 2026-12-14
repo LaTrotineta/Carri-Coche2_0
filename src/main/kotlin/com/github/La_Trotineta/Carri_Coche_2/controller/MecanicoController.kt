@@ -30,7 +30,10 @@ class MecanicoController(
 
 
     @GetMapping("/mecanicos")
-    fun listarMecanicos(@RequestParam(name = "especialidad", required = false) especialidad:String?, model: Model): String {
+    fun listarMecanicos(
+        @RequestParam(name = "especialidad", required = false) especialidad: String?,
+        model: Model
+    ): String {
         val listaMecanicos = mecanicoServicio.listar()
         val valores = when {
             especialidad != null && especialidad != "" -> listaMecanicos.filter { it.especialidad == especialidad }
@@ -52,7 +55,7 @@ class MecanicoController(
 
     @GetMapping("/mecanico/nuevo")
     fun nuevoMecanico(model: Model): String {
-        val mecanicoVacio = Mecanico(mecanicoServicio.listar().last().id_mecanico+1, "", "", 0, 0.0, rutaStatic)
+        val mecanicoVacio = Mecanico(mecanicoServicio.listar().last().id_mecanico + 1, "", "", 0, 0.0, rutaStatic)
         model.addAttribute("mecanico", mecanicoVacio)
         model.addAttribute("titulo", "Nuevo Mecanico")
         return "mecanicos/formMecanico"
@@ -68,7 +71,10 @@ class MecanicoController(
 
     // 5. PROCESAR GUARDADO (Sirve tanto para crear como para editar)
     @PostMapping("/mecanico/guardar")
-    fun guardarMecanico(@ModelAttribute mecanico: Mecanico, @RequestParam("archivoAdjunto") file: MultipartFile?): String {
+    fun guardarMecanico(
+        @ModelAttribute mecanico: Mecanico,
+        @RequestParam("archivoAdjunto") file: MultipartFile?
+    ): String {
         if (file != null) {
             try {
                 val uploadDir = resourceLoader.getResource("classpath:static/uploads/mecanicos/").file.absolutePath
@@ -84,7 +90,7 @@ class MecanicoController(
                 Files.copy(file.inputStream, destinationPath, StandardCopyOption.REPLACE_EXISTING)
 
                 mecanico.rutaImagen = "/uploads/$fileName"
-            }catch (e: IOException) {
+            } catch (e: IOException) {
                 mecanico.rutaImagen = ""
             }
         } else {

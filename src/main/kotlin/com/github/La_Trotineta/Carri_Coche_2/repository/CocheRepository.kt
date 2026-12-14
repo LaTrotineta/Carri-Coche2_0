@@ -1,11 +1,10 @@
 package com.github.La_Trotineta.Carri_Coche_2.repository
 
+import com.github.La_Trotineta.Carri_Coche_2.dao.GestorCocheDAO
 import com.github.La_Trotineta.Carri_Coche_2.model.Coche
-import com.github.La_Trotineta.Carri_Coche_2.gestor.GestorCSV
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.core.io.Resource
 import org.springframework.stereotype.Repository
-import java.nio.file.Path
 
 /**
  * @author Junfeng
@@ -13,22 +12,25 @@ import java.nio.file.Path
  */
 @Repository
 class CocheRepository(
-    @Value("classpath:data/coches.csv") archivo: Resource
+    @Value("classpath:data/coches.csv") archivo: Resource,
+    private val gestorCocheDAO: GestorCocheDAO
 ) {
-    private val gestor: GestorCSV = GestorCSV(Path.of(archivo.uri))
-    private val coches: MutableMap<String, Coche> = gestor.leerCSV<Coche>().associateBy { it.matricula } as MutableMap<String, Coche>
+//    private val gestor: GestorCSV = GestorCSV(Path.of(archivo.uri))
+//    private val coches: MutableMap<String, Coche> = gestor.leerCSV<Coche>().associateBy { it.matricula } as MutableMap<String, Coche>
 
-    fun leerTodosCoches(): List<Coche> = coches.values.toList()
+    fun leerTodosCoches(): List<Coche> = gestorCocheDAO.listarCoches()
 
-    fun buscarPorMatricula(matricula: String): Coche? = coches[matricula]
+    fun buscarPorMatricula(matricula: String): Coche? = gestorCocheDAO.consultarCochePorMatricula(matricula)
 
     fun guardarCoche(coche: Coche) {
-        coches[coche.matricula] = coche
-        gestor.escribirCSV<Coche>(coches.values.toList())
+        if (gestorCocheDAO.consultarCochePorMatricula(coche.matricula) != null) {
+            gestorCocheDAO.actualizarCoche(coche)
+        } else {
+            gestorCocheDAO.insertarCoche(coche)
+        }
     }
 
-    fun borrarPorMatricula(matricula: String) {
-        coches.remove(matricula)
-        gestor.escribirCSV(coches.values.toList())
+    fun borrarPorMatricula(coche: Coche) {
+        gestorCocheDAO.eliminarCoche(coche)
     }
 }
