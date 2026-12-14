@@ -2,7 +2,7 @@ package com.github.La_Trotineta.Carri_Coche_2.repository
 
 import com.github.La_Trotineta.Carri_Coche_2.gestor.GestorCSV
 import com.github.La_Trotineta.Carri_Coche_2.model.Piloto
-import gestor.GestorPilotoDAO
+import com.github.La_Trotineta.Carri_Coche_2.dao.GestorPilotoDAO
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.core.io.Resource
 import org.springframework.stereotype.Repository
@@ -13,7 +13,8 @@ import java.nio.file.Path
  */
 @Repository
 class PilotoRepository(
-    @Value("classpath:data/pilotos.csv") archivo: Resource
+    @Value("classpath:data/pilotos.csv") archivo: Resource,
+    private val gestorPilotoDAO: GestorPilotoDAO
 ) {
     private val gestor: GestorCSV = GestorCSV(Path.of(archivo.uri))
     private val pilotos = gestor.leerCSV<Piloto>() as MutableList<Piloto>
@@ -32,11 +33,11 @@ class PilotoRepository(
             val nuevoId = piloto.id_piloto ?: ((pilotos.maxOfOrNull { it.id_piloto ?: 0 } ?: 0) + 1)
             pilotos.add(piloto.copy(id_piloto = nuevoId))
         }
-        GestorPilotoDAO.insertarPiloto(piloto)
+        gestorPilotoDAO.insertarPiloto(piloto)
     }
 
     fun borrarPorId(id_piloto: Int) {
         pilotos.removeAll { it.id_piloto == id_piloto }
-        GestorPilotoDAO.eliminarPiloto(id_piloto)
+        gestorPilotoDAO.eliminarPiloto(id_piloto)
     }
 }
