@@ -1,16 +1,18 @@
 package com.github.La_Trotineta.Carri_Coche_2.dao
 
-import com.github.La_Trotineta.Carri_Coche_2.conexion.conectarBD
+import org.springframework.stereotype.Repository
 import java.sql.SQLException
+import javax.sql.DataSource
 
 /**
  * @author Alexander Juan Drago
  * Entidad:Circuitos,Piloto
  */
-object GestorMecanicoCircuitoDAO {
+@Repository
+class GestorMecanicoCircuitoDAO(private val dataSource: DataSource) {
 
     fun registrarAsignacion(idCircuito: Int, idMecanico: Int, horasTrabajadas: Int) {
-        conectarBD()?.use { conn ->
+        dataSource.connection.use { conn ->
             conn.autoCommit = false
             try {
                 // 1. Verificar que existe el circuito
@@ -64,6 +66,6 @@ object GestorMecanicoCircuitoDAO {
             } finally {
                 conn.autoCommit = true
             }
-        } ?: println("Error: no se pudo establecer la conexión.")
+        }
     }
 }

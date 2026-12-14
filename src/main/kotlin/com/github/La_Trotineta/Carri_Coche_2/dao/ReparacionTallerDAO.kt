@@ -1,10 +1,8 @@
 package com.github.La_Trotineta.Carri_Coche_2.dao
 
-import com.github.La_Trotineta.Carri_Coche_2.conexion.conectarBD
-import com.github.La_Trotineta.Carri_Coche_2.dao.GestorTallerDAO.consultarTallerPorId
+import org.springframework.stereotype.Repository
 import java.sql.SQLException
-// Si conectarBD() esta en otro paquete, importala aqui, por ejemplo:
-// import com.github.La_Trotineta.Carri_Coche_2.conectarBD
+import javax.sql.DataSource
 
 /**
  * Resultado de la consulta: nombre del taller, total de reparaciones
@@ -16,18 +14,19 @@ data class ResumenTaller(
     val descripciones: List<String>
 )
 
-object ReparacionTallerDAO {
+@Repository
+class ReparacionTallerDAO(private val dataSource: DataSource, private val gestorTallerDAO: GestorTallerDAO) {
 
     fun asignarReparacion(idTaller: Int, idReparacion: Int): Boolean {
         val sql = "INSERT INTO reparacion_taller (id_reparacion, id_taller) VALUES (?, ?)"
         return try {
-            conectarBD()?.use { con ->
+            dataSource.connection.use { con ->
                 con.prepareStatement(sql).use { ps ->
                     ps.setInt(1, idReparacion)
                     ps.setInt(2, idTaller)
                     ps.executeUpdate() > 0
                 }
-            } ?: false
+            }
         } catch (e: SQLException) {
             e.printStackTrace()
             false
@@ -35,7 +34,7 @@ object ReparacionTallerDAO {
     }
 
     fun listarReparacionesDeTaller(idTaller: Int): ResumenTaller? {
-        val Taller = consultarTallerPorId(idTaller) ?: return null
+        val Taller = gestorTallerDAO.consultarTallerPorId(idTaller) ?: return null
         val idTaller = Taller.id_taller
         val nombreTaller = Taller.nombre
 
@@ -52,7 +51,7 @@ object ReparacionTallerDAO {
         """.trimIndent()
 
         return try {
-            conectarBD()?.use { con ->
+            dataSource.connection.use { con ->
                 con.prepareStatement(sql).use { ps ->
                     ps.setInt(1, idTaller)
                     ps.executeQuery().use { rs ->

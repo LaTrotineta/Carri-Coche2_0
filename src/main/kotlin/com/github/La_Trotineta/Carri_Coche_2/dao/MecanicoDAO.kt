@@ -1,7 +1,8 @@
 package com.github.La_Trotineta.Carri_Coche_2.dao
 
-import com.github.La_Trotineta.Carri_Coche_2.conexion.conectarBD
 import com.github.La_Trotineta.Carri_Coche_2.model.Mecanico
+import org.springframework.stereotype.Repository
+import javax.sql.DataSource
 
 /**
  *
@@ -10,10 +11,11 @@ import com.github.La_Trotineta.Carri_Coche_2.model.Mecanico
  *
  * */
 
-object MecanicosDAO {
+@Repository
+class MecanicoDAO(private val dataSource: DataSource) {
     fun listarMecanicos(): List<Mecanico> {
         val lista = mutableListOf<Mecanico>()
-        conectarBD()?.use { conn ->
+        dataSource.connection.use { conn ->
             conn.createStatement().use { stmt ->
                 stmt.executeQuery("SELECT * FROM mecanicos").use { rs ->
                     while (rs.next()) {
@@ -29,7 +31,7 @@ object MecanicosDAO {
                     }
                 }
             }
-        } ?: println("No se pudo establecer la conexión.")
+        }
         for (mecanicos in lista){
             println("ID: ${mecanicos.id_mecanico}, " +
                     "Nombre: ${mecanicos.nombre}, " +
@@ -41,7 +43,7 @@ object MecanicosDAO {
     }
 
     fun insertarMecanico(mecanico: Mecanico) {
-        conectarBD()?.use { conn ->
+        dataSource.connection.use { conn ->
             conn.prepareStatement(
                 "INSERT INTO mecanicos(nombre_mecanico, especialidad, experiencia, tarifa) VALUES (?, ?, ?, ?)"
             ).use { pstmt ->
@@ -52,7 +54,7 @@ object MecanicosDAO {
                 pstmt.executeUpdate()
                 println("Mecanico '${mecanico.nombre}' insertado con éxito.")
             }
-        } ?: println("No se pudo establecer la conexión.")
+        }
     }
 
     fun actualizarMecanico(mecanico: Mecanico) {
@@ -60,7 +62,7 @@ object MecanicosDAO {
             println("No se puede actualizar un mecanico sin id.")
             return
         }
-        conectarBD()?.use { conn ->
+        dataSource.connection.use { conn ->
             conn.prepareStatement(
                 "UPDATE mecanicos SET nombre_mecanico = ?, especialidad = ?, experiencia = ?, tarifa = ? WHERE id_mecanico = ?"
             ).use { pstmt ->
@@ -76,7 +78,7 @@ object MecanicosDAO {
                     println("No se encontró ningun mecanico con id=${mecanico.id_mecanico}.")
                 }
             }
-        } ?: println("No se pudo establecer la conexión.")
+        }
     }
 
     fun modificarMecanico(){
@@ -89,7 +91,7 @@ object MecanicosDAO {
             if (bandera == null) {
                 println("Error, ID no valida")
             } else {
-                conectarBD()?.use { conn ->
+                dataSource.connection.use { conn ->
                     conn.prepareStatement("SELECT nombre_mecanico FROM mecanicos WHERE id_mecanico = ?").use { stmt ->
                         stmt.setInt(1, bandera)
                         stmt.executeQuery().use { rs ->
@@ -102,7 +104,7 @@ object MecanicosDAO {
                             }
                         }
                     }
-                } ?: return
+                }
             }
         } while (!idValido)
 
@@ -136,7 +138,7 @@ object MecanicosDAO {
             idMecanico = readln().toIntOrNull()
         } while (idMecanico == null)
 
-        conectarBD()?.use { conn ->
+        dataSource.connection.use { conn ->
             conn.prepareStatement("SELECT nombre_mecanico FROM mecanicos WHERE id_mecanico = ?").use { stmt ->
                 stmt.setInt(1, idMecanico)
                 stmt.executeQuery().use { rs ->

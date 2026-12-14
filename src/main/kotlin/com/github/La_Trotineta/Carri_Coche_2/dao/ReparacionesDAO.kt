@@ -1,9 +1,10 @@
 package com.github.La_Trotineta.Carri_Coche_2.dao
-import com.github.La_Trotineta.Carri_Coche_2.conexion.conectarBD
+
 import com.github.La_Trotineta.Carri_Coche_2.gestor.GestorCSV
 import com.github.La_Trotineta.Carri_Coche_2.model.Reparacion
+import org.springframework.stereotype.Repository
 import java.nio.file.Path
-import kotlin.io.use
+import javax.sql.DataSource
 
 /**
  *
@@ -13,7 +14,8 @@ import kotlin.io.use
  * */
 
 
-object ReparacionesDAO {
+@Repository
+class ReparacionesDAO(private val dataSource: DataSource) {
 
     fun importarReparacionesCSVaBD() {
         val listaReparaciones = GestorCSV(Path.of("datos/reparaciones.csv")).leerCSV<Reparacion>()
@@ -23,7 +25,7 @@ object ReparacionesDAO {
             return
         }
 
-        conectarBD()?.use { conn ->
+        dataSource.connection.use { conn ->
             conn.createStatement().use { stmt ->
                 stmt.executeUpdate("DELETE FROM reparar")
                 stmt.executeUpdate("DELETE FROM reparaciones")
@@ -51,12 +53,12 @@ object ReparacionesDAO {
                 }
                 println("Importación finalizada: $importados de ${listaReparaciones.size} reparaciones añadidas a la BD.")
             }
-        } ?: println("Error: No se pudo conectar a la base de datos.")
+        }
     }
 
     fun listarReparaciones(): List<Reparacion> {
         val lista = mutableListOf<Reparacion>()
-        conectarBD()?.use { conn ->
+        dataSource.connection.use { conn ->
             conn.createStatement().use { stmt ->
                 stmt.executeQuery("SELECT * FROM reparaciones").use { rs ->
                     while (rs.next()) {
@@ -73,7 +75,7 @@ object ReparacionesDAO {
                     }
                 }
             }
-        } ?: println("No se pudo establecer la conexión.")
+        }
 
         for (rep in lista) {
             println(
@@ -89,7 +91,7 @@ object ReparacionesDAO {
     }
 
     fun insertarReparacion(reparacion: Reparacion) {
-        conectarBD()?.use { conn ->
+        dataSource.connection.use { conn ->
             conn.prepareStatement(
                 "INSERT INTO reparaciones(matricula, descripcion, fecha_entrada, estado, coste_total) VALUES (?, ?, ?, ?, ?)"
             ).use { pstmt ->
@@ -101,7 +103,7 @@ object ReparacionesDAO {
                 pstmt.executeUpdate()
                 println("Reparación para matrícula '${reparacion.matricula}' insertada con éxito.")
             }
-        } ?: println("No se pudo establecer la conexión.")
+        }
     }
 
     fun actualizarReparacion(reparacion: Reparacion) {
@@ -109,7 +111,7 @@ object ReparacionesDAO {
             println("No se puede actualizar una reparación sin id.")
             return
         }
-        conectarBD()?.use { conn ->
+        dataSource.connection.use { conn ->
             conn.prepareStatement(
                 "UPDATE reparaciones SET matricula = ?, descripcion = ?, fecha_entrada = ?, estado = ?, coste_total = ? WHERE id_reparacion = ?"
             ).use { pstmt ->
@@ -126,7 +128,7 @@ object ReparacionesDAO {
                     println("No se encontró ninguna reparación con id=${reparacion.id_reparacion}.")
                 }
             }
-        } ?: println("No se pudo establecer la conexión.")
+        }
     }
 
     fun modificarReparacion() {
@@ -145,7 +147,7 @@ object ReparacionesDAO {
         } while (!idValido)
 
         var costeActual = 0.0
-        conectarBD()?.use { conn ->
+        dataSource.connection.use { conn ->
             conn.prepareStatement("SELECT matricula, coste_total FROM reparaciones WHERE id_reparacion = ?")
                 .use { stmt ->
                     stmt.setInt(1, idReparacion)
@@ -158,7 +160,7 @@ object ReparacionesDAO {
                         costeActual = Math.round(rs.getDouble("coste_total") * 100) / 100.0
                     }
                 }
-        } ?: return
+        }
 
         println("Nueva matrícula: ")
         val matricula = readln()
@@ -183,7 +185,7 @@ object ReparacionesDAO {
             idReparacion = readln().toIntOrNull()
         } while (idReparacion == null)
 
-        conectarBD()?.use { conn ->
+        dataSource.connection.use { conn ->
             conn.prepareStatement("SELECT matricula, descripcion FROM reparaciones WHERE id_reparacion = ?").use { stmt ->
                 stmt.setInt(1, idReparacion)
                 stmt.executeQuery().use { rs ->
