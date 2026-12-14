@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>La Tritoneta - Catálogo de Vehículos</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="/style/reparaciones.css" rel="stylesheet">
+</head>
+<body>
+
+<div class="header-nav">
+    <div class="logo">LA <span>TRITONETA</span></div>
+    <a href="/" style="color: #9ca3af; text-decoration: none; font-size: 0.85rem;"><i class="fas fa-home"></i>
+        Inicio</a>
+</div>
+
+<div class="layout">
+    <form class="filter-box" method="get">
+        <div class="filter-title">
+            <i class="fas fa-filter"> </i> Filtros
+        </div>
+        <div class="filter-group">
+            <label>Matricula</label>
+            <select name="matricula" onchange="this.form.submit()">
+                <option th:selected="${matricula == null || matricula == ''}" value="">Todos</option>
+                <option th:each="reparacion : ${listareparaciones}" th:selected="${matricula != null && matricula == reparacion.matricula}" th:text="${reparacion.matricula}"
+                        th:value="${reparacion.matricula}"></option>
+            </select>
+        </div>
+    </form>
+
+    <main class="grid-container">
+        <a class="card new" th:href="@{/reparaciones/nuevo}">
+            <i class="fas fa-plus fa-3x"></i>
+        </a>
+        <a class="card" th:each="reparacion : ${reparaciones}" th:href="'/reparacion/' + ${reparacion.id_reparacion}">
+            <div class="img">
+                <img alt="imagenCircuito" th:src="${reparacion.rutaImagen != ''} ? @{${reparacion.rutaImagen}} : @{img/mecanico.jpg}">
+                <span class="badge-tag" th:text="${reparacion.matricula}"></span>
+            </div>
+            <div class="details">
+                <div class="main-text" th:text="'#' + ${reparacion.id_reparacion}"></div>
+                <div class="secundary-text" th:text="'' + ${reparacion.descripcion}"></div>
+                <div class="info">
+                    <span th:text="'Matricula: ' + ${reparacion.matricula}"><i
+                            class="fas fa-tachometer-alt"></i> </span>
+                    <span th:text="'coste_total: ' + ${reparacion.coste_total} + '€/H'"><i class="fas fa-cog"></i> </span>
+                </div>
+            </div>
+        </a>
+    </main>
+</div>
+
+</body>
+</html>

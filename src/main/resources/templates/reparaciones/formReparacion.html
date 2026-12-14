@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>La Tritoneta - Detalle del Vehículo</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="/style/detalles/detalleCoche.css">
+</head>
+<body>
+
+<header class="header-nav">
+    <a href="/" class="logo">LA <span class="red-text">TRITONETA</span></a>
+    <!--        <a href="/coches" class="btn-link"><i class="fas fa-arrow-left"></i> Volver</a>-->
+</header>
+<form class="detail-card" th:action="@{/reparacion/guardar}" th:object="${reparacion}" method="post">
+    <h2 class="detail-title" th:text="${titulo}"></h2>
+    <p class="detail-subtitle">Especificaciones técnicas del sistema de La Tritoneta.</p>
+
+
+    <div class="info-row">
+        <div class="info-group">
+            <label for="id" class="info-label"><i class="fas fa-id-card"></i> Id</label>
+            <input type="text" id="id" th:field="*{id_reparacion}" class="info-value" readonly />
+        </div>
+        <div class="info-group">
+            <label for="estado" class="info-label"><i class="fas fa-car-side"></i> Estado</label>
+            <select id="estado" th:field="*{estado}" class="info-value" required>
+                <option value="">Selecciona un estado</option>
+                <option value="PENDIENTE">PENDIENTE</option>
+                <option value="EN_CURSO">EN CURSO</option>
+                <option value="FINALIZADA">FINALIZADA</option>
+                <option value="CANCELADA">CANCELADA</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="info-row">
+        <div class="info-group">
+            <label for="matricula" class="info-label"><i class="fas fa-industry"></i> Matricula</label>
+            <input type="text" id="matricula" style="text-transform: uppercase;" th:field="*{matricula}" class="info-value" required />
+        </div>
+        <div class="info-group">
+            <label for="descripcion" class="info-label"><i class="fas fa-car-side"></i> Descripcion</label>
+            <input type="text" id="descripcion" style="text-transform: uppercase;" th:field="*{descripcion}" class="info-value" required />
+        </div>
+    </div>
+
+    <div class="info-row">
+        <div class="info-group">
+            <label for="fecha_entrada" class="info-label"><i class="fas fa-bolt"></i> Fecha de entrada</label>
+            <input type="date" pattern="\d*" min="0" oninput="if(this.value < 0) this.value = 0;"
+                   onkeydown="if(event.key==='-') event.preventDefault();" step="1" id="fecha_entrada" th:field="*{fecha_entrada}" class="info-value" required />
+        </div>
+        <div class="info-group">
+            <label for="coste_total" class="info-label"><i class="fas fa-gas-pump"></i> Coste total</label>
+            <input type="number" step="any" min="0" oninput="if(this.value < 0) this.value = 0;"
+                   onkeydown="if(event.key==='-') event.preventDefault();" id="coste_total" th:field="*{coste_total}" class="info-value" required />
+        </div>
+    </div>
+
+
+    <div class="card-actions">
+        <a class="btn btn-outline" href="/reparaciones" th:if="${titulo == 'Nueva Reparacion'}"><i class="fas fa-arrow-left"></i> Volver</a>
+        <a class="btn btn-outline" th:href="'/reparacion/' + ${reparacion.id_reparacion}" th:unless="${titulo == 'Nueva Reparacion'}"><i class="fas fa-arrow-left"></i> Volver</a>
+        <button type="submit" class="btn btn-red"><i class="fas fa-save"></i> Guardar</button>
+    </div>
+</form>
+</body>
+</html>

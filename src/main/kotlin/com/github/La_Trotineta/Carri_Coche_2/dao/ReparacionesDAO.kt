@@ -28,12 +28,10 @@ class ReparacionesDAO(private val dataSource: DataSource) {
         dataSource.connection.use { conn ->
             conn.createStatement().use { stmt ->
                 stmt.executeUpdate("DELETE FROM reparar")
-                stmt.executeUpdate("DELETE FROM reparaciones")
-                stmt.executeUpdate("ALTER TABLE reparaciones AUTO_INCREMENT = 1")
+                stmt.executeUpdate("DELETE FROM reparacion")
             }
 
-            val sqlInsert =
-                "INSERT INTO reparaciones (matricula, descripcion, fecha_entrada, estado, coste_total) VALUES (?, ?, ?, ?, ?)"
+            val sqlInsert = "INSERT INTO reparaciones (matricula, descripcion, fecha_entrada, estado, coste_total) VALUES (?, ?, ?, ?, ?)"
 
             conn.prepareStatement(sqlInsert).use { pstmt ->
                 var importados = 0
@@ -61,7 +59,7 @@ class ReparacionesDAO(private val dataSource: DataSource) {
         val lista = mutableListOf<Reparacion>()
         dataSource.connection.use { conn ->
             conn.createStatement().use { stmt ->
-                stmt.executeQuery("SELECT * FROM reparaciones").use { rs ->
+                stmt.executeQuery("SELECT * FROM reparacion").use { rs ->
                     while (rs.next()) {
                         lista.add(
                             Reparacion(
@@ -94,7 +92,7 @@ class ReparacionesDAO(private val dataSource: DataSource) {
     fun insertarReparacion(reparacion: Reparacion) {
         dataSource.connection.use { conn ->
             conn.prepareStatement(
-                "INSERT INTO reparaciones(matricula, descripcion, fecha_entrada, estado, coste_total) VALUES (?, ?, ?, ?, ?)"
+                "INSERT INTO reparacion(matricula, descripcion, fecha_entrada, estado, coste_total) VALUES (?, ?, ?, ?, ?)"
             ).use { pstmt ->
                 pstmt.setString(1, reparacion.matricula)
                 pstmt.setString(2, reparacion.descripcion)
@@ -114,7 +112,7 @@ class ReparacionesDAO(private val dataSource: DataSource) {
         }
         dataSource.connection.use { conn ->
             conn.prepareStatement(
-                "UPDATE reparaciones SET matricula = ?, descripcion = ?, fecha_entrada = ?, estado = ?, coste_total = ? WHERE id_reparacion = ?"
+                "UPDATE reparacion SET matricula = ?, descripcion = ?, fecha_entrada = ?, estado = ?, coste_total = ? WHERE id_reparacion = ?"
             ).use { pstmt ->
                 pstmt.setString(1, reparacion.matricula)
                 pstmt.setString(2, reparacion.descripcion)
@@ -137,11 +135,11 @@ class ReparacionesDAO(private val dataSource: DataSource) {
             // Transacción: o se borra todo o no se borra nada
             conn.autoCommit = false
             try {
-                val relaciones = conn.prepareStatement("DELETE FROM reparar WHERE id_reparacion = ?").use {
+                val relaciones = conn.prepareStatement("DELETE FROM reparacion WHERE id_reparacion = ?").use {
                     it.setInt(1, idReparacion)
                     it.executeUpdate()
                 }
-                val filas = conn.prepareStatement("DELETE FROM reparaciones WHERE id_reparacion = ?").use {
+                val filas = conn.prepareStatement("DELETE FROM reparacion WHERE id_reparacion = ?").use {
                     it.setInt(1, idReparacion)
                     it.executeUpdate()
                 }
