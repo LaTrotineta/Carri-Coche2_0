@@ -5,11 +5,7 @@ import com.github.La_Trotineta.Carri_Coche_2.service.EscuderiaService
 import org.springframework.core.io.ResourceLoader
 import org.springframework.stereotype.Controller
 import org.springframework.ui.Model
-import org.springframework.web.bind.annotation.GetMapping
-import org.springframework.web.bind.annotation.ModelAttribute
-import org.springframework.web.bind.annotation.PathVariable
-import org.springframework.web.bind.annotation.PostMapping
-import org.springframework.web.bind.annotation.RequestParam
+import org.springframework.web.bind.annotation.*
 import org.springframework.web.multipart.MultipartFile
 import java.io.File
 import java.io.IOException
@@ -28,10 +24,8 @@ class EscuderiaController(
     private val resourceLoader: ResourceLoader
 ) {
 
-    private val rutaStatic = "img/circuito.jpg"
-
     @GetMapping("/escurerias")
-    fun listarEscuderias(@RequestParam(name = "pais", required = false) pais: String? , model: Model): String {
+    fun listarEscuderias(@RequestParam(name = "pais", required = false) pais: String?, model: Model): String {
         val listaEscuderia = escuderiaService.listar()
         val valores = when {
             pais != null && pais != "" -> listaEscuderia.filter { it.pais == pais }
@@ -69,7 +63,10 @@ class EscuderiaController(
 
     // 5. PROCESAR GUARDADO (Sirve tanto para crear como para editar)
     @PostMapping("/escuderia/guardar")
-    fun guardarCoche(@ModelAttribute escuderia: Escuderia, @RequestParam("archivoAdjunto") file: MultipartFile?): String {
+    fun guardarCoche(
+        @ModelAttribute escuderia: Escuderia,
+        @RequestParam("archivoAdjunto") file: MultipartFile?
+    ): String {
         if (file != null) {
             try {
                 val uploadDir = resourceLoader.getResource("classpath:static/uploads/coches/").file.absolutePath
@@ -85,14 +82,14 @@ class EscuderiaController(
                 Files.copy(file.inputStream, destinationPath, StandardCopyOption.REPLACE_EXISTING)
 
 //                escuderia.rutaImagen = "/uploads/$fileName"
-            }catch (e: IOException) {
+            } catch (e: IOException) {
 //                escuderia.rutaImagen = ""
             }
         } else {
 //            escuderia.rutaImagen = ""
         }
         escuderiaService.guardar(escuderia)
-        return "redirect:/coches"
+        return "redirect:/escuderias"
     }
 
     // 6. PROCESAR BORRADO

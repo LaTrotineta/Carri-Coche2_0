@@ -26,7 +26,7 @@ class CircuitoController(
 
     // 1. LISTAR
     @GetMapping("/circuitos")
-    fun listarCircuitos(@RequestParam(name = "pais") pais: String? , model: Model): String {
+    fun listarCircuitos(@RequestParam(name = "pais") pais: String?, model: Model): String {
         val listaCircuitos = circuitoService.listar()
         val valores = when {
             pais != null && pais != "" -> listaCircuitos.filter { it.pais == pais }
@@ -45,10 +45,11 @@ class CircuitoController(
         model.addAttribute("circuito", circuito)
         return "circuitos/detalleCircuito"
     }
+
     // 3. FORMULARIO NUEVA PLANTA (pasa un objeto vacío con ID 0)
     @GetMapping("/circuito/nuevo")
     fun nuevoCircuito(model: Model): String {
-        val circuitoVacia = Circuito(circuitoService.listar().last().id_circuito+1, "", "", 0, 0.0, rutaStatic)
+        val circuitoVacia = Circuito(circuitoService.listar().last().id_circuito + 1, "", "", 0, 0.0, rutaStatic)
         model.addAttribute("circuito", circuitoVacia)
         model.addAttribute("titulo", "Nuevo Circuito")
         return "circuitos/formCircuito"
@@ -65,7 +66,10 @@ class CircuitoController(
 
     // 5. PROCESAR GUARDADO (Sirve tanto para crear como para editar)
     @PostMapping("/circuito/guardar")
-    fun guardarCircuito(@ModelAttribute circuito: Circuito, @RequestParam("archivoAdjunto") file: MultipartFile?): String {
+    fun guardarCircuito(
+        @ModelAttribute circuito: Circuito,
+        @RequestParam("archivoAdjunto") file: MultipartFile?
+    ): String {
         if (file != null) {
             try {
                 val uploadDir = resourceLoader.getResource("classpath:static/uploads/circuitos/").file.absolutePath
@@ -81,7 +85,7 @@ class CircuitoController(
                 Files.copy(file.inputStream, destinationPath, StandardCopyOption.REPLACE_EXISTING)
 
                 circuito.rutaImagen = "/uploads/$fileName"
-            }catch (e: IOException) {
+            } catch (e: IOException) {
                 circuito.rutaImagen = ""
             }
         } else {

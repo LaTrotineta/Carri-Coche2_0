@@ -16,10 +16,11 @@ class GestorMecanicoCircuitoDAO(private val dataSource: DataSource) {
             conn.autoCommit = false
             try {
                 // 1. Verificar que existe el circuito
-                val existeCircuito = conn.prepareStatement("SELECT 1 FROM circuitos WHERE id_circuito = ?").use { pstmt ->
-                    pstmt.setInt(1, idCircuito)
-                    pstmt.executeQuery().use { rs -> rs.next() }
-                }
+                val existeCircuito =
+                    conn.prepareStatement("SELECT 1 FROM circuitos WHERE id_circuito = ?").use { pstmt ->
+                        pstmt.setInt(1, idCircuito)
+                        pstmt.executeQuery().use { rs -> rs.next() }
+                    }
                 if (!existeCircuito) {
                     println("Error operación cancelada: no existe ningún circuito con ID $idCircuito.")
                     conn.rollback()
@@ -27,10 +28,11 @@ class GestorMecanicoCircuitoDAO(private val dataSource: DataSource) {
                 }
 
                 // 2. Verificar que existe el mecánico
-                val existeMecanico = conn.prepareStatement("SELECT 1 FROM mecanicos WHERE id_mecanico = ?").use { pstmt ->
-                    pstmt.setInt(1, idMecanico)
-                    pstmt.executeQuery().use { rs -> rs.next() }
-                }
+                val existeMecanico =
+                    conn.prepareStatement("SELECT 1 FROM mecanicos WHERE id_mecanico = ?").use { pstmt ->
+                        pstmt.setInt(1, idMecanico)
+                        pstmt.executeQuery().use { rs -> rs.next() }
+                    }
                 if (!existeMecanico) {
                     println("Error operación cancelada: no existe ningún mecánico con ID $idMecanico.")
                     conn.rollback()

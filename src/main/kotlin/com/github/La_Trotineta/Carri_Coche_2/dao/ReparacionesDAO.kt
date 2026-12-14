@@ -32,7 +32,8 @@ class ReparacionesDAO(private val dataSource: DataSource) {
                 stmt.executeUpdate("ALTER TABLE reparaciones AUTO_INCREMENT = 1")
             }
 
-            val sqlInsert = "INSERT INTO reparaciones (matricula, descripcion, fecha_entrada, estado, coste_total) VALUES (?, ?, ?, ?, ?)"
+            val sqlInsert =
+                "INSERT INTO reparaciones (matricula, descripcion, fecha_entrada, estado, coste_total) VALUES (?, ?, ?, ?, ?)"
 
             conn.prepareStatement(sqlInsert).use { pstmt ->
                 var importados = 0

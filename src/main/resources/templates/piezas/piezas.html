@@ -23,8 +23,10 @@
             <label>Pieza</label>
             <label>
                 <select name="fabricante" onchange="this.form.submit()">
-                    <option value="" th:selected="${fabricante == null || fabricante == ''}">Todos</option>
-                    <option th:each="pieza : ${listaPiezas}" th:value="${pieza.fabricante}" th:text="${pieza.fabricante}" th:selected="${fabricante != null && fabricante == pieza.fabricante}"></option>
+                    <option th:selected="${fabricante == null || fabricante == ''}" value="">Todos</option>
+                    <option th:each="pieza : ${listaPiezas}" th:selected="${fabricante != null && fabricante == pieza.fabricante}"
+                            th:text="${pieza.fabricante}"
+                            th:value="${pieza.fabricante}"></option>
                 </select>
             </label>
         </div>
@@ -38,7 +40,8 @@
 
         <a class="card" th:each="pieza : ${piezas}" th:href="'/pieza/' + ${pieza.id_pieza}">
             <div class="img">
-                <img alt="imagenCircuito" th:src="${pieza.rutaImagen != ''} ? @{${pieza.rutaImagen}} : @{img/motor.jpg}">
+                <img alt="imagenCircuito"
+                     th:src="${pieza.rutaImagen != ''} ? @{${pieza.rutaImagen}} : @{img/motor.jpg}">
                 <span class="badge-tag" th:text="${pieza.fabricante}"></span>
             </div>
             <div class="details">

@@ -1,6 +1,5 @@
 package com.github.La_Trotineta.Carri_Coche_2.repository
 
-import com.github.La_Trotineta.Carri_Coche_2.model.Coche
 import com.github.La_Trotineta.Carri_Coche_2.gestor.GestorCSV
 import com.github.La_Trotineta.Carri_Coche_2.model.Escuderia
 import org.springframework.beans.factory.annotation.Value
@@ -17,7 +16,8 @@ class EscuderiaRepository(
     @Value("classpath:data/coches.csv") archivo: Resource
 ) {
     private val gestor: GestorCSV = GestorCSV(Path.of(archivo.uri))
-    private val escuderias: MutableMap<Int?, Escuderia> = gestor.leerCSV<Escuderia>().associateBy { it.idEscuderia } as MutableMap<Int?, Escuderia>
+    private val escuderias: MutableMap<Int?, Escuderia> =
+        gestor.leerCSV<Escuderia>().associateBy { it.idEscuderia } as MutableMap<Int?, Escuderia>
 
     fun leerTodosEscuderia(): List<Escuderia> = escuderias.values.toList()
 

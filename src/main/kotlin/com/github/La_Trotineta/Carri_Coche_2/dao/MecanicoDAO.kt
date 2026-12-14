@@ -32,12 +32,14 @@ class MecanicoDAO(private val dataSource: DataSource) {
                 }
             }
         }
-        for (mecanicos in lista){
-            println("ID: ${mecanicos.id_mecanico}, " +
-                    "Nombre: ${mecanicos.nombre}, " +
-                    "Especialidad: ${mecanicos.especialidad}, " +
-                    "Experiencia: ${mecanicos.experiencia}, " +
-                    "Tarifa: ${mecanicos.tarifaHora} ")
+        for (mecanicos in lista) {
+            println(
+                "ID: ${mecanicos.id_mecanico}, " +
+                        "Nombre: ${mecanicos.nombre}, " +
+                        "Especialidad: ${mecanicos.especialidad}, " +
+                        "Experiencia: ${mecanicos.experiencia}, " +
+                        "Tarifa: ${mecanicos.tarifaHora} "
+            )
         }
         return lista
     }

@@ -2,59 +2,65 @@
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta content="width=device-width, initial-scale=1.0" name="viewport">
     <title>La Tritoneta - Detalle del Vehículo</title>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="/style/detalles/detalleCoche.css">
+    <link href="/style/detalles/detalleCoche.css" rel="stylesheet">
 </head>
 <body>
 
 <header class="header-nav">
-    <a href="/" class="logo">LA <span class="red-text">TRITONETA</span></a>
-<!--        <a href="/coches" class="btn-link"><i class="fas fa-arrow-left"></i> Volver</a>-->
+    <a class="logo" href="/">LA <span class="red-text">TRITONETA</span></a>
+    <!--        <a href="/coches" class="btn-link"><i class="fas fa-arrow-left"></i> Volver</a>-->
 </header>
-<form class="detail-card" th:action="@{/mecanico/guardar}" th:object="${mecanico}" method="post">
+<form class="detail-card" method="post" th:action="@{/mecanico/guardar}" th:object="${mecanico}">
     <h2 class="detail-title" th:text="${titulo}"></h2>
     <p class="detail-subtitle">Especificaciones técnicas del sistema de La Tritoneta.</p>
 
     <div class="info-group">
-        <label for="id" class="info-label"><i class="fas fa-id-card"></i> Id</label>
-        <input type="text" id="id" th:field="*{id_mecanico}" class="info-value" readonly />
+        <label class="info-label" for="id"><i class="fas fa-id-card"></i> Id</label>
+        <input class="info-value" id="id" readonly th:field="*{id_mecanico}" type="text"/>
     </div>
 
     <div class="info-row">
         <div class="info-group">
-            <label for="nombre" class="info-label"><i class="fas fa-industry"></i> Nombre</label>
-            <input type="text" id="nombre" style="text-transform: uppercase;" th:field="*{nombre}" class="info-value" required />
+            <label class="info-label" for="nombre"><i class="fas fa-industry"></i> Nombre</label>
+            <input class="info-value" id="nombre" required style="text-transform: uppercase;" th:field="*{nombre}"
+                   type="text"/>
         </div>
         <div class="info-group">
-            <label for="especialidad" class="info-label"><i class="fas fa-car-side"></i> Especialidad</label>
-            <input type="text" id="especialidad" style="text-transform: uppercase;" th:field="*{especialidad}" class="info-value" required />
+            <label class="info-label" for="especialidad"><i class="fas fa-car-side"></i> Especialidad</label>
+            <input class="info-value" id="especialidad" required style="text-transform: uppercase;"
+                   th:field="*{especialidad}" type="text"/>
         </div>
     </div>
 
     <div class="info-row">
         <div class="info-group">
-            <label for="experiencia" class="info-label"><i class="fas fa-bolt"></i> Experiencia</label>
-            <input type="number" pattern="\d*" min="0" oninput="if(this.value < 0) this.value = 0;"
-                   onkeydown="if(event.key==='-') event.preventDefault();" step="1" id="experiencia" th:field="*{experiencia}" class="info-value" required />
+            <label class="info-label" for="experiencia"><i class="fas fa-bolt"></i> Experiencia</label>
+            <input class="info-value" id="experiencia" min="0" oninput="if(this.value < 0) this.value = 0;"
+                   onkeydown="if(event.key==='-') event.preventDefault();" pattern="\d*" required
+                   step="1" th:field="*{experiencia}" type="number"/>
         </div>
         <div class="info-group">
-            <label for="tarifaHora" class="info-label"><i class="fas fa-gas-pump"></i> Tarifa Hora</label>
-            <input type="number" step="any" min="0" oninput="if(this.value < 0) this.value = 0;"
-                   onkeydown="if(event.key==='-') event.preventDefault();" id="tarifaHora" th:field="*{tarifaHora}" class="info-value" required />
+            <label class="info-label" for="tarifaHora"><i class="fas fa-gas-pump"></i> Tarifa Hora</label>
+            <input class="info-value" id="tarifaHora" min="0" oninput="if(this.value < 0) this.value = 0;"
+                   onkeydown="if(event.key==='-') event.preventDefault();" required step="any"
+                   th:field="*{tarifaHora}" type="number"/>
         </div>
     </div>
 
-<!--    <div class="info-group">-->
-<!--        <label>Archivo adjunto:</label>-->
-<!--        <input type="file" name="archivoAdjunto" />-->
-<!--    </div>-->
+    <!--    <div class="info-group">-->
+    <!--        <label>Archivo adjunto:</label>-->
+    <!--        <input type="file" name="archivoAdjunto" />-->
+    <!--    </div>-->
 
     <div class="card-actions">
-        <a class="btn btn-outline" href="/mecanicos" th:if="${titulo == 'Nuevo Mecanico'}"><i class="fas fa-arrow-left"></i> Volver</a>
-        <a class="btn btn-outline" th:href="'/mecanico/' + ${mecanico.id_mecanico}" th:unless="${titulo == 'Nuevo Mecanico'}"><i class="fas fa-arrow-left"></i> Volver</a>
-        <button type="submit" class="btn btn-red"><i class="fas fa-save"></i> Guardar</button>
+        <a class="btn btn-outline" href="/mecanicos" th:if="${titulo == 'Nuevo Mecanico'}"><i
+                class="fas fa-arrow-left"></i> Volver</a>
+        <a class="btn btn-outline" th:href="'/mecanico/' + ${mecanico.id_mecanico}"
+           th:unless="${titulo == 'Nuevo Mecanico'}"><i class="fas fa-arrow-left"></i> Volver</a>
+        <button class="btn btn-red" type="submit"><i class="fas fa-save"></i> Guardar</button>
     </div>
 </form>
 </body>

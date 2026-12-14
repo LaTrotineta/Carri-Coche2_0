@@ -10,7 +10,7 @@ import javax.sql.DataSource
 @Repository
 class GestorTallerDAO(private val dataSource: DataSource) {
     fun importarCSV() {
-        val lista = GestorCSV(Path.of("datos/taller.csv")).leerCSV<Taller>();
+        val lista = GestorCSV(Path.of("datos/taller.csv")).leerCSV<Taller>()
         dataSource.connection.use { conn ->
             lista.forEach { taller ->
                 conn.prepareStatement("INSERT INTO talleres (nombre, ciudad, propietario, precio_reparacion) VALUES (?,?,?,?)")
@@ -19,12 +19,13 @@ class GestorTallerDAO(private val dataSource: DataSource) {
                         stmt.setString(2, taller.ciudad)
                         stmt.setString(3, taller.propietario)
                         stmt.setDouble(4, taller.precioReparacion)
-                        stmt.executeUpdate();
+                        stmt.executeUpdate()
                     }
             }
         }
         println("CSV importado con exito")
     }
+
     fun listarTalleres(): List<Taller> {
         val lista = mutableListOf<Taller>()
         dataSource.connection.use { conn ->
@@ -119,12 +120,12 @@ class GestorTallerDAO(private val dataSource: DataSource) {
                 }
             }
 
-            eliminarPiezaTallerPorTaller(conn, id);
+            eliminarPiezaTallerPorTaller(conn, id)
         }
     }
 
     fun eliminarPiezaTallerPorTaller(conn: Connection, idTaller: Int) {
-        var idTallerRS : Int? = null;
+        var idTallerRS: Int? = null
 
         conn.prepareStatement("SELECT id_taller FROM taller_pieza WHERE id_taller = ?").use { stmt ->
             stmt.setInt(1, idTaller)

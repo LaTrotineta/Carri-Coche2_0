@@ -1,13 +1,6 @@
 package com.github.La_Trotineta.Carri_Coche_2.gestor
 
-import com.github.La_Trotineta.Carri_Coche_2.model.Circuito
-import com.github.La_Trotineta.Carri_Coche_2.model.Coche
-import com.github.La_Trotineta.Carri_Coche_2.model.Escuderia
-import com.github.La_Trotineta.Carri_Coche_2.model.Mecanico
-import com.github.La_Trotineta.Carri_Coche_2.model.Pieza
-import com.github.La_Trotineta.Carri_Coche_2.model.Piloto
-import com.github.La_Trotineta.Carri_Coche_2.model.Reparacion
-import com.github.La_Trotineta.Carri_Coche_2.model.Taller
+import com.github.La_Trotineta.Carri_Coche_2.model.*
 import com.github.doyaaaaaken.kotlincsv.dsl.csvReader
 import com.github.doyaaaaaken.kotlincsv.dsl.csvWriter
 import java.nio.file.Files
@@ -46,8 +39,7 @@ class GestorCSV(val path: Path, val delimiterCSV: Char = ';') {
                                 val marca = columnas[2].uppercase()
                                 val potencia = columnas[3].toInt()
                                 val consumo = columnas[4].toDouble()
-                                val rutaImagen = "" // columnas[5]
-                                Coche(matricula, modelo, marca, potencia, consumo, rutaImagen)
+                                Coche(matricula, modelo, marca, potencia, consumo)
                             } catch (ex: Exception) {
                                 null
                             }
@@ -144,7 +136,7 @@ class GestorCSV(val path: Path, val delimiterCSV: Char = ';') {
                                 val escuderia = columnas[2].uppercase()
                                 val nacionalidad = columnas[3].uppercase()
                                 val puntos = columnas[4].toInt()
-                                Piloto(id_piloto,nombre, escuderia, nacionalidad, puntos)
+                                Piloto(id_piloto, nombre, escuderia, nacionalidad, puntos)
                             } catch (ex: Exception) {
                                 null
                             }
@@ -207,7 +199,7 @@ class GestorCSV(val path: Path, val delimiterCSV: Char = ';') {
     inline fun <reified T> escribirCSV(valores: List<T>) {
         val archivo = path.toFile()
 
-        val lista: List<List<Any>> = when(T::class) {
+        val lista: List<List<Any?>> = when (T::class) {
             Coche::class -> {
                 val listaCoches = valores as List<Coche>
                 listaCoches.map { coche ->
