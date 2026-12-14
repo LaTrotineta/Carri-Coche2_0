@@ -1,7 +1,3 @@
--- Schema SQLite para Spring Boot (src/main/resources/schema.sql)
--- Basado en las data classes del paquete model
--- Las imágenes se guardan en la propia BD como BLOB (columna 'imagen', NULL si no hay)
-
 PRAGMA foreign_keys = ON;
 
 CREATE TABLE IF NOT EXISTS escuderia (
@@ -9,8 +5,9 @@ CREATE TABLE IF NOT EXISTS escuderia (
                                          nombre          TEXT    NOT NULL UNIQUE,
                                          pais            TEXT    NOT NULL,
                                          anio_fundacion  INTEGER NOT NULL CHECK (anio_fundacion > 1800),
-    presupuesto     REAL    NOT NULL DEFAULT 0 CHECK (presupuesto >= 0)
-    );
+    presupuesto     REAL    NOT NULL DEFAULT 0 CHECK (presupuesto >= 0),
+    imagen BLOB
+);
 
 CREATE TABLE IF NOT EXISTS piloto (
                                       id_piloto     INTEGER PRIMARY KEY AUTOINCREMENT,
