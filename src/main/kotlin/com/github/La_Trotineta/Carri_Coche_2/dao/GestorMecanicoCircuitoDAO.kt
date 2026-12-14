@@ -48,18 +48,6 @@ class GestorMecanicoCircuitoDAO(private val dataSource: DataSource) {
                     pstmt.setInt(3, horasTrabajadas)
                     pstmt.executeUpdate()
                 }
-
-                // 4. (Opcional) Actualizar algún campo en la tabla mecanicos, igual que en piloto
-                /*
-                conn.prepareStatement(
-                    "UPDATE mecanicos SET experiencia = experiencia + ? WHERE id_mecanico = ?"
-                ).use { pstmt ->
-                    pstmt.setInt(1, horasTrabajadas)
-                    pstmt.setInt(2, idMecanico)
-                    pstmt.executeUpdate()
-                }
-                */
-
                 conn.commit()
                 println("Transacción completada: asignación registrada ($horasTrabajadas h para el mecánico ID $idMecanico en el circuito ID $idCircuito).")
             } catch (e: SQLException) {
