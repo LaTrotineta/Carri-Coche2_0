@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta content="width=device-width, initial-scale=1.0" name="viewport">
-    <title>La Tritoneta - Detalle del Vehículo</title>
+    <title>La Tritoneta - Detalle del Circuito</title>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <link href="/style/detalles/detalleCoche.css" rel="stylesheet">
 </head>
@@ -11,25 +11,26 @@
 
 <header class="header-nav">
     <a class="logo" href="/">LA <span class="red-text">TRITONETA</span></a>
-    <!--    <a href="/coches" class="btn-link"><i class="fas fa-arrow-left"></i> Volver</a>-->
 </header>
-<form class="detail-card" method="post" th:action="@{/circuito/guardar}" th:object="${circuito}">
+
+<form class="detail-card" enctype="multipart/form-data" method="post" th:action="@{/circuito/guardar}"
+      th:object="${circuito}">
     <h2 class="detail-title" th:text="${titulo}"></h2>
     <p class="detail-subtitle">Especificaciones técnicas del sistema de La Tritoneta.</p>
 
-    <div class="info-group" style="margin-bottom: 20px;">
-        <label class="info-label" for="id_circuito"><i class="fas fa-id-card"></i> Id</label>
-        <input class="info-value" id="id_circuito" readonly th:field="*{id_circuito}" type="text"/>
+    <div class="info-group">
+        <label class="info-label" for="id"><i class="fas fa-id-card"></i> Id</label>
+        <input class="info-value" id="id" readonly th:field="*{id_circuito}" type="text"/>
     </div>
 
     <div class="info-row">
         <div class="info-group">
-            <label class="info-label" for="nombre"><i class="fas fa-industry"></i> Nombre</label>
+            <label class="info-label" for="nombre"><i class="fas fa-road"></i> Nombre</label>
             <input class="info-value" id="nombre" required style="text-transform: uppercase;" th:field="*{nombre}"
                    type="text"/>
         </div>
         <div class="info-group">
-            <label class="info-label" for="pais"><i class="fas fa-car-side"></i> Pais</label>
+            <label class="info-label" for="pais"><i class="fas fa-globe-europe"></i> País</label>
             <input class="info-value" id="pais" required style="text-transform: uppercase;" th:field="*{pais}"
                    type="text"/>
         </div>
@@ -37,23 +38,26 @@
 
     <div class="info-row">
         <div class="info-group">
-            <label class="info-label" for="curvas"><i class="fas fa-bolt"></i> Curvas</label>
+            <label class="info-label" for="curvas"><i class="fas fa-bezier-curve"></i> Curvas</label>
             <input class="info-value" id="curvas" min="0" oninput="if(this.value < 0) this.value = 0;"
                    onkeydown="if(event.key==='-') event.preventDefault();" pattern="\d*" required step="1"
                    th:field="*{curvas}" type="number"/>
         </div>
         <div class="info-group">
-            <label class="info-label" for="consumo"><i class="fas fa-gas-pump"></i> Longitud</label>
-            <input class="info-value" id="consumo" min="0" oninput="if(this.value < 0) this.value = 0;"
-                   onkeydown="if(event.key==='-') event.preventDefault();" required step="any" th:field="*{longitud}"
-                   type="number"/>
+            <label class="info-label" for="longitud"><i class="fas fa-ruler-horizontal"></i> Longitud</label>
+            <input class="info-value" id="longitud" min="0" oninput="if(this.value < 0) this.value = 0;"
+                   onkeydown="if(event.key==='-') event.preventDefault();" required step="any"
+                   th:field="*{longitud}" type="number"/>
         </div>
     </div>
 
-    <!--    <div class="info-group">-->
-    <!--        <label>Archivo adjunto:</label>-->
-    <!--        <input type="file" name="archivoAdjunto" />-->
-    <!--    </div>-->
+    <!-- Campo oculto para conservar la ruta de imagen actual al editar si no se sube una nueva -->
+    <input th:field="*{rutaImagen}" type="hidden"/>
+
+    <div class="info-group">
+        <label class="info-label" for="archivoAdjunto"><i class="fas fa-image"></i> Archivo adjunto</label>
+        <input accept="image/*" id="archivoAdjunto" name="archivoAdjunto" type="file"/>
+    </div>
 
     <div class="card-actions">
         <a class="btn btn-outline" href="/circuitos" th:if="${titulo == 'Nuevo Circuito'}"><i

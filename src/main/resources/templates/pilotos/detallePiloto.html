@@ -12,34 +12,41 @@
 <header class="header-nav">
     <a class="logo" href="/">LA <span class="red-text">TRITONETA</span></a>
 </header>
+
 <main class="detail-card" th:object="${piloto}">
     <h2 class="detail-title">DETALLE DEL PILOTO</h2>
     <p class="detail-subtitle">Especificaciones técnicas del sistema de La Tritoneta.</p>
 
+    <div class="info-group" style="text-align: center; margin-bottom: 20px;">
+        <img alt="Imagen del Piloto"
+             style="max-width: 100%; max-height: 250px; border-radius: 8px; object-fit: cover;"
+             th:src="*{rutaImagen != null and #arrays.length(rutaImagen) > 0} ? @{/piloto/imagen/{id}(id=*{id_piloto})} : @{/img/piloto.jpeg}"/>
+    </div>
+
     <div class="info-group">
         <span class="info-label"><i class="fas fa-id-card"></i> ID</span>
-        <div class="info-value" th:text="*{id_piloto}"/>
+        <div class="info-value" th:text="*{id_piloto}"></div>
     </div>
 
     <div class="info-row">
         <div class="info-group">
             <span class="info-label"><i class="fas fa-user"></i> Nombre</span>
-            <div class="info-value" th:text="*{nombre}"/>
+            <div class="info-value" th:text="*{nombre}"></div>
         </div>
         <div class="info-group">
             <span class="info-label"><i class="fas fa-globe"></i> Nacionalidad</span>
-            <div class="info-value" th:text="*{nacionalidad}"/>
+            <div class="info-value" th:text="*{nacionalidad}"></div>
         </div>
     </div>
 
     <div class="info-row">
         <div class="info-group">
             <span class="info-label"><i class="fas fa-flag-checkered"></i> Escudería</span>
-            <div class="info-value" th:text="*{escuderia}"/>
+            <div class="info-value" th:text="*{escuderia}"></div>
         </div>
         <div class="info-group">
             <span class="info-label"><i class="fas fa-trophy"></i> Puntos</span>
-            <div class="info-value" th:text="*{puntos}"/>
+            <div class="info-value" th:text="*{puntos}"></div>
         </div>
     </div>
 
@@ -48,8 +55,8 @@
 
         <a class="btn btn-red"
            onclick="return confirm('¿Estás seguro de que deseas borrar este piloto?\nEsta acción no se puede deshacer.');"
-           th:href="'/piloto/borrar/' + ${piloto.id_piloto}"><i class="fas fa-trash"></i> Borrar</a>
-        <a class="btn btn-red" th:href="'/piloto/editar/' + ${piloto.id_piloto}"><i class="fas fa-save"></i> Editar</a>
+           th:href="@{/piloto/borrar/{id}(id=*{id_piloto})}"><i class="fas fa-trash"></i> Borrar</a>
+        <a class="btn btn-red" th:href="@{/piloto/editar/{id}(id=*{id_piloto})}"><i class="fas fa-edit"></i> Editar</a>
     </div>
 </main>
 </body>

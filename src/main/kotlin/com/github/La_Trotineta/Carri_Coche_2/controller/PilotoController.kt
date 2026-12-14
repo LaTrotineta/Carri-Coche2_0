@@ -3,15 +3,12 @@ package com.github.La_Trotineta.Carri_Coche_2.controller
 import com.github.La_Trotineta.Carri_Coche_2.model.Piloto
 import com.github.La_Trotineta.Carri_Coche_2.service.PilotoService
 import org.springframework.core.io.ResourceLoader
+import org.springframework.http.MediaType
+import org.springframework.http.ResponseEntity
 import org.springframework.stereotype.Controller
 import org.springframework.ui.Model
 import org.springframework.web.bind.annotation.*
 import org.springframework.web.multipart.MultipartFile
-import java.io.File
-import java.io.IOException
-import java.nio.file.Files
-import java.nio.file.Paths
-import java.nio.file.StandardCopyOption
 
 /**
  * @author Alexander Juan Drago
@@ -22,19 +19,25 @@ class PilotoController(
     private val pilotoService: PilotoService,
     private val resourceLoader: ResourceLoader
 ) {
-    private val rutaStatic = "img/piloto.jpeg"
-
-    // 1. LISTAR (Filtrado por nacionalidad)
+    // 1. LISTAR (Filtrado por nacionalidad y/o escudería)
     @GetMapping("/pilotos")
-    fun listarPilotos(@RequestParam(name = "nacionalidad") nacionalidad: String?, model: Model): String {
+    fun listarPilotos(
+        @RequestParam(name = "nacionalidad", required = false) nacionalidad: String?,
+        @RequestParam(name = "escuderia", required = false) escuderia: String?,
+        model: Model
+    ): String {
         val listaPilotos = pilotoService.listar()
-        val valores = when {
-            !nacionalidad.isNullOrBlank() -> listaPilotos.filter { it.nacionalidad == nacionalidad }
-            else -> listaPilotos
+        var valores = listaPilotos
+        if (!nacionalidad.isNullOrBlank()) {
+            valores = valores.filter { it.nacionalidad == nacionalidad }
+        }
+        if (!escuderia.isNullOrBlank()) {
+            valores = valores.filter { it.escuderia == escuderia }
         }
         model.addAttribute("listaPilotos", listaPilotos)
         model.addAttribute("pilotos", valores)
         model.addAttribute("nacionalidad", nacionalidad)
+        model.addAttribute("escuderia", escuderia)
         return "pilotos/pilotos"
     }
 
@@ -46,6 +49,20 @@ class PilotoController(
         return "pilotos/detallePiloto"
     }
 
+    // ENDPOINT PARA SERVIR LA IMAGEN DESDE BD
+    @GetMapping("/piloto/imagen/{id_piloto}")
+    @ResponseBody
+    fun verImagenPiloto(@PathVariable id_piloto: Int): ResponseEntity<ByteArray> {
+        val imagen = pilotoService.buscar(id_piloto)?.rutaImagen
+        return if (imagen != null && imagen.isNotEmpty()) {
+            ResponseEntity.ok()
+                .contentType(MediaType.IMAGE_JPEG)
+                .body(imagen)
+        } else {
+            ResponseEntity.notFound().build()
+        }
+    }
+
     // 3. FORMULARIO NUEVO PILOTO
     @GetMapping("/piloto/nuevo")
     fun nuevoPiloto(model: Model): String {
@@ -55,8 +72,7 @@ class PilotoController(
             nombre = "",
             escuderia = "",
             nacionalidad = "",
-            puntos = 0,
-            rutaImagen = rutaStatic
+            puntos = 0
         )
         model.addAttribute("piloto", pilotoVacio)
         model.addAttribute("titulo", "Nuevo Piloto")
@@ -76,28 +92,13 @@ class PilotoController(
     @PostMapping("/piloto/guardar")
     fun guardarPiloto(
         @ModelAttribute piloto: Piloto,
-        @RequestParam("archivoAdjunto") file: MultipartFile?
+        @RequestParam("archivoAdjunto", required = false) file: MultipartFile?
     ): String {
         if (file != null && !file.isEmpty) {
-            try {
-                val uploadDir = resourceLoader.getResource("classpath:static/uploads/pilotos/").file.absolutePath
-
-                val directory = File(uploadDir)
-                if (!directory.exists()) {
-                    directory.mkdirs()
-                }
-
-                val fileName = file.originalFilename ?: "piloto_${System.currentTimeMillis()}.jpg"
-                val destinationPath = Paths.get(uploadDir, fileName)
-                Files.copy(file.inputStream, destinationPath, StandardCopyOption.REPLACE_EXISTING)
-
-                piloto.rutaImagen = "/uploads/pilotos/$fileName"
-            } catch (e: IOException) {
-                if (piloto.rutaImagen.isBlank()) piloto.rutaImagen = rutaStatic
-            }
-        } else if (piloto.rutaImagen.isBlank()) {
-            // Si no se sube archivo nuevo y no tenía imagen previa, asigna la imagen por defecto
-            piloto.rutaImagen = rutaStatic
+            piloto.rutaImagen = file.bytes
+        } else if (piloto.id_piloto != null) {
+            // Si está editando y no sube foto nueva, mantiene la que ya tenía en BD
+            piloto.rutaImagen = pilotoService.buscar(piloto.id_piloto)?.rutaImagen
         }
 
         pilotoService.guardar(piloto)
