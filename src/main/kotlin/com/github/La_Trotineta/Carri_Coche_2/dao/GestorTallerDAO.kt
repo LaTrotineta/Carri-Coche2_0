@@ -1,16 +1,17 @@
 package com.github.La_Trotineta.Carri_Coche_2.dao
 
-import com.github.La_Trotineta.Carri_Coche_2.conexion.conectarBD
 import com.github.La_Trotineta.Carri_Coche_2.gestor.GestorCSV
 import com.github.La_Trotineta.Carri_Coche_2.model.Taller
+import org.springframework.stereotype.Repository
 import java.nio.file.Path
 import java.sql.Connection
-import kotlin.use
+import javax.sql.DataSource
 
-object GestorTallerDAO {
+@Repository
+class GestorTallerDAO(private val dataSource: DataSource) {
     fun importarCSV() {
         val lista = GestorCSV(Path.of("datos/taller.csv")).leerCSV<Taller>();
-        conectarBD()?.use { conn ->
+        dataSource.connection.use { conn ->
             lista.forEach { taller ->
                 conn.prepareStatement("INSERT INTO talleres (nombre, ciudad, propietario, precio_reparacion) VALUES (?,?,?,?)")
                     .use { stmt ->
@@ -21,12 +22,12 @@ object GestorTallerDAO {
                         stmt.executeUpdate();
                     }
             }
-        }?: println("No se pudo establecer la conexión.")
+        }
         println("CSV importado con exito")
     }
     fun listarTalleres(): List<Taller> {
         val lista = mutableListOf<Taller>()
-        conectarBD()?.use { conn ->
+        dataSource.connection.use { conn ->
             conn.createStatement().use { stmt ->
                 stmt.executeQuery("SELECT * FROM talleres").use { rs ->
                     while (rs.next()) {
@@ -42,13 +43,13 @@ object GestorTallerDAO {
                     }
                 }
             }
-        } ?: println("No se pudo establecer la conexión.")
+        }
         return lista
     }
 
     fun consultarTallerPorId(id: Int): Taller? {
         var taller: Taller? = null
-        conectarBD()?.use { conn ->
+        dataSource.connection.use { conn ->
             conn.prepareStatement("SELECT * FROM talleres WHERE id_taller = ?").use { pstmt ->
                 pstmt.setInt(1, id)
                 pstmt.executeQuery().use { rs ->
@@ -63,12 +64,12 @@ object GestorTallerDAO {
                     }
                 }
             }
-        } ?: println("No se pudo establecer la conexión.")
+        }
         return taller
     }
 
     fun insertarTaller(taller: Taller) {
-        conectarBD()?.use { conn ->
+        dataSource.connection.use { conn ->
             conn.prepareStatement(
                 "INSERT INTO talleres(nombre, ciudad, propietario, precio_reparacion) VALUES (?, ?, ?, ?)"
             ).use { pstmt ->
@@ -79,7 +80,7 @@ object GestorTallerDAO {
                 pstmt.executeUpdate()
                 println("Taller '${taller.nombre}' insertada con éxito.")
             }
-        } ?: println("No se pudo establecer la conexión.")
+        }
     }
 
     fun actualizarTaller(taller: Taller) {
@@ -87,7 +88,7 @@ object GestorTallerDAO {
             println("No se puede actualizar una peiza sin id.")
             return
         }
-        conectarBD()?.use { conn ->
+        dataSource.connection.use { conn ->
             conn.prepareStatement(
                 "UPDATE talleres SET nombre = ?, ciudad = ?, propietario = ?, precio_reparacion = ? WHERE id_taller = ?"
             ).use { pstmt ->
@@ -103,11 +104,11 @@ object GestorTallerDAO {
                     println("No se encontró ninguna taller con id=${taller.id_taller}.")
                 }
             }
-        } ?: println("No se pudo establecer la conexión.")
+        }
     }
 
     fun eliminarTaller(id: Int) {
-        conectarBD()?.use { conn ->
+        dataSource.connection.use { conn ->
             conn.prepareStatement("DELETE FROM talleres WHERE id_taller = ?").use { pstmt ->
                 pstmt.setInt(1, id)
                 val filas = pstmt.executeUpdate()
@@ -119,7 +120,7 @@ object GestorTallerDAO {
             }
 
             eliminarPiezaTallerPorTaller(conn, id);
-        } ?: println("No se pudo establecer la conexión.")
+        }
     }
 
     fun eliminarPiezaTallerPorTaller(conn: Connection, idTaller: Int) {

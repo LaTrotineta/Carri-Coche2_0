@@ -1,13 +1,15 @@
-package gestor
+package com.github.La_Trotineta.Carri_Coche_2.dao
 
-import com.github.La_Trotineta.Carri_Coche_2.conexion.conectarBD
 import com.github.La_Trotineta.Carri_Coche_2.gestor.GestorCSV
 import com.github.La_Trotineta.Carri_Coche_2.model.Piloto
+import org.springframework.stereotype.Repository
 import java.nio.file.Path
 import java.sql.SQLException
 import java.sql.Types
+import javax.sql.DataSource
 
-object GestorPilotoDAO {
+@Repository
+class GestorPilotoDAO(private val dataSource: DataSource) {
 
     fun importarDeCSV(rutaCSV: Path) {
         val pilotos =  GestorCSV(rutaCSV).leerCSV<Piloto>()
@@ -26,7 +28,7 @@ object GestorPilotoDAO {
                 puntos = VALUES(puntos)
         """.trimIndent()
 
-        conectarBD()?.use { conn ->
+        dataSource.connection.use { conn ->
             conn.autoCommit = false
             try {
                 conn.prepareStatement(sql).use { pstmt ->
@@ -52,13 +54,13 @@ object GestorPilotoDAO {
             } finally {
                 conn.autoCommit = true
             }
-        } ?: println("No se pudo establecer la conexión.")
+        }
     }
 
     //funcion que te devuelve todos los pilotos
     fun listarPilotos(): List<Piloto> {
         val lista = mutableListOf<Piloto>()
-        conectarBD()?.use { conn ->
+        dataSource.connection.use { conn ->
             conn.createStatement().use { stmt ->
                 stmt.executeQuery("SELECT * FROM piloto").use { rs ->
                     while (rs.next()) {
@@ -74,14 +76,14 @@ object GestorPilotoDAO {
                     }
                 }
             }
-        } ?: println("No se pudo establecer la conexión.")
+        }
         return lista
     }
 
     //Funcion que te devuelve el piloto filtrado por id
     fun consultarPilotoPorId(id: Int): Piloto? {
         var piloto: Piloto? = null
-        conectarBD()?.use { conn ->
+        dataSource.connection.use { conn ->
             conn.prepareStatement("SELECT * FROM piloto WHERE id_piloto = ?").use { pstmt ->
                 pstmt.setInt(1, id)
                 pstmt.executeQuery().use { rs ->
@@ -96,13 +98,13 @@ object GestorPilotoDAO {
                     }
                 }
             }
-        } ?: println("No se pudo establecer la conexión.")
+        }
         return piloto
     }
 
     //Funcion del insert que añade un nuevo piloto
     fun insertarPiloto(piloto: Piloto) {
-        conectarBD()?.use { conn ->
+        dataSource.connection.use { conn ->
             conn.prepareStatement(
                 "INSERT INTO piloto(nombre_piloto, escuderia, nacionalidad, puntos) VALUES (?, ?, ?, ?)"
             ).use { pstmt ->
@@ -113,7 +115,7 @@ object GestorPilotoDAO {
                 pstmt.executeUpdate()
                 println("Piloto '${piloto.nombre}' insertado con éxito.")
             }
-        } ?: println("No se pudo establecer la conexión.")
+        }
     }
 
     //Funcion que actualiza un piloto existente
@@ -122,7 +124,7 @@ object GestorPilotoDAO {
             println("No se puede actualizar un piloto sin id.")
             return
         }
-        conectarBD()?.use { conn ->
+        dataSource.connection.use { conn ->
             conn.prepareStatement(
                 "UPDATE piloto SET nombre_piloto = ?, escuderia = ?, nacionalidad = ?, puntos = ? WHERE id_piloto = ?"
             ).use { pstmt ->
@@ -138,13 +140,13 @@ object GestorPilotoDAO {
                     println("No se encontró ningún piloto con id=${piloto.id_piloto}.")
                 }
             }
-        } ?: println("No se pudo establecer la conexión.")
+        }
     }
 
     //funcion que comprueba si el piloto tiene participaciones
     fun contarParticipacionesPiloto(idPiloto: Int): Int {
         var total = 0
-        conectarBD()?.use { conn ->
+        dataSource.connection.use { conn ->
             conn.prepareStatement("SELECT COUNT(*) FROM participacion WHERE id_piloto = ?").use { pstmt ->
                 pstmt.setInt(1, idPiloto)
                 pstmt.executeQuery().use { rs ->
@@ -153,13 +155,13 @@ object GestorPilotoDAO {
                     }
                 }
             }
-        } ?: println("No se pudo establecer la conexión.")
+        }
         return total
     }
 
     //funcion que elimina el piloto
     fun eliminarPiloto(id: Int) {
-        conectarBD()?.use { conn ->
+        dataSource.connection.use { conn ->
             conn.autoCommit = false
             try {
                 //Borrar registros de la tabla de participaciones
@@ -189,13 +191,13 @@ object GestorPilotoDAO {
             } finally {
                 conn.autoCommit = true
             }
-        } ?: println("No se pudo establecer la conexión.")
+        }
     }
 
     //Consulta de la funcion que devuelve la media de puntos
     fun llamar_fn_calcular_media_puntos(): Double {
         var media = 0.0
-        conectarBD()?.use { conn ->
+        dataSource.connection.use { conn ->
             val sql = "{? = CALL fn_calcular_media_puntos()}"
             conn.prepareCall(sql).use { call ->
                 call.registerOutParameter(1, Types.DECIMAL)
@@ -208,7 +210,7 @@ object GestorPilotoDAO {
 
     //Consulta de la funcion de los pilotos en la escuderia
     fun llamar_sp_consultar_pilotos_escuderia(escuderia: String) {
-        conectarBD()?.use { conn ->
+        dataSource.connection.use { conn ->
             val sql = "{CALL sp_consultar_pilotos_escuderia(?)}"
             conn.prepareCall(sql).use { call ->
                 call.setString(1, escuderia)
@@ -234,7 +236,7 @@ object GestorPilotoDAO {
 
     //Modifica la información de los puntos con un update
     fun llamar_sp_cambiar_puntos_piloto(id: Int, nuevosPuntos: Int) {
-        conectarBD()?.use { conn ->
+        dataSource.connection.use { conn ->
             val sql = "{CALL sp_cambiar_puntos_piloto(?, ?)}"
             conn.prepareCall(sql).use { call ->
                 call.setInt(1, id)
