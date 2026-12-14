@@ -44,7 +44,8 @@ class TallerController(
 
     @GetMapping("/taller/nuevo")
     fun nuevaTaller(model: Model): String {
-        val tallerVacia = Taller(tallerService.listar().last().id_taller + 1, "", "", "", 0.0, rutaStatic)
+        val nuevoId = (tallerService.listar().maxOfOrNull { it.id_taller } ?: 0) + 1
+        val tallerVacia = Taller(nuevoId, "", "", "", 0.0, rutaStatic)
         model.addAttribute("taller", tallerVacia)
         model.addAttribute("titulo", "Nueva Taller")
         return "talleres/formTaller"

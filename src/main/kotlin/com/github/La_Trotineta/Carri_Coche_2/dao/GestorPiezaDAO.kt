@@ -2,6 +2,8 @@ package com.github.La_Trotineta.Carri_Coche_2.dao
 
 import com.github.La_Trotineta.Carri_Coche_2.gestor.GestorCSV
 import com.github.La_Trotineta.Carri_Coche_2.model.Pieza
+import com.github.La_Trotineta.Carri_Coche_2.model.Taller
+import jakarta.annotation.Resource
 import org.springframework.stereotype.Repository
 import java.nio.file.Path
 import java.sql.Connection
@@ -9,24 +11,20 @@ import javax.sql.DataSource
 
 @Repository
 class GestorPiezaDAO(private val dataSource: DataSource) {
-    fun importarCSV() {
-        val lista = GestorCSV(Path.of("datos/piezas.csv")).leerCSV<Pieza>()
-        dataSource.connection.use { conn ->
-            lista.forEach { pieza ->
-                conn.prepareStatement("INSERT INTO pieza (nombre, fabricante, stock, precio) VALUES (?,?,?,?)")
-                    .use { stmt ->
-                        stmt.setString(1, pieza.nombre)
-                        stmt.setString(2, pieza.fabricante)
-                        stmt.setInt(3, pieza.stock)
-                        stmt.setDouble(4, pieza.precio)
-                        stmt.executeUpdate()
-                    }
+    fun importarCSV(rutaCSV: Path) {
+        val lista = GestorCSV(rutaCSV).leerCSV<Pieza>()
+        lista.forEach { pieza ->
+            if (consultarPiezaPorId(pieza.id_pieza) != null) {
+                actualizarPieza(pieza)
+            } else {
+                insertarPieza(pieza)
             }
         }
-        println("CSV importado con exito")
     }
 
     fun listarPiezas(): List<Pieza> {
+
+
         val lista = mutableListOf<Pieza>()
         dataSource.connection.use { conn ->
             conn.createStatement().use { stmt ->
@@ -136,14 +134,14 @@ class GestorPiezaDAO(private val dataSource: DataSource) {
                 }
             }
 
-            eliminarPiezaTallerPorPieza(conn, id)
+            eliminarPiezaTallerPorPieza(id)
         }
     }
 
-    fun eliminarPiezaTallerPorPieza(conn: Connection, idPieza: Int) {
+    fun eliminarPiezaTallerPorPieza(idPieza: Int) {
         var idPiezaRS: Int? = null
 
-        conn.prepareStatement("SELECT id_pieza FROM taller_pieza WHERE id_pieza = ?").use { stmt ->
+        dataSource.connection.prepareStatement("SELECT id_pieza FROM taller_pieza WHERE id_pieza = ?").use { stmt ->
             stmt.setInt(1, idPieza)
             stmt.executeQuery().use { rs ->
                 if (rs.next()) {
@@ -153,7 +151,7 @@ class GestorPiezaDAO(private val dataSource: DataSource) {
         }
 
         if (idPiezaRS != null) {
-            conn.prepareStatement("DELETE FROM taller_pieza WHERE id_pieza = ?").use { stmt ->
+            dataSource.connection.prepareStatement("DELETE FROM taller_pieza WHERE id_pieza = ?").use { stmt ->
                 stmt.setInt(1, idPieza)
                 stmt.executeUpdate()
             }
