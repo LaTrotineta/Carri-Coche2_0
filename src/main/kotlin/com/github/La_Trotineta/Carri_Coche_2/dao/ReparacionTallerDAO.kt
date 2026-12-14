@@ -5,9 +5,12 @@ import java.sql.SQLException
 import javax.sql.DataSource
 
 /**
- * Resultado de la consulta: nombre del taller, total de reparaciones
- * y la lista de descripciones de las reparaciones realizadas.
- */
+ *
+ * @author Antonio de la torre Gimenez
+ * Entidad: Mecanicos
+ *
+ * */
+
 data class ResumenTaller(
     val nombreTaller: String,
     val totalReparaciones: Int,
