@@ -1,5 +1,6 @@
 package com.github.La_Trotineta.Carri_Coche_2.repository
 
+import com.github.La_Trotineta.Carri_Coche_2.dao.ReparacionesDAO
 import com.github.La_Trotineta.Carri_Coche_2.model.Reparacion
 import com.github.La_Trotineta.Carri_Coche_2.gestor.GestorCSV
 import org.springframework.beans.factory.annotation.Value
@@ -16,7 +17,8 @@ import java.nio.file.Path
 
 @Repository
 class ReparacionRepository(
-    @Value("classpath:data/reparaciones.csv") archivo: Resource
+    @Value("classpath:data/reparaciones.csv") archivo: Resource,
+    private val gestorReparacionesDAO: ReparacionesDAO
 ) {
     private val gestor: GestorCSV = GestorCSV(Path.of(archivo.uri))
     private val reparaciones = gestor.leerCSV<Reparacion>() as MutableList<Reparacion>
@@ -32,12 +34,12 @@ class ReparacionRepository(
         } else {
             reparaciones.add(reparacion.copy(id_reparacion = reparacion.id_reparacion))
         }
-        gestor.escribirCSV<Reparacion>(reparaciones)
+        gestorReparacionesDAO.insertarReparacion(reparacion)
     }
 
     fun borrarPorId(id_reparacion: Int) {
+        gestorReparacionesDAO.eliminarReparacion(id_reparacion)
         reparaciones.removeAll { it.id_reparacion == id_reparacion }
-        gestor.escribirCSV<Reparacion>(reparaciones)
     }
 
 }

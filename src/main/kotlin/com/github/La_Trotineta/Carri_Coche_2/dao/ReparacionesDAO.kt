@@ -131,95 +131,34 @@ class ReparacionesDAO(private val dataSource: DataSource) {
         }
     }
 
-    fun modificarReparacion() {
-        var idReparacion = 0
-        var idValido = false
-
-        do {
-            println("Introduce el ID de la reparación a modificar:")
-            val bandera = readln().toIntOrNull()
-            if (bandera == null) {
-                println("Error, ID no válido.")
-            } else {
-                idReparacion = bandera
-                idValido = true
-            }
-        } while (!idValido)
-
-        var costeActual = 0.0
+    fun eliminarReparacion(idReparacion: Int) {
         dataSource.connection.use { conn ->
-            conn.prepareStatement("SELECT matricula, coste_total FROM reparaciones WHERE id_reparacion = ?")
-                .use { stmt ->
-                    stmt.setInt(1, idReparacion)
-                    stmt.executeQuery().use { rs ->
-                        if (!rs.next()) {
-                            println("No se encontró la reparación.")
-                            return
-                        }
-                        println("Reparación encontrada -> Matrícula: ${rs.getString("matricula")}")
-                        costeActual = Math.round(rs.getDouble("coste_total") * 100) / 100.0
-                    }
-                }
-        }
-
-        println("Nueva matrícula: ")
-        val matricula = readln()
-
-        println("Nueva descripción: ")
-        val descripcion = readln()
-
-        println("Nueva fecha de entrada (YYYY-MM-DD): ")
-        val fecha = readln()
-
-        println("Nuevo estado (PENDIENTE / EN PROCESO / FINALIZADA): ")
-        val estado = readln().uppercase()
-
-        val reparacionModificada = Reparacion(idReparacion, matricula, descripcion, fecha, estado, costeActual)
-        actualizarReparacion(reparacionModificada)
-    }
-
-    fun eliminarReparacion() {
-        var idReparacion: Int?
-        do {
-            println("Introduce el ID de la reparación a eliminar:")
-            idReparacion = readln().toIntOrNull()
-        } while (idReparacion == null)
-
-        dataSource.connection.use { conn ->
-            conn.prepareStatement("SELECT matricula, descripcion FROM reparaciones WHERE id_reparacion = ?").use { stmt ->
-                stmt.setInt(1, idReparacion)
-                stmt.executeQuery().use { rs ->
-                    if (!rs.next()) {
-                        println("No se encontró la reparación.")
-                        return
-                    }
-                    println("Reparación encontrada: ${rs.getString("matricula")} - ${rs.getString("descripcion")}")
-                }
-            }
-            val tieneRelaciones = conn.prepareStatement("SELECT 1 FROM reparar WHERE id_reparacion = ?").use { stmt ->
-                stmt.setInt(1, idReparacion)
-                stmt.executeQuery().use { it.next() }
-            }
-
-            if (tieneRelaciones) {
-                println("AVISO: Esta reparación tiene registros en la tabla 'reparar' que también se borrarán.")
-            }
-
-            println("¿Seguro que quieres eliminarlo? (S/N):")
-            if (readln().trim().uppercase() == "S") {
-                if (tieneRelaciones) {
-                    conn.prepareStatement("DELETE FROM reparar WHERE id_reparacion = ?").use {
-                        it.setInt(1, idReparacion)
-                        it.executeUpdate()
-                    }
-                }
-                conn.prepareStatement("DELETE FROM reparaciones WHERE id_reparacion = ?").use {
+            // Transacción: o se borra todo o no se borra nada
+            conn.autoCommit = false
+            try {
+                val relaciones = conn.prepareStatement("DELETE FROM reparar WHERE id_reparacion = ?").use {
                     it.setInt(1, idReparacion)
                     it.executeUpdate()
                 }
-                println("Reparación eliminada correctamente.")
-            } else {
-                println("Operación cancelada.")
+                val filas = conn.prepareStatement("DELETE FROM reparaciones WHERE id_reparacion = ?").use {
+                    it.setInt(1, idReparacion)
+                    it.executeUpdate()
+                }
+                conn.commit()
+
+                if (filas > 0) {
+                    println("Reparación con id=$idReparacion eliminada correctamente.")
+                    if (relaciones > 0) {
+                        println("También se borraron $relaciones registros de la tabla 'reparar'.")
+                    }
+                } else {
+                    println("No se encontró ninguna reparación con id=$idReparacion.")
+                }
+            } catch (e: Exception) {
+                conn.rollback()
+                throw e
+            } finally {
+                conn.autoCommit = true
             }
         }
     }
