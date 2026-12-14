@@ -16,6 +16,12 @@
     <h2 class="detail-title">DETALLE DEL PILOTO</h2>
     <p class="detail-subtitle">Especificaciones técnicas del sistema de La Tritoneta.</p>
 
+    <div class="info-group" style="text-align: center; margin-bottom: 20px;">
+        <img alt="Imagen del Taller"
+             style="max-width: 100%; max-height: 250px; border-radius: 8px; object-fit: cover;"
+             th:src="*{rutaImagen != null and #arrays.length(rutaImagen) > 0} ? @{/taller/imagen/{id}(id=*{id_taller})} : @{/img/taller.jpeg}"/>
+    </div>
+
     <div class="info-group">
         <span class="info-label"><i class="fas fa-id-card"></i> ID</span>
         <div class="info-value" th:text="*{id_taller}"/>
