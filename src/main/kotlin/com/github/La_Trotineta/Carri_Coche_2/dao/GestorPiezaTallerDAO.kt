@@ -53,21 +53,21 @@ class GestorPiezaTallerDAO (private val dataSource: DataSource, private val gest
         var cantidad = 0;
         conn.prepareStatement("""
             SELECT p.*, p.nombre, pt.cantidad FROM pieza p INNER JOIN pieza_taller pt ON pt.id_pieza = p.id_pieza
-            INNER JOIN taller t ON pt.id_taller = t.id_taller WHERE pt.id_taller = t.?
+             WHERE pt.id_taller = ?
                 """).use { stmt ->
             stmt.setInt(1, idTaller)
             stmt.executeQuery().use { rs ->
                 while (rs.next()) {
                     val pieza = Pieza(
-                        rs.getInt("p.id_pieza"),
-                        rs.getString("p.nombre"),
-                        rs.getString("p.fabricante"),
-                        rs.getInt("p.stock"),
-                        rs.getDouble("p.price"),
-                        rs.getString("p.image")
+                        rs.getInt("id_pieza"),
+                        rs.getString("nombre"),
+                        rs.getString("fabricante"),
+                        rs.getInt("stock"),
+                        rs.getDouble("price"),
+                        rs.getString("image")
                         )
-
-                    cantidad = rs.getInt("pt.cantidad")
+                    listaPiezas.add(pieza)
+                    cantidad = rs.getInt("cantidad")
                 }
             }
         }
