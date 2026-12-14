@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta content="width=device-width, initial-scale=1.0" name="viewport">
-    <title>La Tritoneta - Detalle del Vehículo</title>
+    <title>La Tritoneta - Detalle del Circuito</title>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <link href="/style/detalles/detalleCoche.css" rel="stylesheet">
 </head>
@@ -12,34 +12,41 @@
 <header class="header-nav">
     <a class="logo" href="/">LA <span class="red-text">TRITONETA</span></a>
 </header>
+
 <main class="detail-card" th:object="${circuito}">
     <h2 class="detail-title">DETALLE DEL CIRCUITO</h2>
     <p class="detail-subtitle">Especificaciones técnicas del sistema de La Tritoneta.</p>
 
+    <div class="info-group" style="text-align: center; margin-bottom: 20px;">
+        <img alt="Imagen del Circuito"
+             style="max-width: 100%; max-height: 250px; border-radius: 8px; object-fit: cover;"
+             th:src="*{rutaImagen != null and #arrays.length(rutaImagen) > 0} ? @{/circuito/imagen/{id}(id=*{id_circuito})} : @{/img/circuito.jpeg}"/>
+    </div>
+
     <div class="info-group">
         <span class="info-label"><i class="fas fa-id-card"></i> ID</span>
-        <div class="info-value" th:text="${id_circuito}"/>
+        <div class="info-value" th:text="*{id_circuito}"></div>
     </div>
 
     <div class="info-row">
         <div class="info-group">
-            <span class="info-label"><i class="fas fa-industry"></i> Nombre</span>
-            <div class="info-value" th:text="*{nombre}"/>
+            <span class="info-label"><i class="fas fa-road"></i> Nombre</span>
+            <div class="info-value" th:text="*{nombre}"></div>
         </div>
         <div class="info-group">
-            <span class="info-label"><i class="fas fa-car-side"></i> Pais</span>
-            <div class="info-value" th:text="*{pais}"/>
+            <span class="info-label"><i class="fas fa-globe-europe"></i> País</span>
+            <div class="info-value" th:text="*{pais}"></div>
         </div>
     </div>
 
     <div class="info-row">
         <div class="info-group">
-            <span class="info-label"><i class="fas fa-bolt"></i> Curvas</span>
-            <div class="info-value" th:text="*{curvas}"/>
+            <span class="info-label"><i class="fas fa-bezier-curve"></i> Curvas</span>
+            <div class="info-value" th:text="*{curvas}"></div>
         </div>
         <div class="info-group">
-            <span class="info-label"><i class="fas fa-gas-pump"></i> Longitud</span>
-            <div class="info-value" th:text="*{longitud}"/>
+            <span class="info-label"><i class="fas fa-ruler-horizontal"></i> Longitud</span>
+            <div class="info-value" th:text="*{longitud}"></div>
         </div>
     </div>
 
@@ -48,8 +55,8 @@
 
         <a class="btn btn-red"
            onclick="return confirm('¿Estás seguro de que deseas borrar este circuito?\nEsta acción no se puede deshacer.');"
-           th:href="'/circuito/borrar/' + ${circuito.id_circuito}"><i class="fas fa-trash"></i> Borrar</a>
-        <a class="btn btn-red" th:href="'/circuito/editar/' + ${circuito.id_circuito}"><i class="fas fa-save"></i>Editar</a>
+           th:href="@{/circuito/borrar/{id}(id=*{id_circuito})}"><i class="fas fa-trash"></i> Borrar</a>
+        <a class="btn btn-red" th:href="@{/circuito/editar/{id}(id=*{id_circuito})}"><i class="fas fa-edit"></i> Editar</a>
     </div>
 </main>
 </body>

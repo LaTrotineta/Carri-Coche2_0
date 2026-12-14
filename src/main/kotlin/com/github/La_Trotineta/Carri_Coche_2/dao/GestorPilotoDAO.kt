@@ -70,7 +70,8 @@ class GestorPilotoDAO(private val dataSource: DataSource) {
                                 nombre = rs.getString("nombre"),
                                 escuderia = rs.getString("escuderia"),
                                 nacionalidad = rs.getString("nacionalidad"),
-                                puntos = rs.getInt("puntos")
+                                puntos = rs.getInt("puntos"),
+                                rutaImagen = rs.getBytes("imagen")
                             )
                         )
                     }
@@ -92,7 +93,8 @@ class GestorPilotoDAO(private val dataSource: DataSource) {
                             nombre = rs.getString("nombre"),
                             escuderia = rs.getString("escuderia"),
                             nacionalidad = rs.getString("nacionalidad"),
-                            puntos = rs.getInt("puntos")
+                            puntos = rs.getInt("puntos"),
+                            rutaImagen = rs.getBytes("imagen")
                         )
                     }
                 }
@@ -104,12 +106,17 @@ class GestorPilotoDAO(private val dataSource: DataSource) {
     fun insertarPiloto(piloto: Piloto) {
         dataSource.connection.use { conn ->
             conn.prepareStatement(
-                "INSERT INTO piloto(nombre, escuderia, nacionalidad, puntos) VALUES (?, ?, ?, ?)"
+                "INSERT INTO piloto(nombre, escuderia, nacionalidad, puntos, imagen) VALUES (?, ?, ?, ?, ?)"
             ).use { pstmt ->
                 pstmt.setString(1, piloto.nombre)
                 pstmt.setString(2, piloto.escuderia)
                 pstmt.setString(3, piloto.nacionalidad)
                 pstmt.setInt(4, piloto.puntos)
+                if (piloto.rutaImagen != null) {
+                    pstmt.setBytes(5, piloto.rutaImagen)
+                } else {
+                    pstmt.setNull(5, Types.BLOB)
+                }
                 pstmt.executeUpdate()
                 println("Piloto '${piloto.nombre}' insertado con éxito.")
             }
@@ -123,13 +130,18 @@ class GestorPilotoDAO(private val dataSource: DataSource) {
         }
         dataSource.connection.use { conn ->
             conn.prepareStatement(
-                "UPDATE piloto SET nombre = ?, escuderia = ?, nacionalidad = ?, puntos = ? WHERE id_piloto = ?"
+                "UPDATE piloto SET nombre = ?, escuderia = ?, nacionalidad = ?, puntos = ?, imagen = ? WHERE id_piloto = ?"
             ).use { pstmt ->
                 pstmt.setString(1, piloto.nombre)
                 pstmt.setString(2, piloto.escuderia)
                 pstmt.setString(3, piloto.nacionalidad)
                 pstmt.setInt(4, piloto.puntos)
-                pstmt.setInt(5, piloto.id_piloto)
+                if (piloto.rutaImagen != null) {
+                    pstmt.setBytes(5, piloto.rutaImagen)
+                } else {
+                    pstmt.setNull(5, Types.BLOB)
+                }
+                pstmt.setInt(6, piloto.id_piloto)
                 val filas = pstmt.executeUpdate()
                 if (filas > 0) {
                     println("Piloto con id=${piloto.id_piloto} actualizado con éxito.")
@@ -215,7 +227,8 @@ class GestorPilotoDAO(private val dataSource: DataSource) {
                                 nombre = rs.getString("nombre"),
                                 escuderia = rs.getString("escuderia"),
                                 nacionalidad = rs.getString("nacionalidad"),
-                                puntos = rs.getInt("puntos")
+                                puntos = rs.getInt("puntos"),
+                                rutaImagen = rs.getBytes("imagen")
                             )
                         )
                     }

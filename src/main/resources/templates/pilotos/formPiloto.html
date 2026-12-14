@@ -50,8 +50,6 @@
         </div>
     </div>
 
-    <input th:field="*{rutaImagen}" type="hidden"/>
-
     <div class="info-group">
         <label class="info-label" for="archivoAdjunto"><i class="fas fa-image"></i> Archivo adjunto</label>
         <input accept="image/*" id="archivoAdjunto" name="archivoAdjunto" type="file"/>
@@ -60,7 +58,7 @@
     <div class="card-actions">
         <a class="btn btn-outline" href="/pilotos" th:if="${titulo == 'Nuevo Piloto'}"><i
                 class="fas fa-arrow-left"></i> Volver</a>
-        <a class="btn btn-outline" th:href="'/piloto/' + ${piloto.id_piloto}"
+        <a class="btn btn-outline" th:href="@{/piloto/{id}(id=*{id_piloto})}"
            th:unless="${titulo == 'Nuevo Piloto'}"><i class="fas fa-arrow-left"></i> Volver</a>
         <button class="btn btn-red" type="submit"><i class="fas fa-save"></i> Guardar</button>
     </div>
