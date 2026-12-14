@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta content="width=device-width, initial-scale=1.0" name="viewport">
+    <title>La Tritoneta - Detalle del Circuito</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="/style/detalles/detalleCoche.css" rel="stylesheet">
+</head>
+<body>
+
+<header class="header-nav">
+    <a class="logo" href="/">LA <span class="red-text">TRITONETA</span></a>
+</header>
+
+<main class="detail-card" th:object="${escuderia}">
+    <h2 class="detail-title">DETALLE DEL ESCUDERIA</h2>
+    <p class="detail-subtitle">Especificaciones técnicas del sistema de La Tritoneta.</p>
+
+    <div class="info-group" style="text-align: center; margin-bottom: 20px;">
+        <img alt="Imagen del Escuderia"
+             style="max-width: 100%; max-height: 250px; border-radius: 8px; object-fit: cover;"
+             th:src="*{rutaImagen != null and #arrays.length(rutaImagen) > 0} ? @{/circuito/imagen/{id}(id=*{idEscuderia})} : @{/img/coches.jpg}"/>
+    </div>
+
+    <div class="info-group">
+        <span class="info-label"><i class="fas fa-id-card"></i> ID</span>
+        <div class="info-value" th:text="*{idEscuderia}"></div>
+    </div>
+
+    <div class="info-row">
+        <div class="info-group">
+            <span class="info-label"><i class="fas fa-road"></i> Nombre</span>
+            <div class="info-value" th:text="*{nombre}"></div>
+        </div>
+        <div class="info-group">
+            <span class="info-label"><i class="fas fa-globe-europe"></i> País</span>
+            <div class="info-value" th:text="*{pais}"></div>
+        </div>
+    </div>
+
+    <div class="info-row">
+        <div class="info-group">
+            <span class="info-label"><i class="fas fa-bezier-curve"></i> Año de Fundacion</span>
+            <div class="info-value" th:text="*{anioFundacion}"></div>
+        </div>
+        <div class="info-group">
+            <span class="info-label"><i class="fas fa-ruler-horizontal"></i> Presupuesto</span>
+            <div class="info-value" th:text="*{presupuesto}"></div>
+        </div>
+    </div>
+
+    <div class="card-actions">
+        <a class="btn btn-outline" href="/escuderias"><i class="fas fa-arrow-left"></i> Volver</a>
+
+        <a class="btn btn-red"
+           onclick="return confirm('¿Estás seguro de que deseas borrar este circuito?\nEsta acción no se puede deshacer.');"
+           th:href="@{/escuderia/borrar/{id}(id=*{idEscuderia})}"><i class="fas fa-trash"></i> Borrar</a>
+        <a class="btn btn-red" th:href="@{/escuderia/editar/{id}(id=*{idEscuderia})}"><i class="fas fa-edit"></i> Editar</a>
+    </div>
+</main>
+</body>
+</html>

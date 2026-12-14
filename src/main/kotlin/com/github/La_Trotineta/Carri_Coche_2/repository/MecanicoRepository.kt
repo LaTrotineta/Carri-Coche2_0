@@ -17,28 +17,25 @@ import java.nio.file.Path
 
 @Repository
 class MecanicoRepository(
-    @Value("classpath:data/mecanicos.csv") archivo: Resource,
+//    @Value("classpath:data/mecanicos.csv") archivo: Resource,
     private val gestorMecanicoDAO: MecanicoDAO
 ) {
-    private val gestor: GestorCSV = GestorCSV(Path.of(archivo.uri))
-    private val mecanicos = gestor.leerCSV<Mecanico>() as MutableList<Mecanico>
+//    private val gestor: GestorCSV = GestorCSV(Path.of(archivo.uri))
+//    private val mecanicos = gestor.leerCSV<Mecanico>() as MutableList<Mecanico>
 
-    fun leerTodasMecanicos(): MutableList<Mecanico> = mecanicos
+    fun leerTodasMecanicos(): List<Mecanico> = gestorMecanicoDAO.listarMecanicos()
 
-    fun buscarPorID(id: Int): Mecanico? = mecanicos.find { it.id_mecanico == id }
+    fun buscarPorID(id: Int): Mecanico? = gestorMecanicoDAO.listarMecanicos().find { it.id_mecanico == id }
 
     fun guardarMecanico(mecanico: Mecanico) {
-        val index = mecanicos.indexOfFirst { it.id_mecanico == mecanico.id_mecanico }
-        if (index != -1) {
-            mecanicos[index] = mecanico
+        if (gestorMecanicoDAO.consultarMecanicoPorId(mecanico.id_mecanico) != null) {
+            gestorMecanicoDAO.actualizarMecanico(mecanico)
         } else {
-            mecanicos.add(mecanico.copy(id_mecanico = mecanico.id_mecanico))
+            gestorMecanicoDAO.insertarMecanico(mecanico)
         }
-        gestorMecanicoDAO.insertarMecanico(mecanico)
     }
 
     fun borrarPorId(id_mecanico: Int) {
         gestorMecanicoDAO.eliminarMecanico(id_mecanico)
-        mecanicos.removeAll { it.id_mecanico == id_mecanico }
     }
 }

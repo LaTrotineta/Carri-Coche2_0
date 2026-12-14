@@ -58,7 +58,8 @@ class GestorCSV(val path: Path, val delimiterCSV: Char = ';') {
                                 val pais = columnas[2].uppercase()
                                 val anioFundacion = columnas[3].toInt()
                                 val presupuesto = columnas[4].toDouble()
-                                Escuderia(idEscuderia, nombre, pais, anioFundacion, presupuesto)
+                                val rutaImagen = columnas[5].toByteArray()
+                                Escuderia(idEscuderia, nombre, pais, anioFundacion, presupuesto, rutaImagen)
                             } catch (ex: Exception) {
                                 null
                             }
@@ -157,7 +158,7 @@ class GestorCSV(val path: Path, val delimiterCSV: Char = ';') {
                                 val especialidad = columnas[2].uppercase()
                                 val experiencia = columnas[3].toInt()
                                 val tarifaHora = columnas[4].toDouble()
-                                val rutaImagen = "" //columnas[5]
+                                val rutaImagen = columnas[5].toByteArray()
                                 Mecanico(id_mecanico, nombre, especialidad, experiencia, tarifaHora, rutaImagen)
                             } catch (ex: Exception) {
                                 null

@@ -18,11 +18,7 @@ import org.springframework.web.multipart.MultipartFile
 @Controller
 class CocheController(
     private val cocheService: CocheService,
-    private val resourceLoader: ResourceLoader
 ) {
-
-    private val rutaStatic = "img/circuito.jpg"
-
     @GetMapping("/coches")
     fun listarCoches(@RequestParam(name = "marca", required = false) marca: String?, model: Model): String {
         val listaCoche = cocheService.listar()

@@ -17,7 +17,7 @@ class EscuderiaService(private val repository: EscuderiaRepository) {
 
     fun guardar(escuderia: Escuderia) = repository.guardarEscuderia(escuderia)
 
-    fun borrar(id: Int) {
-        repository.borrarPorId(id)
+    fun borrar(escuderia: Escuderia) {
+        repository.borrarPorId(escuderia)
     }
 }

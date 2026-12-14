@@ -35,15 +35,16 @@
 
     <main class="grid-container">
 
-        <a class="card new" th:href="@{/coche/nuevo}">
+        <a class="card new" th:href="@{/escuderia/nuevo}">
             <i class="fas fa-plus fa-3x"></i>
         </a>
 
         <a class="card" th:each="escuderia : ${escuderias}" th:href="'/escuderia/' + ${escuderia.idEscuderia}">
-            <!--            <div class="img">-->
-            <!--                <img alt="imagenCoche" th:src="${coche.rutaImagen != ''} ? @{${coche.rutaImagen}} : @{img/coches.jpg}">-->
-            <!--                <span class="badge-tag" th:text="${coche.marca}"></span>-->
-            <!--            </div>-->
+            <div class="img">
+                <img alt="imagenEscuderia"
+                     th:src="${escuderia.rutaImagen != null and escuderia.rutaImagen.length > 0} ? @{/escuderia/imagen/{m}(m=${escuderia.idEscuderia})} : @{/img/coches.jpg}">
+                <span class="badge-tag" th:text="${escuderia.pais}"></span>
+            </div>
             <div class="details">
                 <div class="main-text" th:text="${escuderia.idEscuderia}"></div>
                 <div class="secundary-text" th:text="${escuderia.nombre}"></div>

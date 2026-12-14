@@ -3,6 +3,8 @@ package com.github.La_Trotineta.Carri_Coche_2.controller
 import com.github.La_Trotineta.Carri_Coche_2.model.Mecanico
 import com.github.La_Trotineta.Carri_Coche_2.service.MecanicoServicio
 import org.springframework.core.io.ResourceLoader
+import org.springframework.http.MediaType
+import org.springframework.http.ResponseEntity
 import org.springframework.stereotype.Controller
 import org.springframework.ui.Model
 import org.springframework.web.bind.annotation.*
@@ -12,6 +14,7 @@ import java.io.IOException
 import java.nio.file.Files
 import java.nio.file.Paths
 import java.nio.file.StandardCopyOption
+import kotlin.collections.isNotEmpty
 
 
 /**
@@ -25,10 +28,6 @@ class MecanicoController(
     private val mecanicoServicio: MecanicoServicio,
     private val resourceLoader: ResourceLoader
 ) {
-
-    private val rutaStatic = "img/circuito.jpg"
-
-
     @GetMapping("/mecanicos")
     fun listarMecanicos(
         @RequestParam(name = "especialidad", required = false) especialidad: String?,
@@ -55,7 +54,7 @@ class MecanicoController(
 
     @GetMapping("/mecanico/nuevo")
     fun nuevoMecanico(model: Model): String {
-        val mecanicoVacio = Mecanico(mecanicoServicio.listar().last().id_mecanico + 1, "", "", 0, 0.0, rutaStatic)
+        val mecanicoVacio = Mecanico(mecanicoServicio.listar().last().id_mecanico + 1, "", "", 0, 0.0)
         model.addAttribute("mecanico", mecanicoVacio)
         model.addAttribute("titulo", "Nuevo Mecanico")
         return "mecanicos/formMecanico"
@@ -75,29 +74,22 @@ class MecanicoController(
         @ModelAttribute mecanico: Mecanico,
         @RequestParam("archivoAdjunto") file: MultipartFile?
     ): String {
-        if (file != null) {
-            try {
-                val uploadDir = resourceLoader.getResource("classpath:static/uploads/mecanicos/").file.absolutePath
-
-                val directory = File(uploadDir)
-                if (!directory.exists()) {
-                    directory.mkdirs()
-                }
-
-                val fileName = file.originalFilename
-
-                val destinationPath = Paths.get(uploadDir, fileName)
-                Files.copy(file.inputStream, destinationPath, StandardCopyOption.REPLACE_EXISTING)
-
-                mecanico.rutaImagen = "/uploads/$fileName"
-            } catch (e: IOException) {
-                mecanico.rutaImagen = ""
-            }
-        } else {
-            mecanico.rutaImagen = ""
-        }
+        mecanico.rutaImagen = file?.bytes
         mecanicoServicio.guardar(mecanico)
         return "redirect:/mecanicos"
+    }
+
+    @GetMapping("/mecanico/imagen/{id}")
+    @ResponseBody
+    fun verImagenMecanico(@PathVariable id: Int): ResponseEntity<ByteArray> {
+        val imagen = mecanicoServicio.buscar(id)?.rutaImagen
+        return if (imagen != null && imagen.isNotEmpty()) {
+            ResponseEntity.ok()
+                .contentType(MediaType.IMAGE_JPEG)
+                .body(imagen)
+        } else {
+            ResponseEntity.notFound().build()
+        }
     }
 
     // 6. PROCESAR BORRADO

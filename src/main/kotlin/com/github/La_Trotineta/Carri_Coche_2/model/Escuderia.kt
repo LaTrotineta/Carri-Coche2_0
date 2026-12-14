@@ -1,12 +1,12 @@
 package com.github.La_Trotineta.Carri_Coche_2.model
 
 data class Escuderia(
-    val idEscuderia: Int?,
+    val idEscuderia: Int,
     var nombre: String,
     var pais: String,
     var anioFundacion: Int,
     var presupuesto: Double,
-    var imagen: ByteArray? = null
+    var rutaImagen: ByteArray? = null
 ) {
     override fun toString(): String {
         return "- id='$idEscuderia' nombre='$nombre', pais='$pais', anioFundacion=$anioFundacion, presupuesto=$presupuesto"
@@ -23,7 +23,7 @@ data class Escuderia(
         if (presupuesto != other.presupuesto) return false
         if (nombre != other.nombre) return false
         if (pais != other.pais) return false
-        if (!imagen.contentEquals(other.imagen)) return false
+        if (!rutaImagen.contentEquals(other.rutaImagen)) return false
 
         return true
     }
@@ -34,7 +34,7 @@ data class Escuderia(
         result = 31 * result + presupuesto.hashCode()
         result = 31 * result + nombre.hashCode()
         result = 31 * result + pais.hashCode()
-        result = 31 * result + (imagen?.contentHashCode() ?: 0)
+        result = 31 * result + (rutaImagen?.contentHashCode() ?: 0)
         return result
     }
 }

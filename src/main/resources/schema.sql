@@ -4,7 +4,7 @@ CREATE TABLE IF NOT EXISTS escuderia (
                                          id_escuderia    INTEGER PRIMARY KEY AUTOINCREMENT,
                                          nombre          TEXT    NOT NULL UNIQUE,
                                          pais            TEXT    NOT NULL,
-                                         anio_fundacion  INTEGER NOT NULL CHECK (anio_fundacion > 1800),
+                                         anio_fundacion  INTEGER NOT NULL CHECK (anio_fundacion > 0),
     presupuesto     REAL    NOT NULL DEFAULT 0 CHECK (presupuesto >= 0),
     imagen BLOB
     );
@@ -29,10 +29,8 @@ CREATE TABLE IF NOT EXISTS circuito (
 
 CREATE TABLE IF NOT EXISTS coche (
                                      matricula    TEXT    NOT NULL PRIMARY KEY
-                                     CHECK (
-    -- 4 dígitos + 3 consonantes (sin vocales, Ñ ni Q). Ej: 1234BCD
-                                     matricula GLOB '[0-9][0-9][0-9][0-9][B-DF-HJ-NPR-TV-Z][B-DF-HJ-NPR-TV-Z][B-DF-HJ-NPR-TV-Z]'
-),
+--                                 CHECK (matricula GLOB '[0-9][0-9][0-9][0-9][B-DF-HJ-NPR-TV-Z][B-DF-HJ-NPR-TV-Z][B-DF-HJ-NPR-TV-Z]')
+    ,
     modelo       TEXT    NOT NULL,
     marca        TEXT    NOT NULL,
     potencia     INTEGER NOT NULL CHECK (potencia > 0),
