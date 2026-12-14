@@ -171,12 +171,12 @@ CREATE TABLE IF NOT EXISTS coche_escuderia (
 -- Santiago: Coche <-> Pilotos
 CREATE TABLE IF NOT EXISTS coche_pilotos (
                                             matricula  TEXT NOT NULL,
-                                            id_pieza   INTEGER NOT NULL,
+                                            id_piloto   INTEGER NOT NULL,
                                             cantidad INTEGER NOT NULL,
-                                            PRIMARY KEY (matricula, id_pieza),
+                                            PRIMARY KEY (matricula, id_piloto),
                                             FOREIGN KEY (matricula) REFERENCES coche (matricula)
                                                 ON UPDATE CASCADE ON DELETE CASCADE,
-                                            FOREIGN KEY (id_pieza) REFERENCES pieza (id_pieza)
+                                            FOREIGN KEY (id_piloto) REFERENCES piloto (id_piloto)
                                                 ON UPDATE CASCADE ON DELETE CASCADE
 );
 
