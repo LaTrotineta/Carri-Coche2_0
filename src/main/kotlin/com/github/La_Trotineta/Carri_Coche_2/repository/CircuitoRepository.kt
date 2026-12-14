@@ -1,8 +1,8 @@
 package com.github.La_Trotineta.Carri_Coche_2.repository
 
+import com.github.La_Trotineta.Carri_Coche_2.dao.GestorCircuitoDAO
 import com.github.La_Trotineta.Carri_Coche_2.model.Circuito
 import com.github.La_Trotineta.Carri_Coche_2.gestor.GestorCSV
-import gestor.GestorCircuitoDAO
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.core.io.Resource
 import org.springframework.stereotype.Repository
@@ -14,7 +14,8 @@ import java.nio.file.Path
  */
 @Repository
 class CircuitoRepository(
-    @Value("classpath:data/circuitos.csv") archivo: Resource
+    @Value("classpath:data/circuitos.csv") archivo: Resource,
+    private val gestorCircuitoDao: GestorCircuitoDAO
 ) {
     private val gestor: GestorCSV = GestorCSV(Path.of(archivo.uri))
     private val circuitos = gestor.leerCSV<Circuito>() as MutableList<Circuito>
@@ -30,11 +31,11 @@ class CircuitoRepository(
         } else {
             circuitos.add(circuito.copy(id_circuito = circuito.id_circuito))
         }
-        GestorCircuitoDAO.insertarCircuito(circuito)
+        gestorCircuitoDao.insertarCircuito(circuito)
     }
 
     fun borrarPorId(id_circuito: Int) {
         circuitos.removeAll { it.id_circuito == id_circuito }
-        GestorCircuitoDAO.eliminarCircuito(id_circuito)
+        gestorCircuitoDao.eliminarCircuito(id_circuito)
     }
 }

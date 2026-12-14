@@ -1,16 +1,19 @@
-package gestor
+package com.github.La_Trotineta.Carri_Coche_2.dao
 
-import com.github.La_Trotineta.Carri_Coche_2.conexion.conectarBD
 import com.github.La_Trotineta.Carri_Coche_2.gestor.GestorCSV
 import com.github.La_Trotineta.Carri_Coche_2.model.Circuito
+import org.springframework.stereotype.Repository
 import java.nio.file.Path
 import java.sql.SQLException
 import java.sql.Types
+import javax.sql.DataSource
+
 /**
  * @author Alexander Juan Drago
  * Entidad:Circuitos,Piloto
  */
-object GestorCircuitoDAO {
+@Repository
+class GestorCircuitoDAO(private val dataSource: DataSource) {
 
     fun importarDeCSV(rutaCSV: Path) {
         val circuitos = GestorCSV(rutaCSV).leerCSV<Circuito>()
@@ -29,7 +32,7 @@ object GestorCircuitoDAO {
                 longitud = VALUES(longitud)
         """.trimIndent()
 
-        conectarBD()?.use { conn ->
+        dataSource.connection.use { conn ->
             conn.autoCommit = false
             try {
                 conn.prepareStatement(sql).use { pstmt ->
@@ -55,13 +58,13 @@ object GestorCircuitoDAO {
             } finally {
                 conn.autoCommit = true
             }
-        } ?: println("No se pudo establecer la conexión.")
+        }
     }
 
     //funcion que te devuelve todos los circuitos
     fun listarCircuitos(): List<Circuito> {
         val lista = mutableListOf<Circuito>()
-        conectarBD()?.use { conn ->
+        dataSource.connection.use { conn ->
             conn.createStatement().use { stmt ->
                 stmt.executeQuery("SELECT * FROM circuitos").use { rs ->
                     while (rs.next()) {
@@ -77,14 +80,14 @@ object GestorCircuitoDAO {
                     }
                 }
             }
-        } ?: println("No se pudo establecer la conexión.")
+        }
         return lista
     }
 
     //Funcion que te devuelve el circuito filtrado por id
     fun consultarCircuitoPorId(id: Int): Circuito? {
         var circuito: Circuito? = null
-        conectarBD()?.use { conn ->
+        dataSource.connection.use { conn ->
             conn.prepareStatement("SELECT * FROM circuitos WHERE id_circuito = ?").use { pstmt ->
                 pstmt.setInt(1, id)
                 pstmt.executeQuery().use { rs ->
@@ -99,13 +102,13 @@ object GestorCircuitoDAO {
                     }
                 }
             }
-        } ?: println("No se pudo establecer la conexión.")
+        }
         return circuito
     }
 
     //Funcion del insert que añade un nuevo circuito
     fun insertarCircuito(circuito: Circuito) {
-        conectarBD()?.use { conn ->
+        dataSource.connection.use { conn ->
             conn.prepareStatement(
                 "INSERT INTO circuitos(nombre_circuito, pais, curvas, longitud) VALUES (?, ?, ?, ?)"
             ).use { pstmt ->
@@ -116,7 +119,7 @@ object GestorCircuitoDAO {
                 pstmt.executeUpdate()
                 println("Circuito '${circuito.nombre}' insertado con éxito.")
             }
-        } ?: println("No se pudo establecer la conexión.")
+        }
     }
 
     //Funcion que actualiza un circuito existente
@@ -125,7 +128,7 @@ object GestorCircuitoDAO {
             println("No se puede actualizar un circuito sin id.")
             return
         }
-        conectarBD()?.use { conn ->
+        dataSource.connection.use { conn ->
             conn.prepareStatement(
                 "UPDATE circuitos SET nombre_circuito = ?, pais = ?, curvas = ?, longitud = ? WHERE id_circuito = ?"
             ).use { pstmt ->
@@ -141,13 +144,13 @@ object GestorCircuitoDAO {
                     println("No se encontró ningún circuito con id=${circuito.id_circuito}.")
                 }
             }
-        } ?: println("No se pudo establecer la conexión.")
+        }
     }
 
     //funcion que comprueba si el circuito tiene participaciones
     fun contarParticipacionesCircuito(idCircuito: Int): Int {
         var total = 0
-        conectarBD()?.use { conn ->
+        dataSource.connection.use { conn ->
             conn.prepareStatement("SELECT COUNT(*) FROM participacion WHERE id_circuito = ?").use { pstmt ->
                 pstmt.setInt(1, idCircuito)
                 pstmt.executeQuery().use { rs ->
@@ -156,13 +159,13 @@ object GestorCircuitoDAO {
                     }
                 }
             }
-        } ?: println("No se pudo establecer la conexión.")
+        }
         return total
     }
 
     //funcion que elimina el circuito
     fun eliminarCircuito(id: Int) {
-        conectarBD()?.use { conn ->
+        dataSource.connection.use { conn ->
             conn.autoCommit = false
             try {
                 //Borrar registros de la tabla de participaciones
@@ -191,6 +194,6 @@ object GestorCircuitoDAO {
             } finally {
                 conn.autoCommit = true
             }
-        } ?: println("No se pudo establecer la conexión.")
+        }
     }
 }

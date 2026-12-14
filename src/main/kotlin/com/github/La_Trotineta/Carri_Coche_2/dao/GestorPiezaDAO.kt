@@ -1,16 +1,17 @@
 package com.github.La_Trotineta.Carri_Coche_2.dao
 
-import com.github.La_Trotineta.Carri_Coche_2.conexion.conectarBD
 import com.github.La_Trotineta.Carri_Coche_2.gestor.GestorCSV
 import com.github.La_Trotineta.Carri_Coche_2.model.Pieza
+import org.springframework.stereotype.Repository
 import java.nio.file.Path
 import java.sql.Connection
-import kotlin.use
+import javax.sql.DataSource
 
-object GestorPiezaDAO {
+@Repository
+class GestorPiezaDAO(private val dataSource: DataSource) {
     fun importarCSV() {
         val lista = GestorCSV(Path.of("datos/piezas.csv")).leerCSV<Pieza>();
-        conectarBD()?.use { conn ->
+        dataSource.connection.use { conn ->
             lista.forEach { pieza ->
                 conn.prepareStatement("INSERT INTO piezas (nombre, fabricante, stock, precio) VALUES (?,?,?,?)")
                     .use { stmt ->
@@ -21,12 +22,12 @@ object GestorPiezaDAO {
                         stmt.executeUpdate();
                     }
             }
-        }?: println("No se pudo establecer la conexión.")
+        }
         println("CSV importado con exito")
     }
     fun listarPiezas(): List<Pieza> {
         val lista = mutableListOf<Pieza>()
-        conectarBD()?.use { conn ->
+        dataSource.connection.use { conn ->
             conn.createStatement().use { stmt ->
                 stmt.executeQuery("SELECT * FROM piezas").use { rs ->
                     while (rs.next()) {
@@ -42,13 +43,13 @@ object GestorPiezaDAO {
                     }
                 }
             }
-        } ?: println("No se pudo establecer la conexión.")
+        }
         return lista
     }
 
     fun consultarPiezaPorId(id: Int): Pieza? {
         var pieza: Pieza? = null
-        conectarBD()?.use { conn ->
+        dataSource.connection.use { conn ->
             conn.prepareStatement("SELECT * FROM piezas WHERE id_pieza = ?").use { pstmt ->
                 pstmt.setInt(1, id)
                 pstmt.executeQuery().use { rs ->
@@ -63,12 +64,12 @@ object GestorPiezaDAO {
                     }
                 }
             }
-        } ?: println("No se pudo establecer la conexión.")
+        }
         return pieza
     }
 
     fun insertarPieza(pieza: Pieza) {
-        conectarBD()?.use { conn ->
+        dataSource.connection.use { conn ->
             conn.prepareStatement(
                 "INSERT INTO piezas(nombre, fabricante, stock, precio) VALUES (?, ?, ?, ?)"
             ).use { pstmt ->
@@ -79,7 +80,7 @@ object GestorPiezaDAO {
                 pstmt.executeUpdate()
                 println("Pieza '${pieza.nombre}' insertada con éxito.")
             }
-        } ?: println("No se pudo establecer la conexión.")
+        }
     }
 
     fun actualizarPieza(pieza: Pieza) {
@@ -87,7 +88,7 @@ object GestorPiezaDAO {
             println("No se puede actualizar una peiza sin id.")
             return
         }
-        conectarBD()?.use { conn ->
+        dataSource.connection.use { conn ->
             conn.prepareStatement(
                 "UPDATE piezas SET nombre = ?, fabricante = ?, stock = ?, precio = ? WHERE id_pieza = ?"
             ).use { pstmt ->
@@ -103,11 +104,11 @@ object GestorPiezaDAO {
                     println("No se encontró ninguna pieza con id=${pieza.id_pieza}.")
                 }
             }
-        } ?: println("No se pudo establecer la conexión.")
+        }
     }
 
     fun eliminarPieza(id: Int) {
-        conectarBD()?.use { conn ->
+        dataSource.connection.use { conn ->
             conn.prepareStatement("DELETE FROM piezas WHERE id_pieza = ?").use { pstmt ->
                 pstmt.setInt(1, id)
                 val filas = pstmt.executeUpdate()
@@ -119,7 +120,7 @@ object GestorPiezaDAO {
             }
 
             eliminarPiezaTallerPorPieza(conn, id);
-        } ?: println("No se pudo establecer la conexión.")
+        }
     }
 
     fun eliminarPiezaTallerPorPieza(conn: Connection, idPieza: Int) {

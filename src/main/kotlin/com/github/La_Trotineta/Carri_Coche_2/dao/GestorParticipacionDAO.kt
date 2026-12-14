@@ -1,15 +1,18 @@
 package gestor
 
-import com.github.La_Trotineta.Carri_Coche_2.conexion.conectarBD
+import org.springframework.stereotype.Repository
 import java.sql.SQLException
+import javax.sql.DataSource
+
 /*
 @author Alexander Juan
 Entidad: Circuito, Piloto y Participacion
 */
-object GestorParticipacionDAO {
+@Repository
+class GestorParticipacionDAO(private val dataSource: DataSource) {
 
     fun registrarParticipacion(idCircuito: Int, idPiloto: Int, puntosObtenidos: Int) {
-        conectarBD()?.use { conn ->
+        dataSource.connection.use { conn ->
             conn.autoCommit = false
             try {
                 val existeCircuito = conn.prepareStatement("SELECT 1 FROM circuitos WHERE id_circuito = ?").use { pstmt ->
@@ -57,6 +60,6 @@ object GestorParticipacionDAO {
             } finally {
                 conn.autoCommit = true
             }
-        } ?: println("Error:no se pudo establecer la conexión.")
+        }
     }
 }

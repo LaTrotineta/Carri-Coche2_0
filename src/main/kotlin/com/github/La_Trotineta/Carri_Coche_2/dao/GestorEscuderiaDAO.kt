@@ -1,57 +1,46 @@
 package com.github.La_Trotineta.Carri_Coche_2.dao
 
-import com.github.La_Trotineta.Carri_Coche_2.conexion.conectarBD
 import com.github.La_Trotineta.Carri_Coche_2.gestor.GestorCSV
 import com.github.La_Trotineta.Carri_Coche_2.model.Circuito
+import com.github.La_Trotineta.Carri_Coche_2.model.Coche
 import org.springframework.stereotype.Repository
 import java.nio.file.Path
 import java.sql.SQLException
 import java.sql.Types
 import javax.sql.DataSource
-import kotlin.use
 
+/**
+ * @author Junfeng Wangli
+ * Entidad: Escuderia
+ */
 @Repository
-class GestorDao(private val dataSource: DataSource) {
+class GestorEscuderiaDAO(private val dataSource: DataSource) {
+
     fun importarDeCSV(rutaCSV: Path) {
-        val circuitos = GestorCSV(rutaCSV).leerCSV<Circuito>()
-        if (circuitos.isEmpty()) {
+        val coches = GestorCSV(rutaCSV).leerCSV<Coche>()
+        if (coches.isEmpty()) {
             println("No se encontraron circuitos válidos para importar.")
             return
         }
 
-        val sql = """
-            INSERT INTO circuitos(id_circuito, nombre_circuito, pais, curvas, longitud)
-            VALUES (?, ?, ?, ?, ?)
-            ON DUPLICATE KEY UPDATE 
-                nombre_circuito = VALUES(nombre_circuito),
-                pais = VALUES(pais),
-                curvas = VALUES(curvas),
-                longitud = VALUES(longitud)
-        """.trimIndent()
-
         dataSource.connection.use { conn ->
             conn.autoCommit = false
             try {
-                conn.prepareStatement(sql).use { pstmt ->
-                    for (c in circuitos) {
-                        if (c.id_circuito != null) {
-                            pstmt.setInt(1, c.id_circuito)
-                        } else {
-                            pstmt.setNull(1, Types.INTEGER)
-                        }
-                        pstmt.setString(2, c.nombre)
-                        pstmt.setString(3, c.pais)
-                        pstmt.setInt(4, c.curvas)
-                        pstmt.setDouble(5, c.longitud)
-                        pstmt.addBatch()
+                for (coche in coches) {
+                    conn.prepareStatement("INSERT INTO coches(matricula, modelo, marca, potencia, consumo) VALUES (?, ?, ?, ?, ?)").use { pstmt ->
+                        pstmt.setString(1, coche.matricula.uppercase())
+                        pstmt.setString(2, coche.modelo.uppercase())
+                        pstmt.setString(3, coche.marca.uppercase())
+                        pstmt.setInt(4, coche.potencia)
+                        pstmt.setDouble(5, coche.consumo)
+                        pstmt.executeUpdate()
                     }
-                    pstmt.executeBatch()
                 }
                 conn.commit()
-                println("Se han importado ${circuitos.size} circuitos correctamente desde el CSV.")
+                println("Se han importado ${coches.size} coches correctamente desde el CSV.")
             } catch (e: SQLException) {
                 conn.rollback()
-                println("Error al importar circuitos a la BD (rollback realizado): ${e.message}")
+                println("Error al importar coches a la BD (rollback realizado): ${e.message}")
             } finally {
                 conn.autoCommit = true
             }
