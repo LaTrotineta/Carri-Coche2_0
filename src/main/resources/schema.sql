@@ -146,7 +146,7 @@ CREATE TABLE IF NOT EXISTS taller_pieza (
     );
 
 -- Santiago: Pieza <-> Coche
-CREATE TABLE IF NOT EXISTS taller_pieza (
+CREATE TABLE IF NOT EXISTS pieza_coche (
                                             matricula  TEXT NOT NULL,
                                             id_pieza   INTEGER NOT NULL,
                                             PRIMARY KEY (matricula, id_pieza),
@@ -157,7 +157,7 @@ CREATE TABLE IF NOT EXISTS taller_pieza (
 );
 
 -- Junfeng: Coche <-> Escuderia
-CREATE TABLE IF NOT EXISTS taller_pieza (
+CREATE TABLE IF NOT EXISTS coche_escuderia (
                                             matricula  TEXT NOT NULL,
                                             id_escuderia   INTEGER NOT NULL,
                                             duracion INTEGER NOT NULL,
@@ -169,7 +169,7 @@ CREATE TABLE IF NOT EXISTS taller_pieza (
 );
 
 -- Santiago: Coche <-> Pilotos
-CREATE TABLE IF NOT EXISTS taller_pieza (
+CREATE TABLE IF NOT EXISTS coche_pilotos (
                                             matricula  TEXT NOT NULL,
                                             id_pieza   INTEGER NOT NULL,
                                             cantidad INTEGER NOT NULL,
