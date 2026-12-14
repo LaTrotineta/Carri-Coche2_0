@@ -49,7 +49,8 @@ class PiezaController(
 
     @GetMapping("/pieza/nuevo")
     fun nuevaPieza(model: Model): String {
-        val piezaVacia = Pieza(piezaService.listar().last().id_pieza + 1, "", "", 0, 0.0, rutaStatic)
+        val nuevoId = (piezaService.listar().maxOfOrNull { it.id_pieza } ?: 0) + 1
+        val piezaVacia = Pieza(nuevoId, "", "", 0, 0.0, rutaStatic)
         model.addAttribute("pieza", piezaVacia)
         model.addAttribute("titulo", "Nueva Pieza")
         return "piezas/formPieza"
