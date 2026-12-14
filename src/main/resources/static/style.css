@@ -49,10 +49,27 @@ body {
     color: #ff1d35;
 }
 
+
+.logo {
+    font-size: 1.5rem;
+    font-weight: 900;
+    text-transform: uppercase;
+}
+
+.logo span {
+    color: #ff1d35;
+}
+
 .hero-desc {
     color: #9ca3af;
     font-size: 1.1rem;
     line-height: 1.6;
+}
+
+.header-nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
 }
 
 /* Contenedor de las 4 Tarjetas en Diagonal */
@@ -64,6 +81,27 @@ body {
     height: 420px;
     z-index: 2;
 }
+
+.nombre-estudiante {
+    font-size: 3rem
+}
+
+.--santiago {
+    color: yellow;
+}
+
+.--junfeng {
+    color: blue;
+}
+
+.--antonio {
+    color: red;
+}
+
+.--alex {
+    color: green;
+}
+
 
 .skew-card {
     flex: 1;
