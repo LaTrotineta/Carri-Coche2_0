@@ -13,7 +13,7 @@ class GestorTallerDAO(private val dataSource: DataSource) {
         val lista = GestorCSV(Path.of("datos/taller.csv")).leerCSV<Taller>()
         dataSource.connection.use { conn ->
             lista.forEach { taller ->
-                conn.prepareStatement("INSERT INTO talleres (nombre, ciudad, propietario, precio_reparacion) VALUES (?,?,?,?)")
+                conn.prepareStatement("INSERT INTO taller (nombre, ciudad, propietario, precio_reparacion) VALUES (?,?,?,?)")
                     .use { stmt ->
                         stmt.setString(1, taller.nombre)
                         stmt.setString(2, taller.ciudad)
@@ -30,7 +30,7 @@ class GestorTallerDAO(private val dataSource: DataSource) {
         val lista = mutableListOf<Taller>()
         dataSource.connection.use { conn ->
             conn.createStatement().use { stmt ->
-                stmt.executeQuery("SELECT * FROM talleres").use { rs ->
+                stmt.executeQuery("SELECT * FROM taller").use { rs ->
                     while (rs.next()) {
                         lista.add(
                             Taller(
@@ -48,10 +48,25 @@ class GestorTallerDAO(private val dataSource: DataSource) {
         return lista
     }
 
+    fun comprobarTallerExistente(idTaller: Int) {
+        dataSource.connection.prepareStatement(
+            "SELECT 1 FROM taller WHERE id_taller = ?"
+        ).use { stmt ->
+            stmt.setInt(1, idTaller)
+            stmt.executeQuery().use { rs ->
+                if (!rs.next()) {
+                    throw IllegalArgumentException(
+                        "El taller con id $idTaller no existe."
+                    )
+                }
+            }
+        }
+    }
+
     fun consultarTallerPorId(id: Int): Taller? {
         var taller: Taller? = null
         dataSource.connection.use { conn ->
-            conn.prepareStatement("SELECT * FROM talleres WHERE id_taller = ?").use { pstmt ->
+            conn.prepareStatement("SELECT * FROM taller WHERE id_taller = ?").use { pstmt ->
                 pstmt.setInt(1, id)
                 pstmt.executeQuery().use { rs ->
                     if (rs.next()) {
@@ -72,7 +87,7 @@ class GestorTallerDAO(private val dataSource: DataSource) {
     fun insertarTaller(taller: Taller) {
         dataSource.connection.use { conn ->
             conn.prepareStatement(
-                "INSERT INTO talleres(nombre, ciudad, propietario, precio_reparacion) VALUES (?, ?, ?, ?)"
+                "INSERT INTO taller(nombre, ciudad, propietario, precio_reparacion) VALUES (?, ?, ?, ?)"
             ).use { pstmt ->
                 pstmt.setString(1, taller.nombre)
                 pstmt.setString(2, taller.ciudad)
@@ -91,7 +106,7 @@ class GestorTallerDAO(private val dataSource: DataSource) {
         }
         dataSource.connection.use { conn ->
             conn.prepareStatement(
-                "UPDATE talleres SET nombre = ?, ciudad = ?, propietario = ?, precio_reparacion = ? WHERE id_taller = ?"
+                "UPDATE taller SET nombre = ?, ciudad = ?, propietario = ?, precio_reparacion = ? WHERE id_taller = ?"
             ).use { pstmt ->
                 pstmt.setString(1, taller.nombre)
                 pstmt.setString(2, taller.ciudad)
@@ -110,7 +125,7 @@ class GestorTallerDAO(private val dataSource: DataSource) {
 
     fun eliminarTaller(id: Int) {
         dataSource.connection.use { conn ->
-            conn.prepareStatement("DELETE FROM talleres WHERE id_taller = ?").use { pstmt ->
+            conn.prepareStatement("DELETE FROM taller WHERE id_taller = ?").use { pstmt ->
                 pstmt.setInt(1, id)
                 val filas = pstmt.executeUpdate()
                 if (filas > 0) {

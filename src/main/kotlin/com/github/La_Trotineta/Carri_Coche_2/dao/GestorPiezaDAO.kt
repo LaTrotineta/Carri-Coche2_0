@@ -13,7 +13,7 @@ class GestorPiezaDAO(private val dataSource: DataSource) {
         val lista = GestorCSV(Path.of("datos/piezas.csv")).leerCSV<Pieza>()
         dataSource.connection.use { conn ->
             lista.forEach { pieza ->
-                conn.prepareStatement("INSERT INTO piezas (nombre, fabricante, stock, precio) VALUES (?,?,?,?)")
+                conn.prepareStatement("INSERT INTO pieza (nombre, fabricante, stock, precio) VALUES (?,?,?,?)")
                     .use { stmt ->
                         stmt.setString(1, pieza.nombre)
                         stmt.setString(2, pieza.fabricante)
@@ -30,7 +30,7 @@ class GestorPiezaDAO(private val dataSource: DataSource) {
         val lista = mutableListOf<Pieza>()
         dataSource.connection.use { conn ->
             conn.createStatement().use { stmt ->
-                stmt.executeQuery("SELECT * FROM piezas").use { rs ->
+                stmt.executeQuery("SELECT * FROM pieza").use { rs ->
                     while (rs.next()) {
                         lista.add(
                             Pieza(
@@ -51,7 +51,7 @@ class GestorPiezaDAO(private val dataSource: DataSource) {
     fun consultarPiezaPorId(id: Int): Pieza? {
         var pieza: Pieza? = null
         dataSource.connection.use { conn ->
-            conn.prepareStatement("SELECT * FROM piezas WHERE id_pieza = ?").use { pstmt ->
+            conn.prepareStatement("SELECT * FROM pieza WHERE id_pieza = ?").use { pstmt ->
                 pstmt.setInt(1, id)
                 pstmt.executeQuery().use { rs ->
                     if (rs.next()) {
@@ -69,10 +69,26 @@ class GestorPiezaDAO(private val dataSource: DataSource) {
         return pieza
     }
 
+    fun comprobarPiezaExistente(idPieza: Int) {
+        dataSource.connection.prepareStatement(
+            "SELECT 1 FROM pieza WHERE id_pieza = ?"
+        ).use { stmt ->
+            stmt.setInt(1, idPieza)
+            stmt.executeQuery().use { rs ->
+                if (!rs.next()) {
+                    throw IllegalArgumentException(
+                        "La pieza con id $idPieza no existe."
+                    )
+                }
+            }
+        }
+    }
+
+
     fun insertarPieza(pieza: Pieza) {
         dataSource.connection.use { conn ->
             conn.prepareStatement(
-                "INSERT INTO piezas(nombre, fabricante, stock, precio) VALUES (?, ?, ?, ?)"
+                "INSERT INTO pieza (nombre, fabricante, stock, precio) VALUES (?, ?, ?, ?)"
             ).use { pstmt ->
                 pstmt.setString(1, pieza.nombre)
                 pstmt.setString(2, pieza.fabricante)
@@ -91,7 +107,7 @@ class GestorPiezaDAO(private val dataSource: DataSource) {
         }
         dataSource.connection.use { conn ->
             conn.prepareStatement(
-                "UPDATE piezas SET nombre = ?, fabricante = ?, stock = ?, precio = ? WHERE id_pieza = ?"
+                "UPDATE pieza SET nombre = ?, fabricante = ?, stock = ?, precio = ? WHERE id_pieza = ?"
             ).use { pstmt ->
                 pstmt.setString(1, pieza.nombre)
                 pstmt.setString(2, pieza.fabricante)
@@ -110,7 +126,7 @@ class GestorPiezaDAO(private val dataSource: DataSource) {
 
     fun eliminarPieza(id: Int) {
         dataSource.connection.use { conn ->
-            conn.prepareStatement("DELETE FROM piezas WHERE id_pieza = ?").use { pstmt ->
+            conn.prepareStatement("DELETE FROM pieza WHERE id_pieza = ?").use { pstmt ->
                 pstmt.setInt(1, id)
                 val filas = pstmt.executeUpdate()
                 if (filas > 0) {
