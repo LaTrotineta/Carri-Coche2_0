@@ -11,8 +11,8 @@
 
 <header class="header-nav">
     <a class="logo" href="/">LA <span class="red-text">TRITONETA</span></a>
-    <!--    <a href="/coches" class="btn-link"><i class="fas fa-arrow-left"></i> Volver</a>-->
 </header>
+
 <form class="detail-card" enctype="multipart/form-data" method="post" th:action="@{/coche/guardar}"
       th:object="${coche}">
     <h2 class="detail-title" th:text="${titulo}"></h2>
@@ -66,14 +66,22 @@
     </div>
 
     <div class="info-group">
-        <label>Archivo adjunto:</label>
-        <input accept="image/*" name="archivoAdjunto" type="file"/>
+        <span class="info-label"><i class="fas fa-image"></i> Archivo adjunto</span>
+        <div style="display: flex; align-items: center; gap: 12px; margin-top: 6px;">
+            <label class="btn btn-red" for="archivoAdjunto" style="cursor: pointer; margin: 0;">
+                <i class="fas fa-upload"></i> Seleccionar imagen
+            </label>
+            <span id="nombreArchivo" style="color: #9ca3af; font-size: 0.9rem;">Ningún archivo seleccionado</span>
+        </div>
+        <input accept="image/*" hidden id="archivoAdjunto" name="archivoAdjunto"
+               onchange="document.getElementById('nombreArchivo').textContent = this.files.length > 0 ? this.files[0].name : 'Ningún archivo seleccionado';"
+               type="file"/>
     </div>
 
     <div class="card-actions">
         <a class="btn btn-outline" href="/coches" th:if="${titulo == 'Nueva Coche'}"><i class="fas fa-arrow-left"></i>
             Volver</a>
-        <a class="btn btn-outline" th:href="'/coche/' + ${coche.matricula}" th:unless="${titulo == 'Nueva Coche'}"><i
+        <a class="btn btn-outline" th:href="@{/coche/{m}(m=*{matricula})}" th:unless="${titulo == 'Nueva Coche'}"><i
                 class="fas fa-arrow-left"></i> Volver</a>
         <button class="btn btn-red" type="submit"><i class="fas fa-save"></i> Guardar</button>
     </div>
