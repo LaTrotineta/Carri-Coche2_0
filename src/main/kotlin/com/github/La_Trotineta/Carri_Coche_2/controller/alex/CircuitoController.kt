@@ -1,4 +1,4 @@
-package com.github.La_Trotineta.Carri_Coche_2.controller
+package com.github.La_Trotineta.Carri_Coche_2.controller.alex
 
 import com.github.La_Trotineta.Carri_Coche_2.model.alex.Circuito
 import com.github.La_Trotineta.Carri_Coche_2.service.alex.CircuitoService
