@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta content="width=device-width, initial-scale=1.0" name="viewport">
+    <title>La Tritoneta - Nueva Participación</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="/style/detalles/detalleCoche.css" rel="stylesheet">
+</head>
+<body>
+
+<header class="header-nav">
+    <a class="logo" href="/">LA <span class="red-text">TRITONETA</span></a>
+</header>
+
+<form class="detail-card" method="post" th:action="@{/participacion/guardar}" th:object="${participacion}">
+    <h2 class="detail-title" th:text="${titulo}"></h2>
+    <p class="detail-subtitle">Asocia un circuito existente con un piloto y registra sus puntos.</p>
+
+    <div class="info-row">
+        <div class="info-group">
+            <label class="info-label" for="id_circuito"><i class="fas fa-road"></i> Circuito Existente</label>
+            <select class="info-value" id="id_circuito" required th:field="*{id_circuito}">
+                <option disabled value="0">-- Selecciona un circuito --</option>
+                <option th:each="circuito : ${listaCircuitos}"
+                        th:text="'#' + ${circuito.id_circuito} + ' - ' + ${circuito.nombre}"
+                        th:value="${circuito.id_circuito}"></option>
+            </select>
+        </div>
+
+        <div class="info-group">
+            <label class="info-label" for="id_piloto"><i class="fas fa-user"></i> Piloto Existente</label>
+            <select class="info-value" id="id_piloto" required th:field="*{id_piloto}">
+                <option disabled value="0">-- Selecciona un piloto --</option>
+                <option th:each="piloto : ${listaPilotos}"
+                        th:text="'#' + ${piloto.id_piloto} + ' - ' + ${piloto.nombre}"
+                        th:value="${piloto.id_piloto}"></option>
+            </select>
+        </div>
+    </div>
+
+    <div class="info-group">
+        <label class="info-label" for="puntos_obtenidos"><i class="fas fa-trophy"></i> Puntos Obtenidos</label>
+        <input class="info-value" id="puntos_obtenidos" min="0" oninput="if(this.value < 0) this.value = 0;"
+               onkeydown="if(event.key==='-') event.preventDefault();" pattern="\d*" required step="1"
+               th:field="*{puntos_obtenidos}" type="number"/>
+    </div>
+
+    <div class="card-actions">
+        <a class="btn btn-outline" href="/participaciones"><i class="fas fa-arrow-left"></i> Volver</a>
+        <button class="btn btn-red" type="submit"><i class="fas fa-save"></i> Registrar Relación</button>
+    </div>
+</form>
+</body>
+</html>

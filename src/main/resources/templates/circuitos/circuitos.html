@@ -10,26 +10,38 @@
 
 <div class="header-nav">
     <div class="logo">LA <span>TRITONETA</span></div>
-    <a href="/" style="color: #9ca3af; text-decoration: none; font-size: 0.85rem;"><i class="fas fa-home"></i>
-        Inicio</a>
+    <div style="display: flex; gap: 15px;">
+        <a href="/submenus/Alex.html" style="color: #9ca3af; text-decoration: none; font-size: 0.85rem;"><i class="fas fa-arrow-left"></i>
+            Volver al CRUD de Alex</a>
+        <a href="/" style="color: #9ca3af; text-decoration: none; font-size: 0.85rem;"><i class="fas fa-home"></i>
+            Inicio</a>
+    </div>
 </div>
 
 <div class="layout">
-    <form class="filter-box" method="get">
-        <div class="filter-title">
-            <i class="fas fa-filter"> </i> Filtros
-        </div>
-        <div class="filter-group">
-            <label>País</label>
-            <select name="pais" onchange="this.form.submit()">
-                <option th:selected="${pais == null || pais == ''}" value="">Todos</option>
-                <option th:each="circuito : ${listaCircuitos}"
-                        th:selected="${pais != null && pais == circuito.pais}"
-                        th:text="${circuito.pais}"
-                        th:value="${circuito.pais}"></option>
-            </select>
-        </div>
-    </form>
+    <div class="filter-box">
+        <form method="get">
+            <div class="filter-title">
+                <i class="fas fa-filter"> </i> Filtros
+            </div>
+            <div class="filter-group">
+                <label>País</label>
+                <select name="pais" onchange="this.form.submit()">
+                    <option th:selected="${pais == null || pais == ''}" value="">Todos</option>
+                    <option th:each="circuito : ${listaCircuitos}"
+                            th:selected="${pais != null && pais == circuito.pais}"
+                            th:text="${circuito.pais}"
+                            th:value="${circuito.pais}"></option>
+                </select>
+            </div>
+        </form>
+        <form method="get" th:action="@{/circuito/importar}">
+            <div class="filter-group">
+                <label>Importar CSV</label>
+                <input type="submit" value="Importar CSV">
+            </div>
+        </form>
+    </div>
 
     <main class="grid-container">
 

@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>La Tritoneta - Catálogo de Participaciones</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="/style/circuitos.css" rel="stylesheet">
+</head>
+<body>
+
+<div class="header-nav">
+    <div class="logo">LA <span>TRITONETA</span></div>
+    <div style="display: flex; gap: 15px;">
+        <a href="/submenus/Alex.html" style="color: #9ca3af; text-decoration: none; font-size: 0.85rem;"><i class="fas fa-arrow-left"></i>
+            Volver al CRUD de Alex</a>
+        <a href="/" style="color: #9ca3af; text-decoration: none; font-size: 0.85rem;"><i class="fas fa-home"></i>
+            Inicio</a>
+    </div>
+</div>
+
+<div class="layout">
+    <form class="filter-box" method="get">
+        <div class="filter-title">
+            <i class="fas fa-filter"> </i> Filtros
+        </div>
+        <div class="filter-group">
+            <label>Circuito</label>
+            <select name="idCircuito" onchange="this.form.submit()">
+                <option th:selected="${idCircuito == null}" value="">Todos</option>
+                <option th:each="circuito : ${listaCircuitos}"
+                        th:selected="${idCircuito != null && idCircuito == circuito.id_circuito}"
+                        th:text="${circuito.nombre}"
+                        th:value="${circuito.id_circuito}"></option>
+            </select>
+        </div>
+        <div class="filter-group">
+            <label>Piloto</label>
+            <select name="idPiloto" onchange="this.form.submit()">
+                <option th:selected="${idPiloto == null}" value="">Todos</option>
+                <option th:each="piloto : ${listaPilotos}"
+                        th:selected="${idPiloto != null && idPiloto == piloto.id_piloto}"
+                        th:text="${piloto.nombre}"
+                        th:value="${piloto.id_piloto}"></option>
+            </select>
+        </div>
+    </form>
+
+    <main class="grid-container">
+
+        <a class="card new" th:href="@{/participacion/nueva}">
+            <i class="fas fa-plus fa-3x"></i>
+        </a>
+
+        <a class="card" th:each="participacion : ${participaciones}"
+           th:href="@{/participacion/{idCircuito}/{idPiloto}(idCircuito=${participacion.id_circuito}, idPiloto=${participacion.id_piloto})}">
+            <div class="img">
+                <img alt="imagenParticipacion"
+                     th:src="${participacion.piloto != null and participacion.piloto.rutaImagen != null and #arrays.length(participacion.piloto.rutaImagen) > 0} ? @{/piloto/imagen/{id}(id=${participacion.id_piloto})} : @{/img/piloto.jpeg}">
+                <span class="badge-tag" th:text="'+' + ${participacion.puntos_obtenidos} + ' PTS'"></span>
+            </div>
+            <div class="details">
+                <div class="main-text" th:text="'Circuito #' + ${participacion.id_circuito} + ' · Piloto #' + ${participacion.id_piloto}"></div>
+                <div class="secundary-text" th:text="${participacion.piloto != null ? participacion.piloto.nombre : 'Piloto #' + participacion.id_piloto}"></div>
+                <div class="info">
+                    <span><i class="fas fa-road"></i> <th:block th:text="'Circuito: ' + (${participacion.circuito != null ? participacion.circuito.nombre : participacion.id_circuito})"/></span>
+                    <span><i class="fas fa-trophy"></i> <th:block th:text="'Puntos obtenidos: ' + ${participacion.puntos_obtenidos}"/></span>
+                </div>
+            </div>
+        </a>
+    </main>
+</div>
+
+</body>
+</html>

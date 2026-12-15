@@ -1,7 +1,10 @@
 package com.github.La_Trotineta.Carri_Coche_2.controller.alex
 
+import com.github.La_Trotineta.Carri_Coche_2.gestor.GestorCSV
 import com.github.La_Trotineta.Carri_Coche_2.model.alex.Piloto
 import com.github.La_Trotineta.Carri_Coche_2.service.alex.PilotoService
+import org.springframework.beans.factory.annotation.Value
+import org.springframework.core.io.Resource
 import org.springframework.core.io.ResourceLoader
 import org.springframework.http.MediaType
 import org.springframework.http.ResponseEntity
@@ -66,7 +69,7 @@ class PilotoController(
     // 3. FORMULARIO NUEVO PILOTO
     @GetMapping("/piloto/nuevo")
     fun nuevoPiloto(model: Model): String {
-        val siguienteId = (pilotoService.listar().maxOfOrNull { it.id_piloto ?: 0 } ?: 0) + 1
+        val siguienteId = (pilotoService.listar().maxOfOrNull { it.id_piloto } ?: 0) + 1
         val pilotoVacio = Piloto(
             id_piloto = siguienteId,
             nombre = "",
@@ -96,7 +99,7 @@ class PilotoController(
     ): String {
         if (file != null && !file.isEmpty) {
             piloto.rutaImagen = file.bytes
-        } else if (piloto.id_piloto != null) {
+        } else {
             // Si está editando y no sube foto nueva, mantiene la que ya tenía en BD
             piloto.rutaImagen = pilotoService.buscar(piloto.id_piloto)?.rutaImagen
         }
@@ -109,6 +112,15 @@ class PilotoController(
     @GetMapping("/piloto/borrar/{id_piloto}")
     fun borrarPiloto(@PathVariable id_piloto: Int): String {
         pilotoService.borrar(id_piloto)
+        return "redirect:/pilotos"
+    }
+
+    // 7. IMPORTAR CSV
+    @GetMapping("/piloto/importar")
+    fun importarPilotos(@Value("classpath:data/pilotos.csv") archivo: Resource): String {
+        for (piloto in GestorCSV(archivo.filePath).leerCSV<Piloto>()) {
+            pilotoService.guardar(piloto)
+        }
         return "redirect:/pilotos"
     }
 }
