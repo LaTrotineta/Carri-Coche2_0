@@ -1,5 +1,6 @@
 package com.github.La_Trotineta.Carri_Coche_2.controller
 
+
 import com.github.La_Trotineta.Carri_Coche_2.dao.santiago.GestorPiezaCocheDAO
 import com.github.La_Trotineta.Carri_Coche_2.dao.santiago.GestorPiezaTallerDAO
 import com.github.La_Trotineta.Carri_Coche_2.model.alex.PdfCircuito
@@ -8,9 +9,9 @@ import com.github.La_Trotineta.Carri_Coche_2.model.alex.PdfParticipacion
 import com.github.La_Trotineta.Carri_Coche_2.model.alex.PdfPiloto
 import com.github.La_Trotineta.Carri_Coche_2.model.antonio.PdfMecanico
 import com.github.La_Trotineta.Carri_Coche_2.model.antonio.PdfReparacion
-import com.github.La_Trotineta.Carri_Coche_2.model.antonio.PdfReparacionTaller
-import com.github.La_Trotineta.Carri_Coche_2.model.antonio.PdfReparar
 import com.github.La_Trotineta.Carri_Coche_2.model.junfeng.PdfCoche
+import com.github.La_Trotineta.Carri_Coche_2.model.junfeng.PdfCocheEscuderia
+import com.github.La_Trotineta.Carri_Coche_2.model.junfeng.PdfCochePiloto
 import com.github.La_Trotineta.Carri_Coche_2.model.junfeng.PdfEscuderia
 import com.github.La_Trotineta.Carri_Coche_2.model.santiago.PdfPieza
 import com.github.La_Trotineta.Carri_Coche_2.model.santiago.PdfPiezaCoche
@@ -25,9 +26,9 @@ import com.github.La_Trotineta.Carri_Coche_2.service.alex.ParticipacionService
 import com.github.La_Trotineta.Carri_Coche_2.service.alex.PilotoService
 import com.github.La_Trotineta.Carri_Coche_2.service.antonio.MecanicoServicio
 import com.github.La_Trotineta.Carri_Coche_2.service.antonio.ReparacionServicio
-import com.github.La_Trotineta.Carri_Coche_2.service.antonio.ReparacionTallerServicio
-import com.github.La_Trotineta.Carri_Coche_2.service.antonio.RepararService
+import com.github.La_Trotineta.Carri_Coche_2.service.junfeng.CocheEscuderiaService
 import com.github.La_Trotineta.Carri_Coche_2.service.junfeng.CocheService
+import com.github.La_Trotineta.Carri_Coche_2.service.junfeng.CochesPilotosService
 import com.github.La_Trotineta.Carri_Coche_2.service.junfeng.EscuderiaService
 import com.github.La_Trotineta.Carri_Coche_2.service.santiago.PiezaService
 import com.github.La_Trotineta.Carri_Coche_2.service.santiago.TallerService
@@ -47,12 +48,12 @@ class PdfController(
     private val tallerService: TallerService,
     private val cocheService: CocheService,
     private val escuderiaService: EscuderiaService,
+    private val cocheEscuderiaService: CocheEscuderiaService,
+    private val cochesPilotosService: CochesPilotosService,
     private val circuitoService: CircuitoService,
     private val pilotoService: PilotoService,
     private val mecanicoServicio: MecanicoServicio,
     private val reparacionServicio: ReparacionServicio,
-    private val reparacionTallerServicio: ReparacionTallerServicio,
-    private val repararService: RepararService,
     private val participacionService: ParticipacionService,
     private val mecanicoCircuitoService: MecanicoCircuitoService,
     private val piezaCocheDAO: GestorPiezaCocheDAO,
@@ -114,11 +115,19 @@ class PdfController(
                 it.presupuesto
             )
         }
+        val cochesEscuderias = cocheEscuderiaService.listar().map {
+            PdfCocheEscuderia(it.matricula, it.escuderia?.nombre ?: it.idEscuderia.toString(), it.duracion)
+        }
+        val cochesPilotos = cochesPilotosService.listar().map {
+            PdfCochePiloto(it.matricula, it.piloto?.nombre ?: it.idPiloto.toString(), it.cantidad)
+        }
         val resumen = listOf(
             ResumenPdf("Nº de coches", coches.size.toString()),
             ResumenPdf("Potencia total (CV)", coches.sumOf { it.potencia }.toString()),
             ResumenPdf("Nº de escuderías", escuderias.size.toString()),
-            ResumenPdf("Presupuesto total", escuderias.sumOf { it.presupuesto }.toString())
+            ResumenPdf("Presupuesto total", escuderias.sumOf { it.presupuesto }.toString()),
+            ResumenPdf("Relaciones coche-escudería", cochesEscuderias.size.toString()),
+            ResumenPdf("Relaciones coche-piloto", cochesPilotos.size.toString())
         )
         return responder(
             "informe_junfeng.pdf", "Informe de Junfeng", "Junfeng Wangli",
@@ -134,6 +143,14 @@ class PdfController(
                     escuderias.map {
                         listOf(it.nombre, it.pais, it.anioFundacion.toString(), it.presupuesto.toString())
                     }
+                ),
+                SeccionPdf(
+                    "Coche-Escuderia", listOf("Matricula", "Escuderia", "Duracion"),
+                    cochesEscuderias.map { listOf(it.matricula, it.escuderia, it.duracion.toString()) }
+                ),
+                SeccionPdf(
+                    "Coche-Piloto", listOf("Matricula", "Piloto", "Cantidad"),
+                    cochesPilotos.map { listOf(it.matricula, it.piloto, it.cantidad.toString()) }
                 )
             ),
             resumen
@@ -153,19 +170,11 @@ class PdfController(
         val reparaciones = reparacionServicio.listar().map {
             PdfReparacion(it.matricula, it.descripcion, it.fecha_entrada, it.estado.valorCSV, it.coste_total)
         }
-        val reparacionTalleres = reparacionTallerServicio.listar().map {
-            PdfReparacionTaller(it.id_reparacion, it.id_taller, it.cantidad)
-        }
-        val reparacionesMecanico = repararService.listar().map {
-            PdfReparar(it.id_reparacion, it.id_mecanico, it.cantidad)
-        }
         val resumen = listOf(
             ResumenPdf("Nº de mecánicos", mecanicos.size.toString()),
             ResumenPdf("Experiencia total (años)", mecanicos.sumOf { it.experiencia }.toString()),
             ResumenPdf("Nº de reparaciones", reparaciones.size.toString()),
-            ResumenPdf("Coste total reparaciones", reparaciones.sumOf { it.coste_total }.toString()),
-            ResumenPdf("Cantidad total reparación-taller", reparacionTalleres.sumOf { it.cantidad }.toString()),
-            ResumenPdf("Cantidad total reparar", reparacionesMecanico.sumOf { it.cantidad }.toString())
+            ResumenPdf("Coste total reparaciones", reparaciones.sumOf { it.coste_total }.toString())
         )
         return responder(
             "informe_antonio.pdf", "Informe de Antonio", "Antonio de la torre Gimenez",
@@ -180,18 +189,6 @@ class PdfController(
                     "Reparaciones", listOf("Matricula", "Descripcion", "Fecha", "Estado", "Coste"),
                     reparaciones.map {
                         listOf(it.matricula, it.descripcion, it.fecha_entrada, it.estado, it.coste_total.toString())
-                    }
-                ),
-                SeccionPdf(
-                    "Reparacion-Taller", listOf("Id reparación", "Id taller", "Cantidad"),
-                    reparacionTalleres.map {
-                        listOf(it.id_reparacion.toString(), it.id_taller.toString(), it.cantidad.toString())
-                    }
-                ),
-                SeccionPdf(
-                    "Reparar", listOf("Id reparación", "Id mecánico", "Cantidad"),
-                    reparacionesMecanico.map {
-                        listOf(it.id_reparacion.toString(), it.id_mecanico.toString(), it.cantidad.toString())
                     }
                 )
             ),
