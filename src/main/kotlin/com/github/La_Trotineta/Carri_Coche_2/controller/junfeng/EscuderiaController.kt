@@ -1,7 +1,10 @@
 package com.github.La_Trotineta.Carri_Coche_2.controller.junfeng
 
+import com.github.La_Trotineta.Carri_Coche_2.gestor.GestorCSV
 import com.github.La_Trotineta.Carri_Coche_2.model.junfeng.Escuderia
 import com.github.La_Trotineta.Carri_Coche_2.service.junfeng.EscuderiaService
+import org.springframework.beans.factory.annotation.Value
+import org.springframework.core.io.Resource
 import org.springframework.core.io.ResourceLoader
 import org.springframework.http.MediaType
 import org.springframework.http.ResponseEntity
@@ -88,6 +91,14 @@ class EscuderiaController(
     @GetMapping("/escuderia/borrar/{id}")
     fun borrarEscuderia(@PathVariable id: Int): String {
         escuderiaService.borrar(escuderiaService.buscar(id) as Escuderia)
+        return "redirect:/escuderias"
+    }
+
+    @GetMapping("/escuderia/importar")
+    fun importarEscuderia(@Value("classpath:data/escuderias.csv") archivo: Resource): String {
+        for (escuderia in GestorCSV(archivo.filePath).leerCSV<Escuderia>()) {
+            escuderiaService.guardar(escuderia)
+        }
         return "redirect:/escuderias"
     }
 }
