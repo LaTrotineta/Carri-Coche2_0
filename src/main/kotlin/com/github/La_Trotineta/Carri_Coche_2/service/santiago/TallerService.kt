@@ -13,4 +13,6 @@ class TallerService(private val repository: TallerRepository) {
     fun guardar(taller: Taller) = repository.guardarTaller(taller)
 
     fun borrar(id_taller: Int) = repository.borrarPorId(id_taller)
+
+    fun importarCSV() = repository.importarCSV()
 }

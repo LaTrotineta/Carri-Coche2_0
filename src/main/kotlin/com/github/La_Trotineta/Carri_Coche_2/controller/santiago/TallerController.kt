@@ -86,6 +86,12 @@ class TallerController(
         return "redirect:/talleres"
     }
 
+    @GetMapping("/taller/importar")
+    fun importarCSV(): String {
+        tallerService.importarCSV()
+        return "redirect:/talleres"
+    }
+
     @GetMapping("/taller/borrar/{id_taller}")
     fun borrarTaller(@PathVariable id_taller: Int): String {
         tallerService.borrar(id_taller)

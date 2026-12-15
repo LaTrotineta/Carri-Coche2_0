@@ -17,4 +17,6 @@ class PiezaService(private val repository: PiezaRepository) {
     fun guardar(pieza: Pieza) = repository.guardarPieza(pieza)
 
     fun borrar(id_pieza: Int) = repository.borrarPorId(id_pieza)
+
+    fun importarCSV() = repository.importarCSV()
 }

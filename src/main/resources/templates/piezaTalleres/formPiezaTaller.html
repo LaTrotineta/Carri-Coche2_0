@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta content="width=device-width, initial-scale=1.0" name="viewport">
+    <title>La Tritoneta - Nueva Pieza - Taller</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="/style/detalles/detalleCoche.css" rel="stylesheet">
+</head>
+<body>
+
+<header class="header-nav">
+    <a class="logo" href="/">LA <span class="red-text">TRITONETA</span></a>
+</header>
+
+<form class="detail-card" method="post" th:action="@{/pieza-taller/guardar}" th:object="${piezaTaller}">
+    <h2 class="detail-title" th:text="${titulo}"></h2>
+    <p class="detail-subtitle">Asocia una pieza existente con un taller y registra la cantidad.</p>
+
+    <div class="info-row">
+        <div class="info-group">
+            <label class="info-label" for="idPieza"><i class="fas fa-cogs"></i> Pieza Existente</label>
+            <select class="info-value" id="idPieza" required th:field="*{idPieza}">
+                <option disabled value="0">-- Selecciona una pieza --</option>
+                <option th:each="pieza : ${listaPiezas}"
+                        th:text="'#' + ${pieza.id_pieza} + ' - ' + ${pieza.nombre}"
+                        th:value="${pieza.id_pieza}"></option>
+            </select>
+        </div>
+
+        <div class="info-group">
+            <label class="info-label" for="idTaller"><i class="fas fa-wrench"></i> Taller Existente</label>
+            <select class="info-value" id="idTaller" required th:field="*{idTaller}">
+                <option disabled value="0">-- Selecciona un taller --</option>
+                <option th:each="taller : ${listaTalleres}"
+                        th:text="'#' + ${taller.id_taller} + ' - ' + ${taller.nombre} + ' (' + ${taller.ciudad} + ')'"
+                        th:value="${taller.id_taller}"></option>
+            </select>
+        </div>
+    </div>
+
+    <div class="info-group">
+        <label class="info-label" for="cantidad"><i class="fas fa-cubes"></i> Cantidad</label>
+        <input class="info-value" id="cantidad" min="0" oninput="if(this.value < 0) this.value = 0;"
+               onkeydown="if(event.key==='-') event.preventDefault();" pattern="\d*" required step="1"
+               th:field="*{cantidad}" type="number"/>
+    </div>
+
+    <div class="card-actions">
+        <a class="btn btn-outline" href="/pieza-talleres"><i class="fas fa-arrow-left"></i> Volver</a>
+        <button class="btn btn-red" type="submit"><i class="fas fa-save"></i> Registrar Relación</button>
+    </div>
+</form>
+</body>
+</html>
