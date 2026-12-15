@@ -15,30 +15,41 @@
 </div>
 
 <div class="layout">
-    <form class="filter-box" method="get">
-        <div class="filter-title">
-            <i class="fas fa-filter"> </i> Filtros
-        </div>
-        <div class="filter-group">
-            <label>Especialidad</label>
-            <select name="especialidad" onchange="this.form.submit()">
-                <option th:selected="${especialidad == null || especialidad == ''}" value="">Todos</option>
-                <option th:each="mecanico : ${listamecanicos}"
-                        th:selected="${especialidad != null && especialidad == mecanico.especialidad}"
-                        th:text="${mecanico.especialidad}"
-                        th:value="${mecanico.especialidad}"></option>
-            </select>
-        </div>
-    </form>
+    <div class="filter-box">
+        <form method="get">
+            <div class="filter-title">
+                <i class="fas fa-filter"> </i> Filtros
+            </div>
+            <div class="filter-group">
+                <label>Especialidad</label>
+                <select name="especialidad" onchange="this.form.submit()">
+                    <option th:selected="${especialidad == null || especialidad == ''}" value="">Todos</option>
+                    <option th:each="mecanico : ${listamecanicos}"
+                            th:selected="${especialidad != null && especialidad == mecanico.especialidad}"
+                            th:text="${mecanico.especialidad}"
+                            th:value="${mecanico.especialidad}"></option>
+                </select>
+            </div>
+        </form>
+
+        <form method="get" th:action="@{/mecanico/importar}">
+            <div class="filter-group">
+                <label>Importar CSV</label>
+                <input type="submit" value="Importar CSV">
+            </div>
+        </form>
+    </div>
 
     <main class="grid-container">
+
         <a class="card new" th:href="@{/mecanico/nuevo}">
             <i class="fas fa-plus fa-3x"></i>
         </a>
+
         <a class="card" th:each="mecanico : ${mecanicos}" th:href="'/mecanico/' + ${mecanico.id_mecanico}">
             <div class="img">
-                <img alt="imagenCircuito"
-                     th:src="${mecanico.rutaImagen != ''} ? @{${mecanico.rutaImagen}} : @{img/mecanico.jpg}">
+                <img alt="imagenCoche"
+                     th:src="${mecanico.rutaImagen != null and mecanico.rutaImagen.length > 0} ? @{/coche/imagen/{m}(m=${mecanico.id_mecanico})} : @{/img/mecanico.jpg}">
                 <span class="badge-tag" th:text="${mecanico.especialidad}"></span>
             </div>
             <div class="details">

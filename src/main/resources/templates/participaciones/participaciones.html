@@ -19,31 +19,33 @@
 </div>
 
 <div class="layout">
-    <form class="filter-box" method="get">
-        <div class="filter-title">
-            <i class="fas fa-filter"> </i> Filtros
-        </div>
-        <div class="filter-group">
-            <label>Circuito</label>
-            <select name="idCircuito" onchange="this.form.submit()">
-                <option th:selected="${idCircuito == null}" value="">Todos</option>
-                <option th:each="circuito : ${listaCircuitos}"
-                        th:selected="${idCircuito != null && idCircuito == circuito.id_circuito}"
-                        th:text="${circuito.nombre}"
-                        th:value="${circuito.id_circuito}"></option>
-            </select>
-        </div>
-        <div class="filter-group">
-            <label>Piloto</label>
-            <select name="idPiloto" onchange="this.form.submit()">
-                <option th:selected="${idPiloto == null}" value="">Todos</option>
-                <option th:each="piloto : ${listaPilotos}"
-                        th:selected="${idPiloto != null && idPiloto == piloto.id_piloto}"
-                        th:text="${piloto.nombre}"
-                        th:value="${piloto.id_piloto}"></option>
-            </select>
-        </div>
-    </form>
+    <div class="filter-box">
+        <form method="get">
+            <div class="filter-title">
+                <i class="fas fa-filter"></i> Filtros
+            </div>
+            <div class="filter-group">
+                <label>Circuito</label>
+                <select name="idCircuito" onchange="this.form.submit()">
+                    <option th:selected="${idCircuito == null}" value="">Todos</option>
+                    <option th:each="circuito : ${listaCircuitos}"
+                            th:selected="${idCircuito != null && idCircuito == circuito.id_circuito}"
+                            th:text="${circuito.nombre}"
+                            th:value="${circuito.id_circuito}"></option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label>Piloto</label>
+                <select name="idPiloto" onchange="this.form.submit()">
+                    <option th:selected="${idPiloto == null}" value="">Todos</option>
+                    <option th:each="piloto : ${listaPilotos}"
+                            th:selected="${idPiloto != null && idPiloto == piloto.id_piloto}"
+                            th:text="${piloto.nombre}"
+                            th:value="${piloto.id_piloto}"></option>
+                </select>
+            </div>
+        </form>
+    </div>
 
     <main class="grid-container">
 

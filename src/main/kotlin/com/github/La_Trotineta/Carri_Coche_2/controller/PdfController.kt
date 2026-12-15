@@ -146,7 +146,7 @@ class PdfController(
             )
         }
         val reparaciones = reparacionServicio.listar().map {
-            PdfReparacion(it.matricula, it.descripcion, it.fecha_entrada, it.estado, it.coste_total)
+            PdfReparacion(it.matricula, it.descripcion, it.fecha_entrada, it.estado.valorCSV, it.coste_total)
         }
         val resumen = listOf(
             ResumenPdf("Nº de mecánicos", mecanicos.size.toString()),

@@ -1,7 +1,11 @@
 package com.github.La_Trotineta.Carri_Coche_2.controller.antonio
 
+import com.github.La_Trotineta.Carri_Coche_2.gestor.GestorCSV
 import com.github.La_Trotineta.Carri_Coche_2.model.antonio.Mecanico
+import com.github.La_Trotineta.Carri_Coche_2.model.junfeng.Coche
 import com.github.La_Trotineta.Carri_Coche_2.service.antonio.MecanicoServicio
+import org.springframework.beans.factory.annotation.Value
+import org.springframework.core.io.Resource
 import org.springframework.core.io.ResourceLoader
 import org.springframework.http.MediaType
 import org.springframework.http.ResponseEntity
@@ -99,6 +103,14 @@ class MecanicoController(
     @GetMapping("/mecanico/borrar/{id_mecanico}")
     fun borrarMecanico(@PathVariable id_mecanico: Int): String {
         mecanicoServicio.borrar(id_mecanico)
+        return "redirect:/mecanicos"
+    }
+
+    @GetMapping("/mecanico/importar")
+    fun importarMecanico(@Value("classpath:data/mecanicos.csv") archivo: Resource): String {
+        for (mecanico in GestorCSV(archivo.filePath).leerCSV<Mecanico>()) {
+            mecanicoServicio.guardar(mecanico)
+        }
         return "redirect:/mecanicos"
     }
 }

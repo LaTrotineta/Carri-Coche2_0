@@ -20,7 +20,7 @@
     <div class="info-group" style="text-align: center; margin-bottom: 20px;">
         <img alt="Imagen del Escuderia"
              style="max-width: 100%; max-height: 250px; border-radius: 8px; object-fit: cover;"
-             th:src="*{rutaImagen != null and #arrays.length(rutaImagen) > 0} ? @{/circuito/imagen/{id}(id=*{idEscuderia})} : @{/img/coches.jpg}"/>
+             th:src="*{rutaImagen != null and #arrays.length(rutaImagen) > 0} ? @{/circuito/imagen/{id}(id=*{idEscuderia})} : @{/img/coche.jpg}"/>
     </div>
 
     <div class="info-group">
