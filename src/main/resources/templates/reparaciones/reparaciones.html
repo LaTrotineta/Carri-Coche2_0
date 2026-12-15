@@ -31,7 +31,7 @@
             </select>
         </div>
     </form>
-    <form method="post" th:action="@{/reparaciones/importar}">
+    <form method="get" th:action="@{/reparacion/importar}">
         <div class="filter-group">
             <label>Importar CSV</label>
             <input type="submit" value="Importar CSV">
@@ -46,7 +46,12 @@
         </a>
 
         <a class="card" th:each="reparacion : ${reparaciones}"
-           th:href="'/reparaciones/' + ${reparacion.id_reparacion}">
+           th:href="'/reparacion/' + ${reparacion.id_reparacion}">
+            <div class="img">
+                <img alt="imagenreparacion"
+                     th:src="${reparacion.rutaImagen != null and reparacion.rutaImagen.length > 0} ? @{/coche/imagen/{m}(m=${reparacion.id_reparacion})} : @{/img/mecanico.jpg}">
+                <span class="badge-tag" th:text="${reparacion.estado}"></span>
+            </div>
             <div class="details">
                 <div class="main-text" th:text="'#' + ${reparacion.id_reparacion}"></div>
                 <div class="secundary-text" th:text="${reparacion.matricula}"></div>

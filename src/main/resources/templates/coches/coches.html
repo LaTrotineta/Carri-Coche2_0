@@ -48,7 +48,7 @@
         <a class="card" th:each="coche : ${coches}" th:href="'/coche/' + ${coche.matricula}">
             <div class="img">
                 <img alt="imagenCoche"
-                     th:src="${coche.rutaImagen != null and coche.rutaImagen.length > 0} ? @{/coche/imagen/{m}(m=${coche.matricula})} : @{/img/coches.jpg}">
+                     th:src="${coche.rutaImagen != null and coche.rutaImagen.length > 0} ? @{/coche/imagen/{m}(m=${coche.matricula})} : @{/img/coche.jpg}">
                 <span class="badge-tag" th:text="${coche.marca}"></span>
             </div>
             <div class="details">
