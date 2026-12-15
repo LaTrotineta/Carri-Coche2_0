@@ -52,7 +52,7 @@
         <a class="card" th:each="escuderia : ${escuderias}" th:href="'/escuderia/' + ${escuderia.idEscuderia}">
             <div class="img">
                 <img alt="imagenEscuderia"
-                     th:src="${escuderia.rutaImagen != null and escuderia.rutaImagen.length > 0} ? @{/escuderia/imagen/{m}(m=${escuderia.idEscuderia})} : @{/img/coche.jpg}">
+                     th:src="${escuderia.rutaImagen != null and escuderia.rutaImagen.length > 0} ? @{/escuderia/imagen/{m}(m=${escuderia.idEscuderia})} : @{/img/escuderia.jpg}">
                 <span class="badge-tag" th:text="${escuderia.pais}"></span>
             </div>
             <div class="details">

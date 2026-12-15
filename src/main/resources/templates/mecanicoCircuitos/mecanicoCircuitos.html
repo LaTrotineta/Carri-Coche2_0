@@ -57,7 +57,7 @@
            th:href="@{/mecanico-circuito/{idCircuito}/{idMecanico}(idCircuito=${asignacion.id_circuito}, idMecanico=${asignacion.id_mecanico})}">
             <div class="img">
                 <img alt="imagenMecanico"
-                     th:src="${asignacion.mecanico != null and asignacion.mecanico.rutaImagen != null and #arrays.length(asignacion.mecanico.rutaImagen) > 0} ? @{/mecanico/imagen/{id}(id=${asignacion.id_mecanico})} : @{/img/circuito.jpeg}">
+                     th:src="${asignacion.mecanico != null and asignacion.mecanico.rutaImagen != null and #arrays.length(asignacion.mecanico.rutaImagen) > 0} ? @{/mecanico/imagen/{id}(id=${asignacion.id_mecanico})} : @{/img/mecanicosCircuitos.jpg}">
                 <span class="badge-tag" th:text="${asignacion.horas_trabajadas} + ' H'"></span>
             </div>
             <div class="details">
