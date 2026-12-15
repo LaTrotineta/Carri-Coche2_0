@@ -28,10 +28,6 @@ class ReparacionesController(
     private val reparacionesServicio: ReparacionServicio,
     private val resourceLoader: ResourceLoader
 ) {
-
-    private val rutaStatic = "img/circuito.jpg"
-
-
     @GetMapping("/reparaciones")
     fun listarReparacions(
         @RequestParam(name = "descripcion", required = false) descripcion: String?,
