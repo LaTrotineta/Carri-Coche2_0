@@ -15,25 +15,33 @@
 </div>
 
 <div class="layout">
-    <form class="filter-box" method="get">
-        <div class="filter-title">
-            <i class="fas fa-filter"> </i> Filtros
-        </div>
-        <div class="filter-group">
-            <label>Ciudad</label>
-            <select name="ciudad" onchange="this.form.submit()">
-                <option value="" th:selected="${ciudad == null || ciudad == ''}">Todas</option>
-                <option th:each="taller : ${listaTalleres}" th:value="${taller.ciudad}" th:text="${taller.ciudad}" th:selected="${ciudad != null && ciudad == taller.ciudad}"></option>
-            </select>
-        </div>
-        <div class="filter-group">
-            <label>Propietario</label>
-            <select name="propietario" onchange="this.form.submit()">
-                <option value="" th:selected="${propietario == null || propietario == ''}">Todas</option>
-                <option th:each="taller : ${listaTalleres}" th:value="${taller.propietario}" th:text="${taller.propietario}" th:selected="${propietario != null && propietario == taller.propietario}"></option>
-            </select>
-        </div>
-    </form>
+    <div class="filter-box">
+        <form method="get">
+            <div class="filter-title">
+                <i class="fas fa-filter"> </i> Filtros
+            </div>
+            <div class="filter-group">
+                <label>Ciudad</label>
+                <select name="ciudad" onchange="this.form.submit()">
+                    <option value="" th:selected="${ciudad == null || ciudad == ''}">Todas</option>
+                    <option th:each="taller : ${listaTalleres}" th:value="${taller.ciudad}" th:text="${taller.ciudad}" th:selected="${ciudad != null && ciudad == taller.ciudad}"></option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label>Propietario</label>
+                <select name="propietario" onchange="this.form.submit()">
+                    <option value="" th:selected="${propietario == null || propietario == ''}">Todas</option>
+                    <option th:each="taller : ${listaTalleres}" th:value="${taller.propietario}" th:text="${taller.propietario}" th:selected="${propietario != null && propietario == taller.propietario}"></option>
+                </select>
+            </div>
+        </form>
+        <form method="get" th:action="@{/taller/importar}">
+            <div class="filter-group">
+                <label>Importar CSV</label>
+                <input type="submit" value="Importar CSV">
+            </div>
+        </form>
+    </div>
 
     <main class="grid-container">
 

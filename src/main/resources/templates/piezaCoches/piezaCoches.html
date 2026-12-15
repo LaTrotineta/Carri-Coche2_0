@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>La Tritoneta - Piezas por Coche</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="/style/circuitos.css" rel="stylesheet">
+</head>
+<body>
+
+<div class="header-nav">
+    <div class="logo">LA <span>TRITONETA</span></div>
+    <div style="display: flex; gap: 15px;">
+        <a href="/submenus/Santiago.html" style="color: #9ca3af; text-decoration: none; font-size: 0.85rem;"><i class="fas fa-arrow-left"></i>
+            Volver al CRUD de Santiago</a>
+        <a href="/" style="color: #9ca3af; text-decoration: none; font-size: 0.85rem;"><i class="fas fa-home"></i>
+            Inicio</a>
+    </div>
+</div>
+
+<div class="layout">
+    <div class="filter-box">
+        <form method="get">
+            <div class="filter-title">
+                <i class="fas fa-filter"></i> Filtros
+            </div>
+            <div class="filter-group">
+                <label>Pieza</label>
+                <select name="idPieza" onchange="this.form.submit()">
+                    <option th:selected="${idPieza == null}" value="">Todas</option>
+                    <option th:each="pieza : ${listaPiezas}"
+                            th:selected="${idPieza != null && idPieza == pieza.id_pieza}"
+                            th:text="${pieza.nombre}"
+                            th:value="${pieza.id_pieza}"></option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label>Coche</label>
+                <select name="matricula" onchange="this.form.submit()">
+                    <option th:selected="${matricula == null || matricula == ''}" value="">Todos</option>
+                    <option th:each="coche : ${listaCoches}"
+                            th:selected="${matricula != null && matricula == coche.matricula}"
+                            th:text="${coche.matricula}"
+                            th:value="${coche.matricula}"></option>
+                </select>
+            </div>
+        </form>
+    </div>
+
+    <main class="grid-container">
+
+        <a class="card new" th:href="@{/pieza-coche/nueva}">
+            <i class="fas fa-plus fa-3x"></i>
+        </a>
+
+        <a class="card" th:each="piezaCoche : ${piezaCoches}"
+           th:href="@{/pieza-coche/{idPieza}/{matricula}(idPieza=${piezaCoche.idPieza}, matricula=${piezaCoche.matricula})}">
+            <div class="img">
+                <img alt="imagenCoche" th:src="@{/img/coches.jpg}">
+                <span class="badge-tag" th:text="${piezaCoche.cantidad} + ' ud'"></span>
+            </div>
+            <div class="details">
+                <div class="main-text" th:text="'Pieza #' + ${piezaCoche.idPieza} + ' · Coche ' + ${piezaCoche.matricula}"></div>
+                <div class="secundary-text" th:text="'Pieza #' + ${piezaCoche.idPieza}"></div>
+                <div class="info">
+                    <span><i class="fas fa-car"></i> <th:block th:text="'Coche: ' + ${piezaCoche.matricula}"/></span>
+                    <span><i class="fas fa-cubes"></i> <th:block th:text="'Cantidad: ' + ${piezaCoche.cantidad}"/></span>
+                </div>
+            </div>
+        </a>
+    </main>
+</div>
+
+</body>
+</html>

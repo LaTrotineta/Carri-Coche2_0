@@ -5,6 +5,7 @@ import com.github.La_Trotineta.Carri_Coche_2.model.santiago.Taller
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.core.io.Resource
 import org.springframework.stereotype.Repository
+import java.nio.file.Path
 
 @Repository
 class TallerRepository(
@@ -26,6 +27,9 @@ class TallerRepository(
             gestorTallerDAO.insertarTaller(taller)
         }
     }
+
+    // ponytail: Path.of(archivo.uri) asume classpath explotado; en JAR habría que extraer el CSV a temp.
+    fun importarCSV() = gestorTallerDAO.importarCSV(Path.of(archivo.uri))
 
     fun borrarPorId(id_taller: Int) {
         gestorTallerDAO.eliminarTaller(id_taller)

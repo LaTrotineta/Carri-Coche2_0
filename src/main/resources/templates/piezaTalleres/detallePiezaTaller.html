@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta content="width=device-width, initial-scale=1.0" name="viewport">
+    <title>La Tritoneta - Detalle Pieza - Taller</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="/style/detalles/detalleCoche.css" rel="stylesheet">
+</head>
+<body>
+
+<header class="header-nav">
+    <a class="logo" href="/">LA <span class="red-text">TRITONETA</span></a>
+</header>
+
+<main class="detail-card" th:object="${piezaTaller}">
+    <h2 class="detail-title">DETALLE DE RELACIÓN</h2>
+    <p class="detail-subtitle">Especificaciones de la relación pieza - taller.</p>
+
+    <div class="info-row">
+        <div class="info-group">
+            <span class="info-label"><i class="fas fa-id-card"></i> ID Pieza</span>
+            <div class="info-value" th:text="*{idPieza}"></div>
+        </div>
+        <div class="info-group">
+            <span class="info-label"><i class="fas fa-wrench"></i> Taller</span>
+            <div class="info-value" th:text="'#' + *{idTaller}"></div>
+        </div>
+    </div>
+
+    <div class="info-row">
+        <div class="info-group">
+            <span class="info-label"><i class="fas fa-cubes"></i> Cantidad</span>
+            <div class="info-value" th:text="*{cantidad} + ' ud'"></div>
+        </div>
+    </div>
+
+    <div class="card-actions">
+        <a class="btn btn-outline" href="/pieza-talleres"><i class="fas fa-arrow-left"></i> Volver</a>
+
+        <a class="btn btn-red"
+           onclick="return confirm('¿Estás seguro de que deseas borrar esta relación?\nEsta acción no se puede deshacer.');"
+           th:href="@{/pieza-taller/borrar/{idPieza}/{idTaller}(idPieza=*{idPieza}, idTaller=*{idTaller})}"><i class="fas fa-trash"></i> Borrar</a>
+    </div>
+</main>
+</body>
+</html>

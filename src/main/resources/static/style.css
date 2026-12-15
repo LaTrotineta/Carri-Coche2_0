@@ -158,3 +158,24 @@ body {
     padding: 0 10px;
     text-shadow: 0 2px 4px rgba(0, 0, 0, 0.8);
 }
+
+.btn-pdf {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background-color: #ff2a3c;
+    color: #ffffff;
+    padding: 10px 18px;
+    border-radius: 6px;
+    font-weight: 700;
+    font-size: 0.85rem;
+    text-decoration: none;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-top: 12px;
+    transition: background-color 0.2s ease, transform 0.1s ease;
+}
+.btn-pdf:hover {
+    background-color: #e01e2f;
+    transform: translateY(-1px);
+}

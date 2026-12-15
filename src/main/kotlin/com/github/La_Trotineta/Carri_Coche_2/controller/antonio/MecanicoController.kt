@@ -61,7 +61,7 @@ class MecanicoController(
 
     @GetMapping("/mecanico/nuevo")
     fun nuevoMecanico(model: Model): String {
-        val mecanicoVacio = Mecanico(mecanicoServicio.listar().last().id_mecanico + 1, "", "", 0, 0.0)
+        val mecanicoVacio = Mecanico((mecanicoServicio.listar().last().id_mecanico ?: 0) + 1, "", "", 0, 0.0)
         model.addAttribute("mecanico", mecanicoVacio)
         model.addAttribute("titulo", "Nuevo Mecanico")
         return "mecanicos/formMecanico"

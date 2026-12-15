@@ -15,22 +15,30 @@
 </div>
 
 <div class="layout">
-    <form class="filter-box" method="get">
-        <div class="filter-title">
-            <i class="fas fa-filter"> </i> Filtros
-        </div>
-        <div class="filter-group">
-            <label>Pieza</label>
-            <label>
-                <select name="fabricante" onchange="this.form.submit()">
-                    <option th:selected="${fabricante == null || fabricante == ''}" value="">Todos</option>
-                    <option th:each="pieza : ${listaPiezas}" th:selected="${fabricante != null && fabricante == pieza.fabricante}"
-                            th:text="${pieza.fabricante}"
-                            th:value="${pieza.fabricante}"></option>
-                </select>
-            </label>
-        </div>
-    </form>
+    <div class="filter-box">
+        <form method="get">
+            <div class="filter-title">
+                <i class="fas fa-filter"> </i> Filtros
+            </div>
+            <div class="filter-group">
+                <label>Pieza</label>
+                <label>
+                    <select name="fabricante" onchange="this.form.submit()">
+                        <option th:selected="${fabricante == null || fabricante == ''}" value="">Todos</option>
+                        <option th:each="pieza : ${listaPiezas}" th:selected="${fabricante != null && fabricante == pieza.fabricante}"
+                                th:text="${pieza.fabricante}"
+                                th:value="${pieza.fabricante}"></option>
+                    </select>
+                </label>
+            </div>
+        </form>
+        <form method="get" th:action="@{/pieza/importar}">
+            <div class="filter-group">
+                <label>Importar CSV</label>
+                <input type="submit" value="Importar CSV">
+            </div>
+        </form>
+    </div>
 
     <main class="grid-container">
 

@@ -5,6 +5,7 @@ import com.github.La_Trotineta.Carri_Coche_2.model.santiago.Pieza
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.core.io.Resource
 import org.springframework.stereotype.Repository
+import java.nio.file.Path
 
 
 /**
@@ -31,6 +32,9 @@ class PiezaRepository(
             gestorPiezaDAO.insertarPieza(pieza)
         }
     }
+
+    // ponytail: Path.of(archivo.uri) asume classpath explotado; en JAR habría que extraer el CSV a temp.
+    fun importarCSV() = gestorPiezaDAO.importarCSV(Path.of(archivo.uri))
 
     fun borrarPorId(id_pieza: Int) {
         gestorPiezaDAO.eliminarPieza(id_pieza)

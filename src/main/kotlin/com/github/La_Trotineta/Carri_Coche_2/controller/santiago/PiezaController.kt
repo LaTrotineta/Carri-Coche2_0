@@ -91,6 +91,12 @@ class PiezaController(
         return "redirect:/piezas"
     }
 
+    @GetMapping("/pieza/importar")
+    fun importarCSV(): String {
+        piezaService.importarCSV()
+        return "redirect:/piezas"
+    }
+
     @GetMapping("/pieza/borrar/{id_pieza}")
     fun borrarPieza(@PathVariable id_pieza: Int): String {
         piezaService.borrar(id_pieza)
