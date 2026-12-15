@@ -17,15 +17,15 @@ class MecanicoDAO(private val dataSource: DataSource) {
         val lista = mutableListOf<Mecanico>()
         dataSource.connection.use { conn ->
             conn.createStatement().use { stmt ->
-                stmt.executeQuery("SELECT * FROM mecanicos").use { rs ->
+                stmt.executeQuery("SELECT * FROM mecanico").use { rs ->
                     while (rs.next()) {
                         lista.add(
                             Mecanico(
                                 id_mecanico = rs.getInt("id_mecanico"),
-                                nombre = rs.getString("nombre_mecanico"),
+                                nombre = rs.getString("nombre"),
                                 especialidad = rs.getString("especialidad"),
                                 experiencia = rs.getInt("experiencia"),
-                                tarifaHora = rs.getDouble("tarifa")
+                                tarifaHora = rs.getDouble("tarifa_hora")
                             )
                         )
                     }
