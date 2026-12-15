@@ -17,7 +17,8 @@ class CochesEscuderiaRepository(
 ) {
     fun leerTodasCocheEscuderia(): List<CocheEscuderia> = gestorCocheEscuderiaDAO.listarCocheEscuderia()
 
-    fun buscarPorIDs(matricula: String, idEscuderia: Int): CocheEscuderia? = gestorCocheEscuderiaDAO.listarCocheEscuderia().find { it.matricula == matricula && it.idEscuderia == idEscuderia }
+    fun buscarPorIDs(matricula: String, idEscuderia: Int): CocheEscuderia? =
+        gestorCocheEscuderiaDAO.consultarCocheEscuderia(matricula, idEscuderia)
 
     fun guardarCocheEscuderia(cocheEscuderia: CocheEscuderia) {
         gestorCocheEscuderiaDAO.registrarCocheEscuderia(cocheEscuderia.matricula, cocheEscuderia.idEscuderia, cocheEscuderia.duracion)
