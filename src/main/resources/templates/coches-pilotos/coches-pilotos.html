@@ -57,7 +57,7 @@
            th:href="@{/coche-piloto/{matricula}/{idPiloto}(matricula=${cp.matricula}, idPiloto=${cp.idPiloto})}">
             <div class="img">
                 <img alt="imagenCoche"
-                     th:src="${cp.coche != null and cp.coche.rutaImagen != null and cp.coche.rutaImagen.length > 0} ? @{/coche/imagen/{m}(m=${cp.matricula})} : @{/img/coche.jpg}">
+                     th:src="${cp.coche != null and cp.coche.rutaImagen != null and cp.coche.rutaImagen.length > 0} ? @{/coche/imagen/{m}(m=${cp.matricula})} : @{/img/cochesPiloto.jpg}">
                 <span class="badge-tag" th:text="'x' + ${cp.cantidad}"></span>
             </div>
             <div class="details">
