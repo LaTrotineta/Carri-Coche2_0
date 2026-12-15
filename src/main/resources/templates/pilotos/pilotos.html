@@ -65,7 +65,7 @@
         <a class="card" th:each="piloto : ${pilotos}" th:href="@{/piloto/{id}(id=${piloto.id_piloto})}">
             <div class="img">
                 <img alt="imagenPiloto"
-                     th:src="${piloto.rutaImagen != null and #arrays.length(piloto.rutaImagen) > 0} ? @{/piloto/imagen/{id}(id=${piloto.id_piloto})} : @{/img/piloto.jpeg}">
+                     th:src="${piloto.rutaImagen != null and #arrays.length(piloto.rutaImagen) > 0} ? @{/piloto/imagen/{id}(id=${piloto.id_piloto})} : @{/img/piloto.jpg}">
                 <span class="badge-tag" th:text="${piloto.nacionalidad}"></span>
             </div>
             <div class="details">

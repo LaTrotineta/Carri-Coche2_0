@@ -57,7 +57,7 @@
            th:href="@{/participacion/{idCircuito}/{idPiloto}(idCircuito=${participacion.id_circuito}, idPiloto=${participacion.id_piloto})}">
             <div class="img">
                 <img alt="imagenParticipacion"
-                     th:src="${participacion.piloto != null and participacion.piloto.rutaImagen != null and #arrays.length(participacion.piloto.rutaImagen) > 0} ? @{/piloto/imagen/{id}(id=${participacion.id_piloto})} : @{/img/piloto.jpeg}">
+                     th:src="${participacion.piloto != null and participacion.piloto.rutaImagen != null and #arrays.length(participacion.piloto.rutaImagen) > 0} ? @{/piloto/imagen/{id}(id=${participacion.id_piloto})} : @{/img/participacion.jpg}">
                 <span class="badge-tag" th:text="'+' + ${participacion.puntos_obtenidos} + ' PTS'"></span>
             </div>
             <div class="details">
