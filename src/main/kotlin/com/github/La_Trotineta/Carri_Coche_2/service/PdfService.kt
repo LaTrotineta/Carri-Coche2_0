@@ -44,7 +44,7 @@ class PdfService {
             val tablaCabecera = PdfPTable(2)
             tablaCabecera.widthPercentage = 100f
             tablaCabecera.setWidths(floatArrayOf(1.2f, 4f))
-            tablaCabecera.setSpacingAfter(15f)
+            tablaCabecera.setSpacingAfter(18f)
 
             val celdaImagen = PdfPCell()
             celdaImagen.border = Rectangle.NO_BORDER
@@ -70,10 +70,15 @@ class PdfService {
 
             for (seccion in secciones) {
                 if (seccion.filas.isEmpty()) continue
-                document.add(Paragraph(seccion.subtitulo, fuenteSeccion))
+                val tituloSeccion = Paragraph(seccion.subtitulo, fuenteSeccion).apply {
+                    spacingBefore = 6f
+                    spacingAfter = 10f
+                }
+                document.add(tituloSeccion)
 
                 val tabla = PdfPTable(seccion.cabeceras.size)
                 tabla.widthPercentage = 100f
+                tabla.setSpacingBefore(4f)
                 tabla.setSpacingAfter(20f)
 
                 for (cabecera in seccion.cabeceras) {
@@ -96,9 +101,15 @@ class PdfService {
             }
 
             if (resumen.isNotEmpty()) {
-                document.add(Paragraph("Resumen", fuenteSeccion))
+                val tituloResumen = Paragraph("Resumen", fuenteSeccion).apply {
+                    spacingBefore = 6f
+                    spacingAfter = 10f
+                }
+                document.add(tituloResumen)
+
                 val tablaResumen = PdfPTable(2)
                 tablaResumen.widthPercentage = 100f
+                tablaResumen.setSpacingBefore(4f)
                 tablaResumen.setSpacingAfter(20f)
 
                 for (cabecera in listOf("Concepto", "Valor")) {

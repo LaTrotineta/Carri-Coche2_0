@@ -4,14 +4,18 @@
     <meta charset="UTF-8">
     <title>La Tritoneta - Catálogo de Vehículos</title>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
-    <link href="/style/mecanicos.css" rel="stylesheet">
+    <link href="/style/circuitos.css" rel="stylesheet">
 </head>
 <body>
 
 <div class="header-nav">
     <div class="logo">LA <span>TRITONETA</span></div>
-    <a href="/" style="color: #9ca3af; text-decoration: none; font-size: 0.85rem;"><i class="fas fa-home"></i>
-        Inicio</a>
+    <div style="display: flex; gap: 15px;">
+        <a href="/submenus/Antonio.html" style="color: #9ca3af; text-decoration: none; font-size: 0.85rem;"><i class="fas fa-arrow-left"></i>
+            Volver al CRUD de Antonio</a>
+        <a href="/" style="color: #9ca3af; text-decoration: none; font-size: 0.85rem;"><i class="fas fa-home"></i>
+            Inicio</a>
+    </div>
 </div>
 
 <div class="layout">
@@ -32,10 +36,12 @@
             </div>
         </form>
 
-        <form method="get" th:action="@{/mecanico/importar}">
+        <form method="get" style="margin-top: 25px; padding-top: 20px; border-top: 1px solid #1f2937;" th:action="@{/mecanico/importar}">
+            <div class="filter-title">
+                <i class="fas fa-file-csv"></i> Datos CSV
+            </div>
             <div class="filter-group">
-                <label>Importar CSV</label>
-                <input type="submit" value="Importar CSV">
+                <input style="cursor: pointer;" type="submit" value="Importar CSV">
             </div>
         </form>
     </div>
