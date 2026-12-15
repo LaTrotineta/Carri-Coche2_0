@@ -1,7 +1,10 @@
 package com.github.La_Trotineta.Carri_Coche_2.controller.alex
 
+import com.github.La_Trotineta.Carri_Coche_2.gestor.GestorCSV
 import com.github.La_Trotineta.Carri_Coche_2.model.alex.Circuito
 import com.github.La_Trotineta.Carri_Coche_2.service.alex.CircuitoService
+import org.springframework.beans.factory.annotation.Value
+import org.springframework.core.io.Resource
 import org.springframework.core.io.ResourceLoader
 import org.springframework.http.MediaType
 import org.springframework.http.ResponseEntity
@@ -100,6 +103,15 @@ class CircuitoController(
     @GetMapping("/circuito/borrar/{id_circuito}")
     fun borrarCircuito(@PathVariable id_circuito: Int): String {
         circuitoService.borrar(id_circuito)
+        return "redirect:/circuitos"
+    }
+
+    // 7. IMPORTAR CSV
+    @GetMapping("/circuito/importar")
+    fun importarCircuitos(@Value("classpath:data/circuitos.csv") archivo: Resource): String {
+        for (circuito in GestorCSV(archivo.filePath).leerCSV<Circuito>()) {
+            circuitoService.guardar(circuito)
+        }
         return "redirect:/circuitos"
     }
 }

@@ -19,31 +19,39 @@
 </div>
 
 <div class="layout">
-    <form class="filter-box" method="get">
-        <div class="filter-title">
-            <i class="fas fa-filter"> </i> Filtros
-        </div>
-        <div class="filter-group">
-            <label>Nacionalidad</label>
-            <select name="nacionalidad" onchange="this.form.submit()">
-                <option th:selected="${nacionalidad == null || nacionalidad == ''}" value="">Todas</option>
-                <option th:each="piloto : ${listaPilotos}"
-                        th:selected="${nacionalidad != null && nacionalidad == piloto.nacionalidad}"
-                        th:text="${piloto.nacionalidad}"
-                        th:value="${piloto.nacionalidad}"></option>
-            </select>
-        </div>
-        <div class="filter-group">
-            <label>Escudería</label>
-            <select name="escuderia" onchange="this.form.submit()">
-                <option th:selected="${escuderia == null || escuderia == ''}" value="">Todas</option>
-                <option th:each="piloto : ${listaPilotos}"
-                        th:selected="${escuderia != null && escuderia == piloto.escuderia}"
-                        th:text="${piloto.escuderia}"
-                        th:value="${piloto.escuderia}"></option>
-            </select>
-        </div>
-    </form>
+    <div class="filter-box">
+        <form method="get">
+            <div class="filter-title">
+                <i class="fas fa-filter"> </i> Filtros
+            </div>
+            <div class="filter-group">
+                <label>Nacionalidad</label>
+                <select name="nacionalidad" onchange="this.form.submit()">
+                    <option th:selected="${nacionalidad == null || nacionalidad == ''}" value="">Todas</option>
+                    <option th:each="piloto : ${listaPilotos}"
+                            th:selected="${nacionalidad != null && nacionalidad == piloto.nacionalidad}"
+                            th:text="${piloto.nacionalidad}"
+                            th:value="${piloto.nacionalidad}"></option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label>Escudería</label>
+                <select name="escuderia" onchange="this.form.submit()">
+                    <option th:selected="${escuderia == null || escuderia == ''}" value="">Todas</option>
+                    <option th:each="piloto : ${listaPilotos}"
+                            th:selected="${escuderia != null && escuderia == piloto.escuderia}"
+                            th:text="${piloto.escuderia}"
+                            th:value="${piloto.escuderia}"></option>
+                </select>
+            </div>
+        </form>
+        <form method="get" th:action="@{/piloto/importar}">
+            <div class="filter-group">
+                <label>Importar CSV</label>
+                <input type="submit" value="Importar CSV">
+            </div>
+        </form>
+    </div>
 
     <main class="grid-container">
 

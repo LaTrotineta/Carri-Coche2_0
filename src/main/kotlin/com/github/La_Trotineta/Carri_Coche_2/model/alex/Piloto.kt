@@ -5,7 +5,7 @@ package com.github.La_Trotineta.Carri_Coche_2.model.alex
  * Entidad:Circuitos,Piloto
  */
 data class Piloto(
-    val id_piloto: Int? = null,
+    val id_piloto: Int = 0,
     var nombre: String,
     var escuderia: String,
     var nacionalidad: String,
