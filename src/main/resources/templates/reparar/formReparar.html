@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta content="width=device-width, initial-scale=1.0" name="viewport">
+    <title>La Tritoneta - Nueva Asignación</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="/style/detalles/detalleCoche.css" rel="stylesheet">
+</head>
+<body>
+
+<header class="header-nav">
+    <a class="logo" href="/">LA <span class="red-text">TRITONETA</span></a>
+</header>
+
+<form class="detail-card" method="post" th:action="@{/reparar/guardar}" th:object="${reparar}">
+    <h2 class="detail-title" th:text="${titulo}"></h2>
+    <p class="detail-subtitle">Asocia una reparación existente con un mecánico y registra la cantidad.</p>
+
+    <div class="info-row">
+        <div class="info-group">
+            <label class="info-label" for="id_reparacion"><i class="fas fa-wrench"></i> Reparación Existente</label>
+            <select class="info-value" id="id_reparacion" required th:field="*{id_reparacion}">
+                <option disabled value="0">-- Selecciona una reparación --</option>
+                <option th:each="rep : ${listaReparaciones}"
+                        th:text="'#' + ${rep.id_reparacion} + ' - ' + ${rep.matricula} + ' (' + ${rep.descripcion} + ')'"
+                        th:value="${rep.id_reparacion}"></option>
+            </select>
+        </div>
+
+        <div class="info-group">
+            <label class="info-label" for="id_mecanico"><i class="fas fa-user"></i> Mecánico Existente</label>
+            <select class="info-value" id="id_mecanico" required th:field="*{id_mecanico}">
+                <option disabled value="0">-- Selecciona un mecánico --</option>
+                <option th:each="mec : ${listaMecanicos}"
+                        th:text="'#' + ${mec.id_mecanico} + ' - ' + ${mec.nombre}"
+                        th:value="${mec.id_mecanico}"></option>
+            </select>
+        </div>
+    </div>
+
+    <div class="info-group">
+        <label class="info-label" for="cantidad"><i class="fas fa-cubes"></i> Cantidad</label>
+        <input class="info-value" id="cantidad" min="1" oninput="if(this.value < 1) this.value = 1;"
+               onkeydown="if(event.key==='-') event.preventDefault();" pattern="\d*" required step="1"
+               th:field="*{cantidad}" type="number"/>
+    </div>
+
+    <div class="card-actions">
+        <a class="btn btn-outline" href="/reparar"><i class="fas fa-arrow-left"></i> Volver</a>
+        <button class="btn btn-red" type="submit"><i class="fas fa-save"></i> Registrar Relación</button>
+    </div>
+</form>
+</body>
+</html>
