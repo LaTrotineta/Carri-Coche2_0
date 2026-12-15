@@ -1,23 +1,23 @@
 package com.github.La_Trotineta.Carri_Coche_2.controller
 
-import com.github.La_Trotineta.Carri_Coche_2.model.alex.PdfCircuito
-import com.github.La_Trotineta.Carri_Coche_2.model.alex.PdfPiloto
-import com.github.La_Trotineta.Carri_Coche_2.model.antonio.PdfMecanico
-import com.github.La_Trotineta.Carri_Coche_2.model.antonio.PdfReparacion
-import com.github.La_Trotineta.Carri_Coche_2.model.junfeng.PdfCoche
-import com.github.La_Trotineta.Carri_Coche_2.model.junfeng.PdfEscuderia
-import com.github.La_Trotineta.Carri_Coche_2.model.santiago.PdfPieza
-import com.github.La_Trotineta.Carri_Coche_2.model.santiago.PdfTaller
+
 import com.github.La_Trotineta.Carri_Coche_2.service.PdfService
 import com.github.La_Trotineta.Carri_Coche_2.service.SeccionPdf
 import com.github.La_Trotineta.Carri_Coche_2.service.alex.CircuitoService
+import com.github.La_Trotineta.Carri_Coche_2.service.alex.PilotoService
 import com.github.La_Trotineta.Carri_Coche_2.service.antonio.MecanicoServicio
+import com.github.La_Trotineta.Carri_Coche_2.service.antonio.ReparacionServicio
+import com.github.La_Trotineta.Carri_Coche_2.service.junfeng.CocheService
+import com.github.La_Trotineta.Carri_Coche_2.service.junfeng.EscuderiaService
+import com.github.La_Trotineta.Carri_Coche_2.service.santiago.PiezaService
+import com.github.La_Trotineta.Carri_Coche_2.service.santiago.TallerService
 import org.springframework.core.io.InputStreamResource
 import org.springframework.http.HttpHeaders
 import org.springframework.http.MediaType
 import org.springframework.http.ResponseEntity
 import org.springframework.stereotype.Controller
 import org.springframework.web.bind.annotation.GetMapping
+import kotlin.collections.map
 
 // ponytail: el informe vuelca todas las filas sin paginar; si una entidad crece, limitar o paginar aquí.
 @Controller
