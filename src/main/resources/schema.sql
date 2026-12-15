@@ -145,6 +145,7 @@ CREATE TABLE IF NOT EXISTS taller_pieza (
 CREATE TABLE IF NOT EXISTS pieza_coche (
                                             matricula  TEXT NOT NULL,
                                             id_pieza   INTEGER NOT NULL,
+                                            cantidad   INTEGER NOT NULL DEFAULT 1,
                                             PRIMARY KEY (matricula, id_pieza),
                                             FOREIGN KEY (matricula) REFERENCES coche (matricula)
                                                 ON UPDATE CASCADE ON DELETE CASCADE,
