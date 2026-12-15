@@ -1,63 +1,53 @@
 package com.github.La_Trotineta.Carri_Coche_2.dao.antonio
 
-
 import com.github.La_Trotineta.Carri_Coche_2.model.antonio.Mecanico
 import org.springframework.stereotype.Repository
 import javax.sql.DataSource
 
 /**
- *
  * @author Antonio de la torre Gimenez
  * Entidad: Mecanicos
- *
- * */
-
+ */
 @Repository
 class MecanicoDAO(private val dataSource: DataSource) {
+
     fun listarMecanicos(): List<Mecanico> {
         val lista = mutableListOf<Mecanico>()
         dataSource.connection.use { conn ->
             conn.createStatement().use { stmt ->
-                stmt.executeQuery("SELECT * FROM mecanicos").use { rs ->
+                stmt.executeQuery("SELECT id_mecanico, nombre, especialidad, experiencia, tarifa_hora FROM mecanico").use { rs ->
                     while (rs.next()) {
                         lista.add(
                             Mecanico(
                                 id_mecanico = rs.getInt("id_mecanico"),
-                                nombre = rs.getString("nombre_mecanico"),
+                                nombre = rs.getString("nombre"),
                                 especialidad = rs.getString("especialidad"),
                                 experiencia = rs.getInt("experiencia"),
-                                tarifaHora = rs.getDouble("tarifa")
+                                tarifaHora = rs.getDouble("tarifa_hora")
                             )
                         )
                     }
                 }
             }
         }
-        for (mecanicos in lista) {
-            println(
-                "ID: ${mecanicos.id_mecanico}, " +
-                        "Nombre: ${mecanicos.nombre}, " +
-                        "Especialidad: ${mecanicos.especialidad}, " +
-                        "Experiencia: ${mecanicos.experiencia}, " +
-                        "Tarifa: ${mecanicos.tarifaHora} "
-            )
-        }
         return lista
     }
 
     fun consultarMecanicoPorId(id: Int): Mecanico? {
-        var mecanico: Mecanico? = null;
+        var mecanico: Mecanico? = null
         dataSource.connection.use { conn ->
-            conn.prepareStatement("SELECT * FROM mecanico WHERE id_mecanico = ?").use { pstmt ->
+            conn.prepareStatement(
+                "SELECT id_mecanico, nombre, especialidad, experiencia, tarifa_hora FROM mecanico WHERE id_mecanico = ?"
+            ).use { pstmt ->
                 pstmt.setInt(1, id)
                 pstmt.executeQuery().use { rs ->
                     if (rs.next()) {
                         mecanico = Mecanico(
                             id_mecanico = rs.getInt("id_mecanico"),
-                            nombre = rs.getString("nombre_mecanico"),
+                            nombre = rs.getString("nombre"),
                             especialidad = rs.getString("especialidad"),
                             experiencia = rs.getInt("experiencia"),
-                            tarifaHora = rs.getDouble("tarifa")
+                            tarifaHora = rs.getDouble("tarifa_hora")
                         )
                     }
                 }
@@ -69,7 +59,7 @@ class MecanicoDAO(private val dataSource: DataSource) {
     fun insertarMecanico(mecanico: Mecanico) {
         dataSource.connection.use { conn ->
             conn.prepareStatement(
-                "INSERT INTO mecanicos(nombre_mecanico, especialidad, experiencia, tarifa) VALUES (?, ?, ?, ?)"
+                "INSERT INTO mecanico(nombre, especialidad, experiencia, tarifa_hora) VALUES (?, ?, ?, ?)"
             ).use { pstmt ->
                 pstmt.setString(1, mecanico.nombre)
                 pstmt.setString(2, mecanico.especialidad)
@@ -82,13 +72,9 @@ class MecanicoDAO(private val dataSource: DataSource) {
     }
 
     fun actualizarMecanico(mecanico: Mecanico) {
-        if (mecanico.id_mecanico == null) {
-            println("No se puede actualizar un mecanico sin id.")
-            return
-        }
         dataSource.connection.use { conn ->
             conn.prepareStatement(
-                "UPDATE mecanicos SET nombre_mecanico = ?, especialidad = ?, experiencia = ?, tarifa = ? WHERE id_mecanico = ?"
+                "UPDATE mecanico SET nombre = ?, especialidad = ?, experiencia = ?, tarifa_hora = ? WHERE id_mecanico = ?"
             ).use { pstmt ->
                 pstmt.setString(1, mecanico.nombre)
                 pstmt.setString(2, mecanico.especialidad)
@@ -109,11 +95,16 @@ class MecanicoDAO(private val dataSource: DataSource) {
         dataSource.connection.use { conn ->
             conn.autoCommit = false
             try {
+                // Eliminar relaciones en tablas intermedias antes de borrar el mecánico
+                conn.prepareStatement("DELETE FROM mecanico_circuito WHERE id_mecanico = ?").use {
+                    it.setInt(1, idMecanico)
+                    it.executeUpdate()
+                }
                 val reparaciones = conn.prepareStatement("DELETE FROM reparar WHERE id_mecanico = ?").use {
                     it.setInt(1, idMecanico)
                     it.executeUpdate()
                 }
-                val filas = conn.prepareStatement("DELETE FROM mecanicos WHERE id_mecanico = ?").use {
+                val filas = conn.prepareStatement("DELETE FROM mecanico WHERE id_mecanico = ?").use {
                     it.setInt(1, idMecanico)
                     it.executeUpdate()
                 }

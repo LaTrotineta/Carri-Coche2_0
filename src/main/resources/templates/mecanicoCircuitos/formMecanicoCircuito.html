@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta content="width=device-width, initial-scale=1.0" name="viewport">
+    <title>La Tritoneta - Nueva Asignación Mecánico - Circuito</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="/style/detalles/detalleCoche.css" rel="stylesheet">
+</head>
+<body>
+
+<header class="header-nav">
+    <a class="logo" href="/">LA <span class="red-text">TRITONETA</span></a>
+</header>
+
+<form class="detail-card" method="post" th:action="@{/mecanico-circuito/guardar}" th:object="${asignacion}">
+    <h2 class="detail-title" th:text="${titulo}"></h2>
+    <p class="detail-subtitle">Asocia un circuito existente con un mecánico y registra las horas trabajadas.</p>
+
+    <div class="info-row">
+        <div class="info-group">
+            <label class="info-label" for="id_circuito"><i class="fas fa-road"></i> Circuito Existente</label>
+            <select class="info-value" id="id_circuito" required th:field="*{id_circuito}">
+                <option disabled value="0">-- Selecciona un circuito --</option>
+                <option th:each="circuito : ${listaCircuitos}"
+                        th:text="'#' + ${circuito.id_circuito} + ' - ' + ${circuito.nombre}"
+                        th:value="${circuito.id_circuito}"></option>
+            </select>
+        </div>
+
+        <div class="info-group">
+            <label class="info-label" for="id_mecanico"><i class="fas fa-wrench"></i> Mecánico Existente</label>
+            <select class="info-value" id="id_mecanico" required th:field="*{id_mecanico}">
+                <option disabled value="0">-- Selecciona un mecánico --</option>
+                <option th:each="mecanico : ${listaMecanicos}"
+                        th:text="'#' + ${mecanico.id_mecanico} + ' - ' + ${mecanico.nombre} + ' (' + ${mecanico.especialidad} + ')'"
+                        th:value="${mecanico.id_mecanico}"></option>
+            </select>
+        </div>
+    </div>
+
+    <div class="info-group">
+        <label class="info-label" for="horas_trabajadas"><i class="fas fa-clock"></i> Horas Trabajadas</label>
+        <input class="info-value" id="horas_trabajadas" min="0" oninput="if(this.value < 0) this.value = 0;"
+               onkeydown="if(event.key==='-') event.preventDefault();" pattern="\d*" required step="1"
+               th:field="*{horas_trabajadas}" type="number"/>
+    </div>
+
+    <div class="card-actions">
+        <a class="btn btn-outline" href="/mecanico-circuitos"><i class="fas fa-arrow-left"></i> Volver</a>
+        <button class="btn btn-red" type="submit"><i class="fas fa-save"></i> Registrar Relación</button>
+    </div>
+</form>
+</body>
+</html>

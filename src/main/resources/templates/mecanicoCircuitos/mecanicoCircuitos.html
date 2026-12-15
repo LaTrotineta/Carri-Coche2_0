@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>La Tritoneta - Asignaciones Mecánico - Circuito</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="/style/circuitos.css" rel="stylesheet">
+</head>
+<body>
+
+<div class="header-nav">
+    <div class="logo">LA <span>TRITONETA</span></div>
+    <div style="display: flex; gap: 15px;">
+        <a href="/submenus/Alex.html" style="color: #9ca3af; text-decoration: none; font-size: 0.85rem;"><i class="fas fa-arrow-left"></i>
+            Volver al CRUD de Alex</a>
+        <a href="/" style="color: #9ca3af; text-decoration: none; font-size: 0.85rem;"><i class="fas fa-home"></i>
+            Inicio</a>
+    </div>
+</div>
+
+<div class="layout">
+    <form class="filter-box" method="get">
+        <div class="filter-title">
+            <i class="fas fa-filter"> </i> Filtros
+        </div>
+        <div class="filter-group">
+            <label>Circuito</label>
+            <select name="idCircuito" onchange="this.form.submit()">
+                <option th:selected="${idCircuito == null}" value="">Todos</option>
+                <option th:each="circuito : ${listaCircuitos}"
+                        th:selected="${idCircuito != null && idCircuito == circuito.id_circuito}"
+                        th:text="${circuito.nombre}"
+                        th:value="${circuito.id_circuito}"></option>
+            </select>
+        </div>
+        <div class="filter-group">
+            <label>Mecánico</label>
+            <select name="idMecanico" onchange="this.form.submit()">
+                <option th:selected="${idMecanico == null}" value="">Todos</option>
+                <option th:each="mecanico : ${listaMecanicos}"
+                        th:selected="${idMecanico != null && idMecanico == mecanico.id_mecanico}"
+                        th:text="${mecanico.nombre}"
+                        th:value="${mecanico.id_mecanico}"></option>
+            </select>
+        </div>
+    </form>
+
+    <main class="grid-container">
+
+        <a class="card new" th:href="@{/mecanico-circuito/nueva}">
+            <i class="fas fa-plus fa-3x"></i>
+        </a>
+
+        <a class="card" th:each="asignacion : ${asignaciones}"
+           th:href="@{/mecanico-circuito/{idCircuito}/{idMecanico}(idCircuito=${asignacion.id_circuito}, idMecanico=${asignacion.id_mecanico})}">
+            <div class="img">
+                <img alt="imagenMecanico"
+                     th:src="${asignacion.mecanico != null and asignacion.mecanico.rutaImagen != null and #arrays.length(asignacion.mecanico.rutaImagen) > 0} ? @{/mecanico/imagen/{id}(id=${asignacion.id_mecanico})} : @{/img/circuito.jpeg}">
+                <span class="badge-tag" th:text="${asignacion.horas_trabajadas} + ' H'"></span>
+            </div>
+            <div class="details">
+                <div class="main-text" th:text="'Circuito #' + ${asignacion.id_circuito} + ' · Mecánico #' + ${asignacion.id_mecanico}"></div>
+                <div class="secundary-text" th:text="${asignacion.mecanico != null ? asignacion.mecanico.nombre : 'Mecánico #' + asignacion.id_mecanico}"></div>
+                <div class="info">
+                    <span><i class="fas fa-road"></i> <th:block th:text="'Circuito: ' + (${asignacion.circuito != null ? asignacion.circuito.nombre : asignacion.id_circuito})"/></span>
+                    <span><i class="fas fa-clock"></i> <th:block th:text="'Horas trabajadas: ' + ${asignacion.horas_trabajadas} + ' h'"/></span>
+                </div>
+            </div>
+        </a>
+    </main>
+</div>
+
+</body>
+</html>
