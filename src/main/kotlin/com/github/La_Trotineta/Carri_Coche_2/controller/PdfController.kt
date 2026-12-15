@@ -1,17 +1,26 @@
 package com.github.La_Trotineta.Carri_Coche_2.controller
 
 
+import com.github.La_Trotineta.Carri_Coche_2.dao.santiago.GestorPiezaCocheDAO
+import com.github.La_Trotineta.Carri_Coche_2.dao.santiago.GestorPiezaTallerDAO
 import com.github.La_Trotineta.Carri_Coche_2.model.alex.PdfCircuito
+import com.github.La_Trotineta.Carri_Coche_2.model.alex.PdfMecanicoCircuito
+import com.github.La_Trotineta.Carri_Coche_2.model.alex.PdfParticipacion
 import com.github.La_Trotineta.Carri_Coche_2.model.alex.PdfPiloto
 import com.github.La_Trotineta.Carri_Coche_2.model.antonio.PdfMecanico
 import com.github.La_Trotineta.Carri_Coche_2.model.antonio.PdfReparacion
 import com.github.La_Trotineta.Carri_Coche_2.model.junfeng.PdfCoche
 import com.github.La_Trotineta.Carri_Coche_2.model.junfeng.PdfEscuderia
 import com.github.La_Trotineta.Carri_Coche_2.model.santiago.PdfPieza
+import com.github.La_Trotineta.Carri_Coche_2.model.santiago.PdfPiezaCoche
+import com.github.La_Trotineta.Carri_Coche_2.model.santiago.PdfPiezaTaller
 import com.github.La_Trotineta.Carri_Coche_2.model.santiago.PdfTaller
 import com.github.La_Trotineta.Carri_Coche_2.service.PdfService
+import com.github.La_Trotineta.Carri_Coche_2.service.ResumenPdf
 import com.github.La_Trotineta.Carri_Coche_2.service.SeccionPdf
 import com.github.La_Trotineta.Carri_Coche_2.service.alex.CircuitoService
+import com.github.La_Trotineta.Carri_Coche_2.service.alex.MecanicoCircuitoService
+import com.github.La_Trotineta.Carri_Coche_2.service.alex.ParticipacionService
 import com.github.La_Trotineta.Carri_Coche_2.service.alex.PilotoService
 import com.github.La_Trotineta.Carri_Coche_2.service.antonio.MecanicoServicio
 import com.github.La_Trotineta.Carri_Coche_2.service.antonio.ReparacionServicio
@@ -38,7 +47,11 @@ class PdfController(
     private val circuitoService: CircuitoService,
     private val pilotoService: PilotoService,
     private val mecanicoServicio: MecanicoServicio,
-    private val reparacionServicio: ReparacionServicio
+    private val reparacionServicio: ReparacionServicio,
+    private val participacionService: ParticipacionService,
+    private val mecanicoCircuitoService: MecanicoCircuitoService,
+    private val piezaCocheDAO: GestorPiezaCocheDAO,
+    private val piezaTallerDAO: GestorPiezaTallerDAO
 ) {
 
     @GetMapping("/informe-pdf/santiago")
@@ -52,8 +65,17 @@ class PdfController(
                 it.precioReparacion
             )
         }
+        val piezaCoches = piezaCocheDAO.listarRelaciones().map { PdfPiezaCoche(it.matricula, it.idPieza) }
+        val piezaTalleres = piezaTallerDAO.listarRelaciones().map { PdfPiezaTaller(it.idTaller, it.idPieza, it.cantidad) }
+        val resumen = listOf(
+            ResumenPdf("Stock total de piezas", piezas.sumOf { it.stock }.toString()),
+            ResumenPdf("Nº de piezas", piezas.size.toString()),
+            ResumenPdf("Nº de talleres", talleres.size.toString()),
+            ResumenPdf("Relaciones pieza-coche", piezaCoches.size.toString()),
+            ResumenPdf("Relaciones pieza-taller", piezaTalleres.size.toString())
+        )
         return responder(
-            "informe_santiago.pdf", "Informe de Santiago",
+            "informe_santiago.pdf", "Informe de Santiago", "Santiago Gonzalez Quijada",
             listOf(
                 SeccionPdf(
                     "Piezas", listOf("Nombre", "Fabricante", "Stock", "Precio"),
@@ -62,8 +84,17 @@ class PdfController(
                 SeccionPdf(
                     "Talleres", listOf("Nombre", "Ciudad", "Propietario", "Precio"),
                     talleres.map { listOf(it.nombre, it.ciudad, it.propietario, it.precioReparacion.toString()) }
+                ),
+                SeccionPdf(
+                    "Pieza-Coche", listOf("Matrícula", "Id pieza"),
+                    piezaCoches.map { listOf(it.matricula, it.idPieza.toString()) }
+                ),
+                SeccionPdf(
+                    "Pieza-Taller", listOf("Id taller", "Id pieza", "Cantidad"),
+                    piezaTalleres.map { listOf(it.idTaller.toString(), it.idPieza.toString(), it.cantidad.toString()) }
                 )
-            )
+            ),
+            resumen
         )
     }
 
@@ -78,8 +109,14 @@ class PdfController(
                 it.presupuesto
             )
         }
+        val resumen = listOf(
+            ResumenPdf("Nº de coches", coches.size.toString()),
+            ResumenPdf("Potencia total (CV)", coches.sumOf { it.potencia }.toString()),
+            ResumenPdf("Nº de escuderías", escuderias.size.toString()),
+            ResumenPdf("Presupuesto total", escuderias.sumOf { it.presupuesto }.toString())
+        )
         return responder(
-            "informe_junfeng.pdf", "Informe de Junfeng",
+            "informe_junfeng.pdf", "Informe de Junfeng", "Junfeng Wangli",
             listOf(
                 SeccionPdf(
                     "Coches", listOf("Matricula", "Modelo", "Marca", "Potencia", "Consumo"),
@@ -93,7 +130,8 @@ class PdfController(
                         listOf(it.nombre, it.pais, it.anioFundacion.toString(), it.presupuesto.toString())
                     }
                 )
-            )
+            ),
+            resumen
         )
     }
 
@@ -110,8 +148,14 @@ class PdfController(
         val reparaciones = reparacionServicio.listar().map {
             PdfReparacion(it.matricula, it.descripcion, it.fecha_entrada, it.estado, it.coste_total)
         }
+        val resumen = listOf(
+            ResumenPdf("Nº de mecánicos", mecanicos.size.toString()),
+            ResumenPdf("Experiencia total (años)", mecanicos.sumOf { it.experiencia }.toString()),
+            ResumenPdf("Nº de reparaciones", reparaciones.size.toString()),
+            ResumenPdf("Coste total reparaciones", reparaciones.sumOf { it.coste_total }.toString())
+        )
         return responder(
-            "informe_antonio.pdf", "Informe de Antonio",
+            "informe_antonio.pdf", "Informe de Antonio", "Antonio de la torre Gimenez",
             listOf(
                 SeccionPdf(
                     "Mecanicos", listOf("Nombre", "Especialidad", "Experiencia", "Tarifa/hora"),
@@ -125,7 +169,8 @@ class PdfController(
                         listOf(it.matricula, it.descripcion, it.fecha_entrada, it.estado, it.coste_total.toString())
                     }
                 )
-            )
+            ),
+            resumen
         )
     }
 
@@ -133,8 +178,22 @@ class PdfController(
     fun informeAlex(): ResponseEntity<InputStreamResource> {
         val circuitos = circuitoService.listar().map { PdfCircuito(it.nombre, it.pais, it.curvas, it.longitud) }
         val pilotos = pilotoService.listar().map { PdfPiloto(it.nombre, it.escuderia, it.nacionalidad, it.puntos) }
+        val participaciones = participacionService.listar().map {
+            PdfParticipacion(it.circuito?.nombre ?: "", it.piloto?.nombre ?: "", it.puntos_obtenidos)
+        }
+        val mecanicoCircuitos = mecanicoCircuitoService.listar().map {
+            PdfMecanicoCircuito(it.circuito?.nombre ?: "", it.mecanico?.nombre ?: "", it.horas_trabajadas)
+        }
+        val resumen = listOf(
+            ResumenPdf("Nº de circuitos", circuitos.size.toString()),
+            ResumenPdf("Longitud total (km)", circuitos.sumOf { it.longitud }.toString()),
+            ResumenPdf("Nº de pilotos", pilotos.size.toString()),
+            ResumenPdf("Puntos totales", pilotos.sumOf { it.puntos }.toString()),
+            ResumenPdf("Nº de participaciones", participaciones.size.toString()),
+            ResumenPdf("Horas trabajadas", mecanicoCircuitos.sumOf { it.horasTrabajadas }.toString())
+        )
         return responder(
-            "informe_alex.pdf", "Informe de Alex",
+            "informe_alex.pdf", "Informe de Alex", "Alexander Juan Drago",
             listOf(
                 SeccionPdf(
                     "Circuitos", listOf("Nombre", "Pais", "Curvas", "Longitud"),
@@ -143,17 +202,28 @@ class PdfController(
                 SeccionPdf(
                     "Pilotos", listOf("Nombre", "Escuderia", "Nacionalidad", "Puntos"),
                     pilotos.map { listOf(it.nombre, it.escuderia, it.nacionalidad, it.puntos.toString()) }
+                ),
+                SeccionPdf(
+                    "Participaciones", listOf("Circuito", "Piloto", "Puntos obtenidos"),
+                    participaciones.map { listOf(it.circuito, it.piloto, it.puntosObtenidos.toString()) }
+                ),
+                SeccionPdf(
+                    "Mecánico-Circuito", listOf("Circuito", "Mecánico", "Horas trabajadas"),
+                    mecanicoCircuitos.map { listOf(it.circuito, it.mecanico, it.horasTrabajadas.toString()) }
                 )
-            )
+            ),
+            resumen
         )
     }
 
     private fun responder(
         nombreArchivo: String,
         titulo: String,
-        secciones: List<SeccionPdf>
+        autor: String,
+        secciones: List<SeccionPdf>,
+        resumen: List<ResumenPdf> = emptyList()
     ): ResponseEntity<InputStreamResource> {
-        val pdf = pdfService.generarInforme(titulo, secciones)
+        val pdf = pdfService.generarInforme(titulo, autor, secciones, resumen)
         val headers = HttpHeaders()
         headers.add("Content-Disposition", "attachment; filename=$nombreArchivo")
         return ResponseEntity.ok()
