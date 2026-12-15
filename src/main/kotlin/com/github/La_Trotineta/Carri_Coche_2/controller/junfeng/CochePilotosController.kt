@@ -1,80 +1,82 @@
 package com.github.La_Trotineta.Carri_Coche_2.controller.junfeng
 
-import com.github.La_Trotineta.Carri_Coche_2.model.alex.MecanicoCircuito
-import com.github.La_Trotineta.Carri_Coche_2.service.alex.CircuitoService
-import com.github.La_Trotineta.Carri_Coche_2.service.alex.MecanicoCircuitoService
+import com.github.La_Trotineta.Carri_Coche_2.model.junfeng.CochePiloto
+import com.github.La_Trotineta.Carri_Coche_2.service.alex.PilotoService
+import com.github.La_Trotineta.Carri_Coche_2.service.junfeng.CocheService
+import com.github.La_Trotineta.Carri_Coche_2.service.junfeng.CochesPilotosService
 import org.springframework.stereotype.Controller
 import org.springframework.ui.Model
 import org.springframework.web.bind.annotation.*
 
 /**
- * @author Alexander Juan Drago
- * Entidad: MecanicoCircuito
+ * @author Junfeng
+ * Entidad: CochePiloto
  */
 @Controller
 class CochePilotosController(
-    private val mecanicoCircuitoService: MecanicoCircuitoService,
-    private val circuitoService: CircuitoService
+    private val cochesPilotosService: CochesPilotosService,
+    private val cocheService: CocheService,
+    private val pilotoService: PilotoService
 ) {
-    // 1. LISTAR (Filtrado por circuito y/o mecánico)
+    // 1. LISTAR (Filtrado por coche y/o piloto)
     @GetMapping("/coches-pilotos")
-    fun listarAsignaciones(
-        @RequestParam(name = "idCircuito", required = false) idCircuito: Int?,
-        @RequestParam(name = "idMecanico", required = false) idMecanico: Int?,
+    fun listarCochesPilotos(
+        @RequestParam(name = "matricula", required = false) matricula: String?,
+        @RequestParam(name = "idPiloto", required = false) idPiloto: Int?,
         model: Model
     ): String {
-        var valores = mecanicoCircuitoService.listar()
-        if (idCircuito != null) {
-            valores = valores.filter { it.id_circuito == idCircuito }
+        var valores = cochesPilotosService.listar()
+        if (!matricula.isNullOrBlank()) {
+            valores = valores.filter { it.matricula == matricula }
         }
-        if (idMecanico != null) {
-            valores = valores.filter { it.id_mecanico == idMecanico }
+        if (idPiloto != null) {
+            valores = valores.filter { it.idPiloto == idPiloto }
         }
 
-        model.addAttribute("listaCircuitos", circuitoService.listar())
-        model.addAttribute("listaMecanicos", mecanicoCircuitoService.listarMecanicos())
-        model.addAttribute("asignaciones", valores)
-        model.addAttribute("idCircuito", idCircuito)
-        model.addAttribute("idMecanico", idMecanico)
-        return "mecanicoCircuitos/mecanicoCircuitos"
+        model.addAttribute("listaCoches", cocheService.listar())
+        model.addAttribute("listaPilotos", pilotoService.listar())
+        model.addAttribute("cochesPilotos", valores)
+        model.addAttribute("matricula", matricula)
+        model.addAttribute("idPiloto", idPiloto)
+        return "coches-pilotos/coches-pilotos"
     }
 
     // 2. DETALLE
-    @GetMapping("/coches-pilotos/{idCircuito}/{idMecanico}")
-    fun verAsignacion(
-        @PathVariable idCircuito: Int,
-        @PathVariable idMecanico: Int,
+    @GetMapping("/coche-piloto/{matricula}/{idPiloto}")
+    fun verCochePiloto(
+        @PathVariable matricula: String,
+        @PathVariable idPiloto: Int,
         model: Model
     ): String {
-        val asignacion = mecanicoCircuitoService.buscar(idCircuito, idMecanico) ?: return "error"
-        model.addAttribute("asignacion", asignacion)
-        return "mecanicoCircuitos/detalleMecanicoCircuito"
+        val cochePiloto = cochesPilotosService.buscar(matricula, idPiloto) ?: return "error"
+        model.addAttribute("cochePiloto", cochePiloto)
+        return "coches-pilotos/detalleCochePiloto"
     }
 
-    // 3. FORMULARIO NUEVA ASIGNACIÓN
-    @GetMapping("/coches-pilotos/nueva")
-    fun nuevaAsignacion(model: Model): String {
-        model.addAttribute("asignacion", MecanicoCircuito())
-        model.addAttribute("listaCircuitos", circuitoService.listar())
-        model.addAttribute("listaMecanicos", mecanicoCircuitoService.listarMecanicos())
-        model.addAttribute("titulo", "Nueva Asignación Mecánico - Circuito")
-        return "mecanicoCircuitos/formMecanicoCircuito"
+    // 3. FORMULARIO NUEVA RELACIÓN
+    @GetMapping("/coche-piloto/nuevo")
+    fun nuevoCochePiloto(model: Model): String {
+        model.addAttribute("cochePiloto", CochePiloto())
+        model.addAttribute("listaCoches", cocheService.listar())
+        model.addAttribute("listaPilotos", pilotoService.listar())
+        model.addAttribute("titulo", "Nueva Relación Coche - Piloto")
+        return "coches-pilotos/formCochePiloto"
     }
 
     // 4. PROCESAR GUARDADO
-    @PostMapping("/coches-pilotos/guardar")
-    fun guardarAsignacion(@ModelAttribute asignacion: MecanicoCircuito): String {
-        mecanicoCircuitoService.guardar(asignacion)
-        return "redirect:/mecanico-circuitos"
+    @PostMapping("/coche-piloto/guardar")
+    fun guardarCochePiloto(@ModelAttribute cochePiloto: CochePiloto): String {
+        cochesPilotosService.guardar(cochePiloto)
+        return "redirect:/coches-pilotos"
     }
 
     // 5. PROCESAR BORRADO
-    @GetMapping("/coches-pilotos/borrar/{idCircuito}/{idMecanico}")
-    fun borrarAsignacion(
-        @PathVariable idCircuito: Int,
-        @PathVariable idMecanico: Int
+    @GetMapping("/coche-piloto/borrar/{matricula}/{idPiloto}")
+    fun borrarCochePiloto(
+        @PathVariable matricula: String,
+        @PathVariable idPiloto: Int
     ): String {
-        mecanicoCircuitoService.borrar(idCircuito, idMecanico)
+        cochesPilotosService.borrar(matricula, idPiloto)
         return "redirect:/coches-pilotos"
     }
 }

@@ -1,30 +1,27 @@
 package com.github.La_Trotineta.Carri_Coche_2.service.junfeng
 
-import com.github.La_Trotineta.Carri_Coche_2.dao.alex.GestorMecanicoCircuitoDAO
-import com.github.La_Trotineta.Carri_Coche_2.model.alex.MecanicoCircuito
-import com.github.La_Trotineta.Carri_Coche_2.model.antonio.Mecanico
+import com.github.La_Trotineta.Carri_Coche_2.model.junfeng.CochePiloto
+import com.github.La_Trotineta.Carri_Coche_2.repository.junfeng.CochesPilotosRepository
 import org.springframework.stereotype.Service
 
+/**
+ * @author Junfeng
+ * Entidad: CochePiloto
+ */
 @Service
 class CochesPilotosService(
-    private val mecanicoCircuitoDAO: GestorMecanicoCircuitoDAO
+    private val cochesPilotosRepository: CochesPilotosRepository
 ) {
-    fun listar(): List<MecanicoCircuito> = mecanicoCircuitoDAO.listarAsignaciones()
+    fun listar(): List<CochePiloto> = cochesPilotosRepository.leerTodasCochePiloto()
 
-    fun listarMecanicos(): List<Mecanico> = mecanicoCircuitoDAO.listarMecanicosDisponibles()
+    fun buscar(matricula: String, idPiloto: Int): CochePiloto? =
+        cochesPilotosRepository.buscarPorIDs(matricula, idPiloto)
 
-    fun buscar(idCircuito: Int, idMecanico: Int): MecanicoCircuito? =
-        mecanicoCircuitoDAO.consultarAsignacion(idCircuito, idMecanico)
-
-    fun guardar(asignacion: MecanicoCircuito) {
-        mecanicoCircuitoDAO.registrarAsignacion(
-            idCircuito = asignacion.id_circuito,
-            idMecanico = asignacion.id_mecanico,
-            horasTrabajadas = asignacion.horas_trabajadas
-        )
+    fun guardar(cochePiloto: CochePiloto) {
+        cochesPilotosRepository.guardarCochePiloto(cochePiloto)
     }
 
-    fun borrar(idCircuito: Int, idMecanico: Int) {
-        mecanicoCircuitoDAO.eliminarAsignacion(idCircuito, idMecanico)
+    fun borrar(matricula: String, idPiloto: Int) {
+        cochesPilotosRepository.borrarPorIDs(matricula, idPiloto)
     }
 }
