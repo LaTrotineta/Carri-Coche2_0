@@ -23,7 +23,6 @@ import kotlin.collections.isNotEmpty
 @Controller
 class EscuderiaController(
     private val escuderiaService: EscuderiaService,
-    private val resourceLoader: ResourceLoader
 ) {
     @GetMapping("/escuderias")
     fun listarEscuderias(@RequestParam(name = "pais", required = false) pais: String?, model: Model): String {

@@ -11,57 +11,57 @@
 
 <header class="header-nav">
     <a class="logo" href="/">LA <span class="red-text">TRITONETA</span></a>
+    <!--    <a href="/coches" class="btn-link"><i class="fas fa-arrow-left"></i> Volver</a>-->
 </header>
-
 <form class="detail-card" enctype="multipart/form-data" method="post" th:action="@{/escuderia/guardar}"
       th:object="${escuderia}">
     <h2 class="detail-title" th:text="${titulo}"></h2>
-    <p class="detail-subtitle">Datos de la escudería de La Tritoneta.</p>
+    <p class="detail-subtitle">Especificaciones técnicas del sistema de La Tritoneta.</p>
 
     <div class="info-group">
-        <label class="info-label" for="nombre"><i class="fas fa-flag"></i> Nombre</label>
-        <input class="info-value" id="nombre" required style="text-transform: uppercase;" th:field="*{nombre}"
-               type="text"/>
+        <label class="info-label" for="id"><i class="fas fa-id-card"></i> Id</label>
+        <input class="info-value" id="id" readonly th:field="*{idEscuderia}" type="text"/>
     </div>
 
     <div class="info-row">
+        <div class="info-group">
+            <label class="info-label" for="nombre"><i class="fas fa-industry"></i> nombre</label>
+            <input class="info-value" id="nombre" required style="text-transform: uppercase;" th:field="*{nombre}"
+                   type="text"/>
+        </div>
         <div class="info-group">
             <label class="info-label" for="pais"><i class="fas fa-globe"></i> País</label>
             <input class="info-value" id="pais" required style="text-transform: uppercase;" th:field="*{pais}"
                    type="text"/>
         </div>
+    </div>
+
+    <div class="info-row">
         <div class="info-group">
-            <label class="info-label" for="anioFundacion"><i class="fas fa-calendar"></i> Año fundación</label>
-            <input class="info-value" id="anioFundacion" min="1800"
-                   oninput="if(this.value < 1800) this.value = 1800;"
+            <label class="info-label" for="anioFundacion"><i class="fas fa-bolt"></i> Año de Fundacion</label>
+            <input class="info-value" id="anioFundacion" min="0" oninput="if(this.value < 0) this.value = 0;"
                    onkeydown="if(event.key==='-') event.preventDefault();" pattern="\d*" required step="1"
                    th:field="*{anioFundacion}"
+                   type="number"/>
+        </div>
+        <div class="info-group">
+            <label class="info-label" for="presupuesto"><i class="fas fa-gas-pump"></i> presupuesto</label>
+            <input class="info-value" id="presupuesto" min="0" oninput="if(this.value < 0) this.value = 0;"
+                   onkeydown="if(event.key==='-') event.preventDefault();" required step="any" th:field="*{presupuesto}"
                    type="number"/>
         </div>
     </div>
 
     <div class="info-group">
-        <label class="info-label" for="presupuesto"><i class="fas fa-coins"></i> Presupuesto</label>
-        <input class="info-value" id="presupuesto" min="0" oninput="if(this.value < 0) this.value = 0;"
-               onkeydown="if(event.key==='-') event.preventDefault();" required step="any" th:field="*{presupuesto}"
-               type="number"/>
-    </div>
-
-    <div class="info-group">
-        <span class="info-label"><i class="fas fa-image"></i> Archivo adjunto</span>
-        <div style="display: flex; align-items: center; gap: 12px; margin-top: 6px;">
-            <label class="btn btn-red" for="archivoAdjunto" style="cursor: pointer; margin: 0;">
-                <i class="fas fa-upload"></i> Seleccionar imagen
-            </label>
-            <span id="nombreArchivo" style="color: #9ca3af; font-size: 0.9rem;">Ningún archivo seleccionado</span>
-        </div>
-        <input accept="image/*" hidden id="archivoAdjunto" name="archivoAdjunto"
-               onchange="document.getElementById('nombreArchivo').textContent = this.files.length > 0 ? this.files[0].name : 'Ningún archivo seleccionado';"
-               type="file"/>
+        <label>Archivo adjunto:</label>
+        <input accept="image/*" name="archivoAdjunto" type="file"/>
     </div>
 
     <div class="card-actions">
-        <a class="btn btn-outline" href="/escuderias"><i class="fas fa-arrow-left"></i> Volver</a>
+        <a class="btn btn-outline" href="/escuderias" th:if="${titulo == 'Nueva Escuderia'}"><i class="fas fa-arrow-left"></i>
+            Volver</a>
+        <a class="btn btn-outline" th:href="'/escuderia/' + ${escuderia.idEscuderia}" th:unless="${titulo == 'Nueva Escuderia'}"><i
+                class="fas fa-arrow-left"></i> Volver</a>
         <button class="btn btn-red" type="submit"><i class="fas fa-save"></i> Guardar</button>
     </div>
 </form>

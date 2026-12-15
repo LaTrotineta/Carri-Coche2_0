@@ -30,7 +30,6 @@ import kotlin.collections.isNotEmpty
 @Controller
 class MecanicoController(
     private val mecanicoServicio: MecanicoServicio,
-    private val resourceLoader: ResourceLoader
 ) {
     @GetMapping("/mecanicos")
     fun listarMecanicos(
