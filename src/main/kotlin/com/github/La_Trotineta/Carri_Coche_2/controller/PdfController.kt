@@ -1,6 +1,14 @@
 package com.github.La_Trotineta.Carri_Coche_2.controller
 
 
+import com.github.La_Trotineta.Carri_Coche_2.model.alex.PdfCircuito
+import com.github.La_Trotineta.Carri_Coche_2.model.alex.PdfPiloto
+import com.github.La_Trotineta.Carri_Coche_2.model.antonio.PdfMecanico
+import com.github.La_Trotineta.Carri_Coche_2.model.antonio.PdfReparacion
+import com.github.La_Trotineta.Carri_Coche_2.model.junfeng.PdfCoche
+import com.github.La_Trotineta.Carri_Coche_2.model.junfeng.PdfEscuderia
+import com.github.La_Trotineta.Carri_Coche_2.model.santiago.PdfPieza
+import com.github.La_Trotineta.Carri_Coche_2.model.santiago.PdfTaller
 import com.github.La_Trotineta.Carri_Coche_2.service.PdfService
 import com.github.La_Trotineta.Carri_Coche_2.service.SeccionPdf
 import com.github.La_Trotineta.Carri_Coche_2.service.alex.CircuitoService
@@ -36,7 +44,14 @@ class PdfController(
     @GetMapping("/informe-pdf/santiago")
     fun informeSantiago(): ResponseEntity<InputStreamResource> {
         val piezas = piezaService.listar().map { PdfPieza(it.nombre, it.fabricante, it.stock, it.precio) }
-        val talleres = tallerService.listar().map { PdfTaller(it.nombre, it.ciudad, it.propietario, it.precioReparacion) }
+        val talleres = tallerService.listar().map {
+            PdfTaller(
+                it.nombre,
+                it.ciudad,
+                it.propietario,
+                it.precioReparacion
+            )
+        }
         return responder(
             "informe_santiago.pdf", "Informe de Santiago",
             listOf(
@@ -55,7 +70,14 @@ class PdfController(
     @GetMapping("/informe-pdf/junfeng")
     fun informeJunfeng(): ResponseEntity<InputStreamResource> {
         val coches = cocheService.listar().map { PdfCoche(it.matricula, it.modelo, it.marca, it.potencia, it.consumo) }
-        val escuderias = escuderiaService.listar().map { PdfEscuderia(it.nombre, it.pais, it.anioFundacion, it.presupuesto) }
+        val escuderias = escuderiaService.listar().map {
+            PdfEscuderia(
+                it.nombre,
+                it.pais,
+                it.anioFundacion,
+                it.presupuesto
+            )
+        }
         return responder(
             "informe_junfeng.pdf", "Informe de Junfeng",
             listOf(
@@ -77,7 +99,14 @@ class PdfController(
 
     @GetMapping("/informe-pdf/antonio")
     fun informeAntonio(): ResponseEntity<InputStreamResource> {
-        val mecanicos = mecanicoServicio.listar().map { PdfMecanico(it.nombre, it.especialidad, it.experiencia, it.tarifaHora) }
+        val mecanicos = mecanicoServicio.listar().map {
+            PdfMecanico(
+                it.nombre,
+                it.especialidad,
+                it.experiencia,
+                it.tarifaHora
+            )
+        }
         val reparaciones = reparacionServicio.listar().map {
             PdfReparacion(it.matricula, it.descripcion, it.fecha_entrada, it.estado, it.coste_total)
         }
@@ -93,7 +122,7 @@ class PdfController(
                 SeccionPdf(
                     "Reparaciones", listOf("Matricula", "Descripcion", "Fecha", "Estado", "Coste"),
                     reparaciones.map {
-                        listOf(it.matricula, it.descripcion, it.fechaEntrada, it.estado, it.costeTotal.toString())
+                        listOf(it.matricula, it.descripcion, it.fecha_entrada, it.estado, it.coste_total.toString())
                     }
                 )
             )
