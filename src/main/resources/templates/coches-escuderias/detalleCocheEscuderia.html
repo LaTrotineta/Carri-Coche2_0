@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta content="width=device-width, initial-scale=1.0" name="viewport">
+    <title>La Tritoneta - Detalle Coche-Escudería</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="/style/detalles/detalleCoche.css" rel="stylesheet">
+</head>
+<body>
+
+<header class="header-nav">
+    <a class="logo" href="/">LA <span class="red-text">TRITONETA</span></a>
+</header>
+
+<main class="detail-card" th:object="${cocheEscuderia}">
+    <h2 class="detail-title">DETALLE COCHE - ESCUDERÍA</h2>
+    <p class="detail-subtitle">Relación entre un coche y una escudería en La Tritoneta.</p>
+
+    <div class="info-row">
+        <div class="info-group">
+            <span class="info-label"><i class="fas fa-id-card"></i> Matrícula</span>
+            <div class="info-value" th:text="*{matricula}"></div>
+        </div>
+        <div class="info-group">
+            <span class="info-label"><i class="fas fa-car"></i> Coche</span>
+            <div class="info-value" th:text="*{coche != null ? coche.marca + ' ' + coche.modelo : 'No disponible'}"></div>
+        </div>
+    </div>
+
+    <div class="info-row">
+        <div class="info-group">
+            <span class="info-label"><i class="fas fa-id-card"></i> ID Escudería</span>
+            <div class="info-value" th:text="*{idEscuderia}"></div>
+        </div>
+        <div class="info-group">
+            <span class="info-label"><i class="fas fa-flag-checkered"></i> Escudería</span>
+            <div class="info-value" th:text="*{escuderia != null ? escuderia.nombre : 'No disponible'}"></div>
+        </div>
+    </div>
+
+    <div class="info-row">
+        <div class="info-group">
+            <span class="info-label"><i class="fas fa-globe"></i> País</span>
+            <div class="info-value" th:text="*{escuderia != null ? escuderia.pais : '-'}"></div>
+        </div>
+        <div class="info-group">
+            <span class="info-label"><i class="fas fa-clock"></i> Duración</span>
+            <div class="info-value" th:text="*{duracion}"></div>
+        </div>
+    </div>
+
+    <div class="card-actions">
+        <a class="btn btn-outline" href="/coches-escuderias"><i class="fas fa-arrow-left"></i> Volver</a>
+
+        <a class="btn btn-red"
+           onclick="return confirm('¿Estás seguro de que deseas borrar esta relación coche-escudería?\nEsta acción no se puede deshacer.');"
+           th:href="@{/coche-escuderia/borrar/{matricula}/{idEscuderia}(matricula=*{matricula}, idEscuderia=*{idEscuderia})}"><i class="fas fa-trash"></i> Borrar</a>
+    </div>
+</main>
+</body>
+</html>

@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta content="width=device-width, initial-scale=1.0" name="viewport">
+    <title>La Tritoneta - Nueva Relación Coche-Piloto</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="/style/detalles/detalleCoche.css" rel="stylesheet">
+</head>
+<body>
+
+<header class="header-nav">
+    <a class="logo" href="/">LA <span class="red-text">TRITONETA</span></a>
+</header>
+
+<form class="detail-card" method="post" th:action="@{/coche-piloto/guardar}" th:object="${cochePiloto}">
+    <h2 class="detail-title" th:text="${titulo}"></h2>
+    <p class="detail-subtitle">Asocia un coche existente con un piloto y registra la cantidad. Si la relación ya existe, se actualiza la cantidad.</p>
+
+    <div class="info-row">
+        <div class="info-group">
+            <label class="info-label" for="matricula"><i class="fas fa-car"></i> Coche Existente</label>
+            <select class="info-value" id="matricula" required th:field="*{matricula}">
+                <option disabled value="">-- Selecciona un coche --</option>
+                <option th:each="coche : ${listaCoches}"
+                        th:text="${coche.matricula + ' - ' + coche.marca + ' ' + coche.modelo}"
+                        th:value="${coche.matricula}"></option>
+            </select>
+        </div>
+
+        <div class="info-group">
+            <label class="info-label" for="idPiloto"><i class="fas fa-user"></i> Piloto Existente</label>
+            <select class="info-value" id="idPiloto" required th:field="*{idPiloto}">
+                <option disabled value="0">-- Selecciona un piloto --</option>
+                <option th:each="piloto : ${listaPilotos}"
+                        th:text="'#' + ${piloto.id_piloto} + ' - ' + ${piloto.nombre}"
+                        th:value="${piloto.id_piloto}"></option>
+            </select>
+        </div>
+    </div>
+
+    <div class="info-group">
+        <label class="info-label" for="cantidad"><i class="fas fa-hashtag"></i> Cantidad</label>
+        <input class="info-value" id="cantidad" min="0" oninput="if(this.value < 0) this.value = 0;"
+               onkeydown="if(event.key==='-') event.preventDefault();" pattern="\d*" required step="1"
+               th:field="*{cantidad}" type="number"/>
+    </div>
+
+    <div class="card-actions">
+        <a class="btn btn-outline" href="/coches-pilotos"><i class="fas fa-arrow-left"></i> Volver</a>
+        <button class="btn btn-red" type="submit"><i class="fas fa-save"></i> Registrar Relación</button>
+    </div>
+</form>
+</body>
+</html>
