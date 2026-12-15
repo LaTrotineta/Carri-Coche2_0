@@ -1,6 +1,6 @@
 package com.github.La_Trotineta.Carri_Coche_2.repository.junfeng
 
-import com.github.La_Trotineta.Carri_Coche_2.dao.GestorEscuderiaDAO
+import com.github.La_Trotineta.Carri_Coche_2.dao.junfeng.GestorEscuderiaDAO
 import com.github.La_Trotineta.Carri_Coche_2.gestor.GestorCSV
 import com.github.La_Trotineta.Carri_Coche_2.model.junfeng.Escuderia
 import org.springframework.beans.factory.annotation.Value

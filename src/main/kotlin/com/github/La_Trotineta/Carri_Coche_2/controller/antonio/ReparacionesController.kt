@@ -59,7 +59,7 @@ class ReparacionesController(
     @GetMapping("/reparaciones/nuevo")
     fun nuevaReparacion(model: Model): String {
         val reparacionesVacio =
-            Reparacion(reparacionesServicio.listar().last().id_reparacion + 1, "", "", "", "", 0.0, rutaStatic)
+            Reparacion(reparacionesServicio.listar().last().id_reparacion + 1, "", "", "", "", 0.0)
         model.addAttribute("reparaciones", reparacionesVacio)
         model.addAttribute("titulo", "Nueva Reparacion")
         return "reparaciones/formReparacion"
@@ -79,27 +79,7 @@ class ReparacionesController(
         @ModelAttribute reparaciones: Reparacion,
         @RequestParam("archivoAdjunto") file: MultipartFile?
     ): String {
-        if (file != null) {
-            try {
-                val uploadDir = resourceLoader.getResource("classpath:static/uploads/reparaciones/").file.absolutePath
-
-                val directory = File(uploadDir)
-                if (!directory.exists()) {
-                    directory.mkdirs()
-                }
-
-                val fileName = file.originalFilename
-
-                val destinationPath = Paths.get(uploadDir, fileName)
-                Files.copy(file.inputStream, destinationPath, StandardCopyOption.REPLACE_EXISTING)
-
-                reparaciones.rutaImagen = "/uploads/$fileName"
-            } catch (e: IOException) {
-                reparaciones.rutaImagen = ""
-            }
-        } else {
-            reparaciones.rutaImagen = ""
-        }
+        reparaciones.rutaImagen = file?.bytes
         reparacionesServicio.guardar(reparaciones)
         return "redirect:/reparaciones"
     }

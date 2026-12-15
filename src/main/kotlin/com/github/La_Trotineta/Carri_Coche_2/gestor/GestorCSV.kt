@@ -1,6 +1,5 @@
 package com.github.La_Trotineta.Carri_Coche_2.gestor
 
-import com.github.La_Trotineta.Carri_Coche_2.model.*
 import com.github.La_Trotineta.Carri_Coche_2.model.alex.Circuito
 import com.github.La_Trotineta.Carri_Coche_2.model.alex.Piloto
 import com.github.La_Trotineta.Carri_Coche_2.model.antonio.Mecanico
