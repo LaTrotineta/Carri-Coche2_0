@@ -22,7 +22,7 @@
     <div class="filter-box">
         <form method="get">
             <div class="filter-title">
-                <i class="fas fa-filter"> </i> Filtros
+                <i class="fas fa-filter"></i> Filtros
             </div>
             <div class="filter-group">
                 <label>Nacionalidad</label>
@@ -45,10 +45,13 @@
                 </select>
             </div>
         </form>
-        <form method="get" th:action="@{/piloto/importar}">
+
+        <form method="get" style="margin-top: 25px; padding-top: 20px; border-top: 1px solid #1f2937;" th:action="@{/piloto/importar}">
+            <div class="filter-title">
+                <i class="fas fa-file-csv"></i> Datos CSV
+            </div>
             <div class="filter-group">
-                <label>Importar CSV</label>
-                <input type="submit" value="Importar CSV">
+                <input style="cursor: pointer;" type="submit" value="Importar CSV">
             </div>
         </form>
     </div>
