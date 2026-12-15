@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta content="width=device-width, initial-scale=1.0" name="viewport">
+    <title>La Tritoneta - Detalle de Asignación Reparación y Taller</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="/style/detalles/detalleCoche.css" rel="stylesheet">
+</head>
+<body>
+
+<header class="header-nav">
+    <a class="logo" href="/">LA <span class="red-text">TRITONETA</span></a>
+</header>
+
+<main class="detail-card">
+    <h2 class="detail-title">DETALLE DE ASIGNACIÓN</h2>
+    <p class="detail-subtitle">Especificaciones técnicas del sistema de La Tritoneta.</p>
+
+    <div class="info-row">
+        <div class="info-group">
+            <span class="info-label"><i class="fas fa-id-card"></i> ID Reparación</span>
+            <div class="info-value" th:text="${asignacion.id_reparacion}"></div>
+        </div>
+        <div class="info-group">
+            <span class="info-label"><i class="fas fa-wrench"></i> Reparación</span>
+            <div class="info-value" th:text="${asignacion.reparacion != null ? asignacion.reparacion.matricula + ' - ' + asignacion.reparacion.descripcion : 'No disponible'}"></div>
+        </div>
+    </div>
+
+    <div class="info-row">
+        <div class="info-group">
+            <span class="info-label"><i class="fas fa-id-card"></i> ID Taller</span>
+            <div class="info-value" th:text="${asignacion.id_taller}"></div>
+        </div>
+        <div class="info-group">
+            <span class="info-label"><i class="fas fa-warehouse"></i> Taller</span>
+            <div class="info-value" th:text="${asignacion.taller != null ? asignacion.taller.nombre : 'No disponible'}"></div>
+        </div>
+    </div>
+
+    <div class="info-row">
+        <div class="info-group">
+            <span class="info-label"><i class="fas fa-city"></i> Ciudad</span>
+            <div class="info-value" th:text="${asignacion.taller != null ? asignacion.taller.ciudad : '-'}"></div>
+        </div>
+        <div class="info-group">
+            <span class="info-label"><i class="fas fa-cubes"></i> Cantidad</span>
+            <div class="info-value" th:text="${asignacion.cantidad}"></div>
+        </div>
+    </div>
+
+    <div class="card-actions">
+        <a class="btn btn-outline" href="/reparacion-talleres"><i class="fas fa-arrow-left"></i> Volver</a>
+
+        <a class="btn btn-red"
+           onclick="return confirm('¿Estás seguro de que deseas borrar esta asignación?\nEsta acción no se puede deshacer.');"
+           th:href="@{/reparacion-taller/borrar/{idReparacion}/{idTaller}(idReparacion=${asignacion.id_reparacion}, idTaller=${asignacion.id_taller})}"><i class="fas fa-trash"></i> Borrar</a>
+    </div>
+</main>
+</body>
+</html>

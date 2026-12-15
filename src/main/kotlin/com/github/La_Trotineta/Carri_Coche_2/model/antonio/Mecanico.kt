@@ -1,18 +1,15 @@
 package com.github.La_Trotineta.Carri_Coche_2.model.antonio
 
 /**
- *
  * @author Antonio de la torre Gimenez
- * Entidad: Mecanicos
- *
- * */
-
+ * Entidad: Mecanico
+ */
 data class Mecanico(
-    val id_mecanico: Int,
-    val nombre: String,
-    val especialidad: String,
-    val experiencia: Int,
-    val tarifaHora: Double,
+    val id_mecanico: Int = 0,
+    var nombre: String = "",
+    var especialidad: String = "",
+    var experiencia: Int = 0,
+    var tarifaHora: Double = 0.0,
     var rutaImagen: ByteArray? = null
 ) {
     override fun equals(other: Any?): Boolean {
