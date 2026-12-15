@@ -17,7 +17,7 @@ class CochePilotosController(
     private val circuitoService: CircuitoService
 ) {
     // 1. LISTAR (Filtrado por circuito y/o mecánico)
-    @GetMapping("/mecanico-circuitos")
+    @GetMapping("/coches-pilotos")
     fun listarAsignaciones(
         @RequestParam(name = "idCircuito", required = false) idCircuito: Int?,
         @RequestParam(name = "idMecanico", required = false) idMecanico: Int?,
@@ -40,7 +40,7 @@ class CochePilotosController(
     }
 
     // 2. DETALLE
-    @GetMapping("/mecanico-circuito/{idCircuito}/{idMecanico}")
+    @GetMapping("/coches-pilotos/{idCircuito}/{idMecanico}")
     fun verAsignacion(
         @PathVariable idCircuito: Int,
         @PathVariable idMecanico: Int,
@@ -52,7 +52,7 @@ class CochePilotosController(
     }
 
     // 3. FORMULARIO NUEVA ASIGNACIÓN
-    @GetMapping("/mecanico-circuito/nueva")
+    @GetMapping("/coches-pilotos/nueva")
     fun nuevaAsignacion(model: Model): String {
         model.addAttribute("asignacion", MecanicoCircuito())
         model.addAttribute("listaCircuitos", circuitoService.listar())
@@ -62,19 +62,19 @@ class CochePilotosController(
     }
 
     // 4. PROCESAR GUARDADO
-    @PostMapping("/mecanico-circuito/guardar")
+    @PostMapping("/coches-pilotos/guardar")
     fun guardarAsignacion(@ModelAttribute asignacion: MecanicoCircuito): String {
         mecanicoCircuitoService.guardar(asignacion)
         return "redirect:/mecanico-circuitos"
     }
 
     // 5. PROCESAR BORRADO
-    @GetMapping("/mecanico-circuito/borrar/{idCircuito}/{idMecanico}")
+    @GetMapping("/coches-pilotos/borrar/{idCircuito}/{idMecanico}")
     fun borrarAsignacion(
         @PathVariable idCircuito: Int,
         @PathVariable idMecanico: Int
     ): String {
         mecanicoCircuitoService.borrar(idCircuito, idMecanico)
-        return "redirect:/mecanico-circuitos"
+        return "redirect:/coches-pilotos"
     }
 }
