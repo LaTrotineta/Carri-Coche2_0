@@ -1,10 +1,12 @@
 package com.github.La_Trotineta.Carri_Coche_2.dao.antonio
 
+
 import com.github.La_Trotineta.Carri_Coche_2.model.antonio.Mecanico
 import org.springframework.stereotype.Repository
 import javax.sql.DataSource
 
 /**
+ *
  * @author Antonio de la torre Gimenez
  * Entidad: Mecanicos
  */
@@ -15,7 +17,7 @@ class MecanicoDAO(private val dataSource: DataSource) {
         val lista = mutableListOf<Mecanico>()
         dataSource.connection.use { conn ->
             conn.createStatement().use { stmt ->
-                stmt.executeQuery("SELECT id_mecanico, nombre, especialidad, experiencia, tarifa_hora FROM mecanico").use { rs ->
+                stmt.executeQuery("SELECT * FROM mecanico").use { rs ->
                     while (rs.next()) {
                         lista.add(
                             Mecanico(
@@ -36,9 +38,7 @@ class MecanicoDAO(private val dataSource: DataSource) {
     fun consultarMecanicoPorId(id: Int): Mecanico? {
         var mecanico: Mecanico? = null
         dataSource.connection.use { conn ->
-            conn.prepareStatement(
-                "SELECT id_mecanico, nombre, especialidad, experiencia, tarifa_hora FROM mecanico WHERE id_mecanico = ?"
-            ).use { pstmt ->
+            conn.prepareStatement("SELECT * FROM mecanico WHERE id_mecanico = ?").use { pstmt ->
                 pstmt.setInt(1, id)
                 pstmt.executeQuery().use { rs ->
                     if (rs.next()) {
