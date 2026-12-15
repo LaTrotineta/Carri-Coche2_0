@@ -9,18 +9,25 @@
 </head>
 <body>
 
-<div class="header-nav">
+<div class="header-nav" style="align-items: flex-start;">
+    <div style="display: flex; flex-direction: column; align-items: flex-start;">
         <div class="logo">LA <span>TRITONETA</span></div>
-        <a href="/" style="color: #9ca3af; text-decoration: none; font-size: 0.85rem;"><i class="fas fa-home"></i>
-            Inicio</a>
+        <a href="/informe-pdf/alex" class="btn-pdf">
+            <i class="fas fa-download"></i> Descargar PDF
+        </a>
+    </div>
+
+    <a href="/" style="color: #9ca3af; text-decoration: none; font-size: 0.85rem; margin-top: 6px;">
+        <i class="fas fa-home"></i> Inicio
+    </a>
 </div>
+
 <section class="hero">
     <div class="hero-header">
-        <h2 class="nombre-estudiante --junfeng">JUNFENG</h2>
+        <h2 class="nombre-estudiante --alex">ALEX</h2>
 
         <p class="hero-desc">
-            Para Concesionarios de Autos, Anuncios Clasificados, Alquiler de Vehículos, Talleres y Venta de
-            Motocicletas.</p>
+            Entidades de Alex</p>
     </div>
 
     <div class="cards-container">
@@ -28,9 +35,20 @@
             <img src="../img/circuito.jpeg" class="opacity">
             <div class="card-title">COCHES</div>
         </a>
-        <a class="skew-card overlay-green" href="/escuderias">
-            <img src="../img/coche.jpg" class="opacity">
+
+        <a class="skew-card overlay-blue" href="/escuderias">
+            <img src="../img/piloto.jpg" class="opacity">
             <div class="card-title">ESCUDERIA</div>
+        </a>
+
+        <a class="skew-card overlay-blue" href="/coches-escuderia">
+            <img src="../img/participacion.jpg" class="opacity">
+            <div class="card-title">COCHES-ESCUDERIA</div>
+        </a>
+
+        <a class="skew-card overlay-blue" href="/mecanico-circuitos">
+            <img src="../img/mecanicosCircuitos.jpg" class="opacity">
+            <div class="card-title">COCHES-PILOTOS</div>
         </a>
     </div>
 </section>
