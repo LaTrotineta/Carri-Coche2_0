@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta content="width=device-width, initial-scale=1.0" name="viewport">
+    <title>La Tritoneta - Detalle Mecánico - Circuito</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="/style/detalles/detalleCoche.css" rel="stylesheet">
+</head>
+<body>
+
+<header class="header-nav">
+    <a class="logo" href="/">LA <span class="red-text">TRITONETA</span></a>
+</header>
+
+<main class="detail-card" th:object="${asignacion}">
+    <h2 class="detail-title">DETALLE DE ASIGNACIÓN</h2>
+    <p class="detail-subtitle">Especificaciones técnicas del sistema de La Tritoneta.</p>
+
+    <div class="info-row">
+        <div class="info-group">
+            <span class="info-label"><i class="fas fa-id-card"></i> ID Circuito</span>
+            <div class="info-value" th:text="*{id_circuito}"></div>
+        </div>
+        <div class="info-group">
+            <span class="info-label"><i class="fas fa-road"></i> Circuito</span>
+            <div class="info-value" th:text="*{circuito != null ? circuito.nombre : 'No disponible'}"></div>
+        </div>
+    </div>
+
+    <div class="info-row">
+        <div class="info-group">
+            <span class="info-label"><i class="fas fa-id-card"></i> ID Mecánico</span>
+            <div class="info-value" th:text="*{id_mecanico}"></div>
+        </div>
+        <div class="info-group">
+            <span class="info-label"><i class="fas fa-wrench"></i> Mecánico</span>
+            <div class="info-value" th:text="*{mecanico != null ? mecanico.nombre : 'No disponible'}"></div>
+        </div>
+    </div>
+
+    <div class="info-row">
+        <div class="info-group">
+            <span class="info-label"><i class="fas fa-tools"></i> Especialidad</span>
+            <div class="info-value" th:text="*{mecanico != null ? mecanico.especialidad : '-'}"></div>
+        </div>
+        <div class="info-group">
+            <span class="info-label"><i class="fas fa-clock"></i> Horas Trabajadas</span>
+            <div class="info-value" th:text="*{horas_trabajadas} + ' h'"></div>
+        </div>
+    </div>
+
+    <div class="card-actions">
+        <a class="btn btn-outline" href="/mecanico-circuitos"><i class="fas fa-arrow-left"></i> Volver</a>
+
+        <a class="btn btn-red"
+           onclick="return confirm('¿Estás seguro de que deseas borrar esta asignación?\nEsta acción no se puede deshacer.');"
+           th:href="@{/mecanico-circuito/borrar/{idCircuito}/{idMecanico}(idCircuito=*{id_circuito}, idMecanico=*{id_mecanico})}"><i class="fas fa-trash"></i> Borrar</a>
+    </div>
+</main>
+</body>
+</html>
