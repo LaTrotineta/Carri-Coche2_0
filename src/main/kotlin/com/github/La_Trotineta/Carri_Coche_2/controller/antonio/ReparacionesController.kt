@@ -1,7 +1,12 @@
 package com.github.La_Trotineta.Carri_Coche_2.controller.antonio
 
+import com.github.La_Trotineta.Carri_Coche_2.gestor.GestorCSV
+import com.github.La_Trotineta.Carri_Coche_2.model.antonio.Estado
+import com.github.La_Trotineta.Carri_Coche_2.model.antonio.Mecanico
 import com.github.La_Trotineta.Carri_Coche_2.model.antonio.Reparacion
 import com.github.La_Trotineta.Carri_Coche_2.service.antonio.ReparacionServicio
+import org.springframework.beans.factory.annotation.Value
+import org.springframework.core.io.Resource
 import org.springframework.core.io.ResourceLoader
 import org.springframework.stereotype.Controller
 import org.springframework.ui.Model
@@ -45,32 +50,32 @@ class ReparacionesController(
     }
 
     // 2. DETALLE
-    @GetMapping("/reparaciones/{id_reparaciones}")
+    @GetMapping("/reparacion/{id_reparaciones}")
     fun verReparacion(@PathVariable id_reparaciones: Int, model: Model): String {
         val reparaciones = reparacionesServicio.buscar(id_reparaciones) ?: return "error"
-        model.addAttribute("reparaciones", reparaciones)
+        model.addAttribute("reparacion", reparaciones)
         return "reparaciones/detalleReparacion"
     }
 
     @GetMapping("/reparaciones/nuevo")
     fun nuevaReparacion(model: Model): String {
         val reparacionesVacio =
-            Reparacion(reparacionesServicio.listar().last().id_reparacion + 1, "", "", "", "", 0.0)
-        model.addAttribute("reparaciones", reparacionesVacio)
-        model.addAttribute("titulo", "Nueva Reparacion")
+            Reparacion(reparacionesServicio.listar().last().id_reparacion + 1, "", "", "", Estado.PENDIENTE, 0.0)
+        model.addAttribute("reparacion", reparacionesVacio)
+        model.addAttribute("titulo", "Nueva Reparación")
         return "reparaciones/formReparacion"
     }
 
-    @GetMapping("/reparaciones/editar/{id_reparaciones}")
+    @GetMapping("/reparacion/editar/{id_reparaciones}")
     fun editarReparacion(@PathVariable id_reparaciones: Int, model: Model): String {
         val reparaciones = reparacionesServicio.buscar(id_reparaciones) ?: return "redirect:/reparaciones"
-        model.addAttribute("reparaciones", reparaciones)
+        model.addAttribute("reparacion", reparaciones)
         model.addAttribute("titulo", "Editar Reparacion")
         return "reparaciones/formReparacion"
     }
 
     // 5. PROCESAR GUARDADO (Sirve tanto para crear como para editar)
-    @PostMapping("/reparaciones/guardar")
+    @PostMapping("/reparacion/guardar")
     fun guardarReparacion(
         @ModelAttribute reparaciones: Reparacion,
         @RequestParam("archivoAdjunto") file: MultipartFile?
@@ -81,9 +86,17 @@ class ReparacionesController(
     }
 
     // 6. PROCESAR BORRADO
-    @GetMapping("/reparaciones/borrar/{id_reparaciones}")
+    @GetMapping("/reparacion/borrar/{id_reparaciones}")
     fun borrarReparacion(@PathVariable id_reparaciones: Int): String {
         reparacionesServicio.borrar(id_reparaciones)
+        return "redirect:/reparaciones"
+    }
+
+    @GetMapping("/reparacion/importar")
+    fun importarReparacion(@Value("classpath:data/reparaciones.csv") archivo: Resource): String {
+        for (reparacion in GestorCSV(archivo.filePath).leerCSV<Reparacion>()) {
+            reparacionesServicio.guardar(reparacion)
+        }
         return "redirect:/reparaciones"
     }
 }

@@ -1,6 +1,7 @@
 package com.github.La_Trotineta.Carri_Coche_2.dao.antonio
 
 import com.github.La_Trotineta.Carri_Coche_2.gestor.GestorCSV
+import com.github.La_Trotineta.Carri_Coche_2.model.antonio.Estado
 import com.github.La_Trotineta.Carri_Coche_2.model.antonio.Reparacion
 import org.springframework.stereotype.Repository
 import java.nio.file.Path
@@ -43,7 +44,7 @@ class ReparacionesDAO(private val dataSource: DataSource) {
                         pstmt.setString(2, r.matricula)
                         pstmt.setString(3, r.descripcion)
                         pstmt.setString(4, r.fecha_entrada)
-                        pstmt.setString(5, r.estado)
+                        pstmt.setString(5, r.estado.toString())
                         pstmt.setDouble(6, r.coste_total)
                         pstmt.addBatch()
                     }
@@ -72,7 +73,13 @@ class ReparacionesDAO(private val dataSource: DataSource) {
                                 matricula = rs.getString("matricula"),
                                 descripcion = rs.getString("descripcion"),
                                 fecha_entrada = rs.getString("fecha_entrada"),
-                                estado = rs.getString("estado"),
+                                estado = when(rs.getString("estado")) {
+                                    "PENDIENTE" -> Estado.PENDIENTE
+                                    "EN_CURSO" -> Estado.EN_CURSO
+                                    "CANCELADA" -> Estado.CANCELADA
+                                    "FINALIZADA" -> Estado.FINALIZADA
+                                    else -> Estado.CANCELADA
+                                },
                                 coste_total = rs.getDouble("coste_total"),
                                 rutaImagen = rs.getBytes("imagen")
                             )
@@ -96,7 +103,13 @@ class ReparacionesDAO(private val dataSource: DataSource) {
                             matricula = rs.getString("matricula"),
                             descripcion = rs.getString("descripcion"),
                             fecha_entrada = rs.getString("fecha_entrada"),
-                            estado = rs.getString("estado"),
+                            estado = when(rs.getString("estado")) {
+                                "PENDIENTE" -> Estado.PENDIENTE
+                                "EN_CURSO" -> Estado.EN_CURSO
+                                "CANCELADA" -> Estado.CANCELADA
+                                "FINALIZADA" -> Estado.FINALIZADA
+                                else -> Estado.CANCELADA
+                            },
                             coste_total = rs.getDouble("coste_total"),
                             rutaImagen = rs.getBytes("imagen")
                         )
@@ -109,19 +122,24 @@ class ReparacionesDAO(private val dataSource: DataSource) {
 
     fun insertarReparacion(reparacion: Reparacion) {
         dataSource.connection.use { conn ->
-            conn.prepareStatement(
-                "INSERT INTO reparacion(matricula, descripcion, fecha_entrada, estado, coste_total, imagen) VALUES (?, ?, ?, ?, ?, ?)"
+            conn.prepareStatement("""
+            INSERT INTO reparacion (id_reparacion, matricula, descripcion, fecha_entrada, estado, coste_total, imagen)
+            VALUES (?, ?, ?, ?, ?, ?, ?)
+            ON CONFLICT(id_reparacion) DO UPDATE SET
+                matricula     = excluded.matricula,
+                descripcion   = excluded.descripcion,
+                fecha_entrada = excluded.fecha_entrada,
+                estado        = excluded.estado,
+                coste_total   = excluded.coste_total
+        """.trimIndent()
             ).use { pstmt ->
-                pstmt.setString(1, reparacion.matricula)
-                pstmt.setString(2, reparacion.descripcion)
-                pstmt.setString(3, reparacion.fecha_entrada)
-                pstmt.setString(4, reparacion.estado)
-                pstmt.setDouble(5, reparacion.coste_total)
-                if (reparacion.rutaImagen != null) {
-                    pstmt.setBytes(6, reparacion.rutaImagen)
-                } else {
-                    pstmt.setNull(6, Types.BLOB)
-                }
+                pstmt.setInt(1, reparacion.id_reparacion)
+                pstmt.setString(2, reparacion.matricula)
+                pstmt.setString(3, reparacion.descripcion)
+                pstmt.setString(4, reparacion.fecha_entrada)
+                pstmt.setString(5, reparacion.estado.toString())
+                pstmt.setDouble(6, reparacion.coste_total)
+                pstmt.setBytes(7, reparacion.rutaImagen)
                 pstmt.executeUpdate()
                 println("Reparación para matrícula '${reparacion.matricula}' insertada con éxito.")
             }
@@ -136,7 +154,7 @@ class ReparacionesDAO(private val dataSource: DataSource) {
                 pstmt.setString(1, reparacion.matricula)
                 pstmt.setString(2, reparacion.descripcion)
                 pstmt.setString(3, reparacion.fecha_entrada)
-                pstmt.setString(4, reparacion.estado)
+                pstmt.setString(4, reparacion.estado.toString())
                 pstmt.setDouble(5, reparacion.coste_total)
                 if (reparacion.rutaImagen != null) {
                     pstmt.setBytes(6, reparacion.rutaImagen)

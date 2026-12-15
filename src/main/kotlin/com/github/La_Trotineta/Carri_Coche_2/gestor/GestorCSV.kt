@@ -2,6 +2,7 @@ package com.github.La_Trotineta.Carri_Coche_2.gestor
 
 import com.github.La_Trotineta.Carri_Coche_2.model.alex.Circuito
 import com.github.La_Trotineta.Carri_Coche_2.model.alex.Piloto
+import com.github.La_Trotineta.Carri_Coche_2.model.antonio.Estado
 import com.github.La_Trotineta.Carri_Coche_2.model.antonio.Mecanico
 import com.github.La_Trotineta.Carri_Coche_2.model.antonio.Reparacion
 import com.github.La_Trotineta.Carri_Coche_2.model.junfeng.Coche
@@ -186,7 +187,13 @@ class GestorCSV(val path: Path, val delimiterCSV: Char = ';') {
                                 val fecha_entrada = columnas[3].uppercase()
                                 val estado = columnas[4].uppercase()
                                 val coste_inicial = columnas[5].toDouble()
-                                Reparacion(id_reparacion, matricula, descripcion, fecha_entrada, estado, coste_inicial)
+                                Reparacion(id_reparacion, matricula, descripcion, fecha_entrada, estado = when(estado) {
+                                    "PENDIENTE" -> Estado.PENDIENTE
+                                    "EN_CURSO" -> Estado.EN_CURSO
+                                    "CANCELADA" -> Estado.CANCELADA
+                                    "FINALIZADA" -> Estado.FINALIZADA
+                                    else -> Estado.CANCELADA
+                                }, coste_inicial)
                             } catch (ex: Exception) {
                                 null
                             }

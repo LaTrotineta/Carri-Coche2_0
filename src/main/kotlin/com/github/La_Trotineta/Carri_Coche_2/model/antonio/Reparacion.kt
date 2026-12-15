@@ -9,7 +9,7 @@ data class Reparacion(
     var matricula: String,
     var descripcion: String,
     var fecha_entrada: String,
-    var estado: String = "PENDIENTE",
+    var estado: Estado = Estado.PENDIENTE,
     var coste_total: Double = 0.0,
     var rutaImagen: ByteArray? = null
 ) {
