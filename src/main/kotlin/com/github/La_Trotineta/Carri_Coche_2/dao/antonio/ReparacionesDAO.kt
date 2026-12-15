@@ -14,9 +14,9 @@ import javax.sql.DataSource
  * Entidad: Reparacion
  */
 @Repository
-class ReparacionesDAO(private val dataSource: DataSource) {
+class ReparacionDAO(private val dataSource: DataSource) {
 
-    fun importarReparacionesCSVaBD(rutaCSV: Path = Path.of("datos/reparaciones.csv")) {
+    fun importarDeCSV(rutaCSV: Path) {
         val listaReparaciones = GestorCSV(rutaCSV).leerCSV<Reparacion>()
 
         if (listaReparaciones.isEmpty()) {
@@ -44,7 +44,7 @@ class ReparacionesDAO(private val dataSource: DataSource) {
                         pstmt.setString(2, r.matricula)
                         pstmt.setString(3, r.descripcion)
                         pstmt.setString(4, r.fecha_entrada)
-                        pstmt.setString(5, r.estado.toString())
+                        pstmt.setString(5, r.estado.valorCSV)
                         pstmt.setDouble(6, r.coste_total)
                         pstmt.addBatch()
                     }
@@ -73,13 +73,7 @@ class ReparacionesDAO(private val dataSource: DataSource) {
                                 matricula = rs.getString("matricula"),
                                 descripcion = rs.getString("descripcion"),
                                 fecha_entrada = rs.getString("fecha_entrada"),
-                                estado = when(rs.getString("estado")) {
-                                    "PENDIENTE" -> Estado.PENDIENTE
-                                    "EN_CURSO" -> Estado.EN_CURSO
-                                    "CANCELADA" -> Estado.CANCELADA
-                                    "FINALIZADA" -> Estado.FINALIZADA
-                                    else -> Estado.CANCELADA
-                                },
+                                estado = mapearEstado(rs.getString("estado")),
                                 coste_total = rs.getDouble("coste_total"),
                                 rutaImagen = rs.getBytes("imagen")
                             )
@@ -103,13 +97,7 @@ class ReparacionesDAO(private val dataSource: DataSource) {
                             matricula = rs.getString("matricula"),
                             descripcion = rs.getString("descripcion"),
                             fecha_entrada = rs.getString("fecha_entrada"),
-                            estado = when(rs.getString("estado")) {
-                                "PENDIENTE" -> Estado.PENDIENTE
-                                "EN_CURSO" -> Estado.EN_CURSO
-                                "CANCELADA" -> Estado.CANCELADA
-                                "FINALIZADA" -> Estado.FINALIZADA
-                                else -> Estado.CANCELADA
-                            },
+                            estado = mapearEstado(rs.getString("estado")),
                             coste_total = rs.getDouble("coste_total"),
                             rutaImagen = rs.getBytes("imagen")
                         )
@@ -122,24 +110,19 @@ class ReparacionesDAO(private val dataSource: DataSource) {
 
     fun insertarReparacion(reparacion: Reparacion) {
         dataSource.connection.use { conn ->
-            conn.prepareStatement("""
-            INSERT INTO reparacion (id_reparacion, matricula, descripcion, fecha_entrada, estado, coste_total, imagen)
-            VALUES (?, ?, ?, ?, ?, ?, ?)
-            ON CONFLICT(id_reparacion) DO UPDATE SET
-                matricula     = excluded.matricula,
-                descripcion   = excluded.descripcion,
-                fecha_entrada = excluded.fecha_entrada,
-                estado        = excluded.estado,
-                coste_total   = excluded.coste_total
-        """.trimIndent()
+            conn.prepareStatement(
+                "INSERT INTO reparacion (matricula, descripcion, fecha_entrada, estado, coste_total, imagen) VALUES (?, ?, ?, ?, ?, ?)"
             ).use { pstmt ->
-                pstmt.setInt(1, reparacion.id_reparacion)
-                pstmt.setString(2, reparacion.matricula)
-                pstmt.setString(3, reparacion.descripcion)
-                pstmt.setString(4, reparacion.fecha_entrada)
-                pstmt.setString(5, reparacion.estado.toString())
-                pstmt.setDouble(6, reparacion.coste_total)
-                pstmt.setBytes(7, reparacion.rutaImagen)
+                pstmt.setString(1, reparacion.matricula)
+                pstmt.setString(2, reparacion.descripcion)
+                pstmt.setString(3, reparacion.fecha_entrada)
+                pstmt.setString(4, reparacion.estado.name)
+                pstmt.setDouble(5, reparacion.coste_total)
+                if (reparacion.rutaImagen != null) {
+                    pstmt.setBytes(6, reparacion.rutaImagen)
+                } else {
+                    pstmt.setNull(6, Types.BLOB)
+                }
                 pstmt.executeUpdate()
                 println("Reparación para matrícula '${reparacion.matricula}' insertada con éxito.")
             }
@@ -154,7 +137,7 @@ class ReparacionesDAO(private val dataSource: DataSource) {
                 pstmt.setString(1, reparacion.matricula)
                 pstmt.setString(2, reparacion.descripcion)
                 pstmt.setString(3, reparacion.fecha_entrada)
-                pstmt.setString(4, reparacion.estado.toString())
+                pstmt.setString(4, reparacion.estado.name)
                 pstmt.setDouble(5, reparacion.coste_total)
                 if (reparacion.rutaImagen != null) {
                     pstmt.setBytes(6, reparacion.rutaImagen)
@@ -201,5 +184,13 @@ class ReparacionesDAO(private val dataSource: DataSource) {
                 conn.autoCommit = true
             }
         }
+    }
+
+    private fun mapearEstado(valor: String?): Estado = when (valor) {
+        "PENDIENTE" -> Estado.PENDIENTE
+        "EN_CURSO", "EN CURSO" -> Estado.EN_CURSO
+        "FINALIZADA" -> Estado.FINALIZADA
+        "CANCELADA" -> Estado.CANCELADA
+        else -> Estado.PENDIENTE
     }
 }

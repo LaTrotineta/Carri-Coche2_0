@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>La Tritoneta - Asignaciones de Reparación</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="/style/circuitos.css" rel="stylesheet">
+</head>
+<body>
+
+<div class="header-nav">
+    <div class="logo">LA <span>TRITONETA</span></div>
+    <div style="display: flex; gap: 15px;">
+        <a href="/submenus/Antonio.html" style="color: #9ca3af; text-decoration: none; font-size: 0.85rem;"><i class="fas fa-arrow-left"></i>
+            Volver al CRUD de Antonio</a>
+        <a href="/" style="color: #9ca3af; text-decoration: none; font-size: 0.85rem;"><i class="fas fa-home"></i>
+            Inicio</a>
+    </div>
+</div>
+
+<div class="layout">
+    <div class="filter-box">
+        <form method="get">
+            <div class="filter-title">
+                <i class="fas fa-filter"></i> Filtros
+            </div>
+            <div class="filter-group">
+                <label>Reparación</label>
+                <select name="idReparacion" onchange="this.form.submit()">
+                    <option th:selected="${idReparacion == null}" value="">Todas</option>
+                    <option th:each="rep : ${listaReparaciones}"
+                            th:selected="${idReparacion != null && idReparacion == rep.id_reparacion}"
+                            th:text="'#' + ${rep.id_reparacion} + ' - ' + ${rep.matricula}"
+                            th:value="${rep.id_reparacion}"></option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label>Mecánico</label>
+                <select name="idMecanico" onchange="this.form.submit()">
+                    <option th:selected="${idMecanico == null}" value="">Todos</option>
+                    <option th:each="mec : ${listaMecanicos}"
+                            th:selected="${idMecanico != null && idMecanico == mec.id_mecanico}"
+                            th:text="${mec.nombre}"
+                            th:value="${mec.id_mecanico}"></option>
+                </select>
+            </div>
+        </form>
+    </div>
+
+    <main class="grid-container">
+
+        <a class="card new" th:href="@{/reparar/nueva}">
+            <i class="fas fa-plus fa-3x"></i>
+        </a>
+
+        <a class="card" th:each="item : ${reparacionesMecanico}"
+           th:href="@{/reparar/{idReparacion}/{idMecanico}(idReparacion=${item.id_reparacion}, idMecanico=${item.id_mecanico})}">
+            <div class="img">
+                <img alt="imagenReparar"
+                     th:src="${item.mecanico != null and item.mecanico.rutaImagen != null and #arrays.length(item.mecanico.rutaImagen) > 0} ? @{/mecanico/imagen/{id}(id=${item.id_mecanico})} : @{/img/mecanico.jpg}">
+                <span class="badge-tag" th:text="'CANTIDAD: ' + ${item.cantidad}"></span>
+            </div>
+            <div class="details">
+                <div class="main-text" th:text="'Reparación #' + ${item.id_reparacion} + ' · Mecánico #' + ${item.id_mecanico}"></div>
+                <div class="secundary-text" th:text="${item.mecanico != null ? item.mecanico.nombre : 'Mecánico #' + item.id_mecanico}"></div>
+                <div class="info">
+                    <span><i class="fas fa-wrench"></i> <th:block th:text="'Reparación: ' + (${item.reparacion != null ? item.reparacion.descripcion : item.id_reparacion})"/></span>
+                    <span><i class="fas fa-cubes"></i> <th:block th:text="'Cantidad: ' + ${item.cantidad}"/></span>
+                </div>
+            </div>
+        </a>
+    </main>
+</div>
+
+</body>
+</html>

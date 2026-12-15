@@ -5,10 +5,10 @@ package com.github.La_Trotineta.Carri_Coche_2.model.antonio
  * Entidad: Reparacion
  */
 data class Reparacion(
-    val id_reparacion: Int,
-    var matricula: String,
-    var descripcion: String,
-    var fecha_entrada: String,
+    val id_reparacion: Int = 0,
+    var matricula: String = "",
+    var descripcion: String = "",
+    var fecha_entrada: String = "",
     var estado: Estado = Estado.PENDIENTE,
     var coste_total: Double = 0.0,
     var rutaImagen: ByteArray? = null
