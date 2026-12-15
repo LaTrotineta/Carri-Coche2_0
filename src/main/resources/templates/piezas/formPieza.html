@@ -18,6 +18,12 @@
     <h2 class="detail-title" th:text="${titulo}"></h2>
     <p class="detail-subtitle">Especificaciones técnicas del sistema de La Tritoneta.</p>
 
+    <div class="info-group" style="text-align: center; margin-bottom: 20px;">
+        <img alt="Imagen del Circuito"
+             style="max-width: 100%; max-height: 250px; border-radius: 8px; object-fit: cover;"
+             th:src="*{rutaImagen != null and #arrays.length(rutaImagen) > 0} ? @{/pieza/imagen/{id}(id=*{id_pieza})} : @{/img/pieza.jpeg}"/>
+    </div>
+
     <div class="info-group">
         <label class="info-label" for="id_pieza"><i class="fas fa-id-card"></i> ID</label>
         <input class="info-value" id="id_pieza" readonly th:field="*{id_pieza}" type="text"/>
@@ -63,6 +69,8 @@
                onchange="document.getElementById('nombreArchivo').textContent = this.files.length > 0 ? this.files[0].name : 'Ningún archivo seleccionado';"
                type="file"/>
     </div>
+
+
 
     <div class="card-actions">
         <a class="btn btn-outline" href="/piezas" th:if="${titulo == 'Nueva Pieza'}"><i class="fas fa-arrow-left"></i>

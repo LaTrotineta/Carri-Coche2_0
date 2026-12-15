@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <title>La Tritoneta - Catálogo de Reparaciones</title>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
-    <link href="/style/reparaciones.css" rel="stylesheet">
+    <link href="/style/coches.css" rel="stylesheet">
 </head>
 <body>
 
@@ -15,41 +15,44 @@
 </div>
 
 <div class="layout">
-    <form class="filter-box" method="get">
+    <div class="filter-box">
+    <form method="get">
         <div class="filter-title">
             <i class="fas fa-filter"> </i> Filtros
         </div>
         <div class="filter-group">
-            <label>Matrícula</label>
-            <select name="matricula" onchange="this.form.submit()">
-                <option th:selected="${matricula == null || matricula == ''}" value="">Todos</option>
-                <option th:each="rep : ${listaReparaciones}"
-                        th:selected="${matricula != null && matricula == rep.matricula}"
-                        th:text="${rep.matricula}"
-                        th:value="${rep.matricula}"></option>
+            <label>Descripción</label>
+            <select name="descripcion" onchange="this.form.submit()">
+                <option th:selected="${descripcion == null || descripcion == ''}" value="">Todas</option>
+                <option th:each="reparacion : ${listareparaciones}"
+                        th:selected="${descripcion != null && descripcion == reparacion.descripcion}"
+                        th:text="${reparacion.descripcion}"
+                        th:value="${reparacion.descripcion}"></option>
             </select>
         </div>
     </form>
+    <form method="post" th:action="@{/reparaciones/importar}">
+        <div class="filter-group">
+            <label>Importar CSV</label>
+            <input type="submit" value="Importar CSV">
+        </div>
+    </form>
+    </div>
 
     <main class="grid-container">
 
-        <a class="card new" th:href="@{/reparacion/nueva}">
+        <a class="card new" th:href="@{/reparaciones/nuevo}">
             <i class="fas fa-plus fa-3x"></i>
         </a>
 
         <a class="card" th:each="reparacion : ${reparaciones}"
-           th:href="@{/reparacion/{id}(id=${reparacion.id_reparacion})}">
-            <div class="img">
-                <img alt="imagenReparacion"
-                     th:src="${reparacion.rutaImagen != null and #arrays.length(reparacion.rutaImagen) > 0} ? @{/reparacion/imagen/{id}(id=${reparacion.id_reparacion})} : @{/img/mecanico.jpg}">
-                <span class="badge-tag" th:text="${reparacion.matricula}"></span>
-            </div>
+           th:href="'/reparaciones/' + ${reparacion.id_reparacion}">
             <div class="details">
                 <div class="main-text" th:text="'#' + ${reparacion.id_reparacion}"></div>
-                <div class="secundary-text" th:text="${reparacion.descripcion}"></div>
+                <div class="secundary-text" th:text="${reparacion.matricula}"></div>
                 <div class="info">
-                    <span><i class="fas fa-info-circle"></i> <th:block th:text="${reparacion.estado}"/></span>
-                    <span><i class="fas fa-euro-sign"></i> <th:block th:text="'Coste: ' + ${reparacion.coste_total} + ' €'"/></span>
+                    <span th:text="'Descripción: ' + ${reparacion.descripcion}"><i class="fas fa-wrench"></i> </span>
+                    <span th:text="'Coste: ' + ${reparacion.coste_total} + '€'"><i class="fas fa-euro-sign"></i> </span>
                 </div>
             </div>
         </a>

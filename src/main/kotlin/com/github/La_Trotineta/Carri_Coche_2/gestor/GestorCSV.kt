@@ -1,6 +1,13 @@
 package com.github.La_Trotineta.Carri_Coche_2.gestor
 
-import com.github.La_Trotineta.Carri_Coche_2.model.*
+import com.github.La_Trotineta.Carri_Coche_2.model.alex.Circuito
+import com.github.La_Trotineta.Carri_Coche_2.model.alex.Piloto
+import com.github.La_Trotineta.Carri_Coche_2.model.antonio.Mecanico
+import com.github.La_Trotineta.Carri_Coche_2.model.antonio.Reparacion
+import com.github.La_Trotineta.Carri_Coche_2.model.junfeng.Coche
+import com.github.La_Trotineta.Carri_Coche_2.model.junfeng.Escuderia
+import com.github.La_Trotineta.Carri_Coche_2.model.santiago.Pieza
+import com.github.La_Trotineta.Carri_Coche_2.model.santiago.Taller
 import com.github.doyaaaaaken.kotlincsv.dsl.csvReader
 import com.github.doyaaaaaken.kotlincsv.dsl.csvWriter
 import java.nio.file.Files
